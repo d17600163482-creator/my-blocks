@@ -427,5 +427,19 @@
   window.addEventListener("resize", function(){ buildGrid(); render(); });
 })();
 </script>
+<style>
+  /* embed mode: used by the gallery's inline preview iframes */
+  body.embed{padding:10px!important;min-height:100vh!important;display:flex;align-items:center;
+    justify-content:center;gap:0!important;overflow:hidden}
+  body.embed .head,body.embed .panel,body.embed .note,body.embed footer{display:none!important}
+  body.embed .stage,body.embed .stage-wrap{box-shadow:none!important;background:transparent!important;padding:0!important}
+  body.embed{zoom:.8}
+</style>
+<script>
+  if (typeof location !== 'undefined' && /[?&]embed=1/.test(location.search)) {
+    document.body.classList.add('embed');
+    document.documentElement.style.background = '#f7f7f5';
+  }
+</script>
 </body>
 </html>
