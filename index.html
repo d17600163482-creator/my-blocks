@@ -157,7 +157,7 @@
 </footer>
 
 <script>
-  var BUILD = "20261204n";
+  var BUILD = "20261204p";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
@@ -308,7 +308,7 @@
         '<h2>'+esc(b.name)+'</h2>' +
         '<p class="d">'+esc(b.desc)+'</p>' +
         '<div class="tags">'+b.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</div>' +
-        '<div class="dstage"><div class="scale"><iframe src="'+b.path+'?embed=1&v='+BUILD+'" title="'+esc(b.name)+'" scrolling="no"></iframe></div></div>' +
+        '<div class="dstage"><div class="scale"><iframe src="'+b.path+'?embed=1&panel=1&v='+BUILD+'" title="'+esc(b.name)+'" scrolling="no"></iframe></div></div>' +
         '<div class="dfoot">' +
           '<a class="dbtn dark" href="'+b.path+'" target="_blank" rel="noopener">打开完整页'+icon.up+'</a>' +
           '<a class="dbtn" href="https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/'+b.path+'" target="_blank" rel="noopener">查看源码</a>' +
@@ -321,14 +321,22 @@
     var stage = page.querySelector(".dstage");
     var frame = page.querySelector("iframe");
     function fit(){
-      var maxW = Math.min(window.innerWidth - 80, 1160);
-      var maxH = Math.max(360, Math.min(760, window.innerHeight - 200));
-      var s = Math.min(1.2, maxW / b.nw, maxH / b.nh);
-      frame.style.width = b.nw + "px";
-      frame.style.height = b.nh + "px";
-      frame.style.transform = "scale(" + s.toFixed(4) + ")";
-      stage.style.height = Math.round(b.nh * s + 72) + "px";
+      var w = Math.min(window.innerWidth - 80, 1160);
+      frame.style.width = w + "px";
+      frame.style.transform = "";
+      stage.style.height = "auto";
+      sync();
     }
+    function sync(){
+      try{
+        var doc = frame.contentDocument;
+        if(!doc) return;
+        var hh = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight, 320);
+        frame.style.height = hh + "px";
+        stage.style.height = (hh + 32) + "px";
+      }catch(e){}
+    }
+    frame.addEventListener("load", function(){ sync(); setTimeout(sync, 200); setTimeout(sync, 600); });
     fit();
     setTimeout(fit, 90);
     window.onresize = fit;
