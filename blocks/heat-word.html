@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Heat map</title>
+<style>
+  :root{
+    --paper-2:#F1F1F2; --ink:#17181a; --card:#fff; --pane-edge:rgba(23,24,26,.16);
+    --signal:#2231dd; --mute:rgba(23,24,26,.55); --line:rgba(23,24,26,.14);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:22px;padding:32px 20px;background:#F1F1F2;color:var(--ink);
+    font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+  .head{text-align:center;max-width:430px}
+  .head h1{font-size:24px;font-weight:700;margin:0 0 8px;letter-spacing:-.02em}
+  .head p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.6}
+  .stage{background:var(--paper-2);border-radius:20px;padding:24px;display:grid;place-items:center;
+    box-shadow:0 18px 40px -24px rgba(23,24,26,.4)}
+
+  /* ---- component ---- */
+  .heat{position:relative;width:300px;height:170px;cursor:crosshair;touch-action:none;
+    -webkit-tap-highlight-color:transparent}
+  .heat-canvas{display:block;width:300px;height:170px}
+
+  /* ---- panel ---- */
+  .panel{display:flex;flex-wrap:wrap;gap:16px 24px;justify-content:center;background:#fff;
+    border:1px solid var(--line);border-radius:16px;padding:16px 22px;max-width:620px}
+  .ctl{display:flex;flex-direction:column;gap:7px;min-width:130px}
+  .ctl label{font-size:12px;font-weight:600;color:var(--mute)}
+  .ctl label span{color:var(--ink)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:130px;height:4px;border-radius:99px;
+    background:rgba(23,24,26,.15);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;
+    border-radius:50%;background:var(--signal);border:2px solid #fff;box-shadow:0 1px 4px rgba(23,24,26,.3);cursor:pointer}
+  .seg{display:flex;gap:4px;background:rgba(23,24,26,.06);border-radius:10px;padding:3px}
+  .seg button{border:0;background:transparent;font:inherit;font-size:12px;font-weight:600;color:var(--mute);
+    padding:5px 10px;border-radius:8px;cursor:pointer}
+  .seg button[data-on]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(23,24,26,.16)}
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>Heat map</h1>
+    <p>A big word in flat, dull grey — until the hand comes. Around the cursor the shape melts into a heat map; leave and it fades back to grey. Press for the next shape.</p>
+  </div>
+
+  <div class="stage">
+    <div class="heat" id="heat" role="button" aria-label="Dots. Press for the next shape">
+      <canvas id="cv" class="heat-canvas" aria-hidden="true"></canvas>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ctl"><label>Shape</label><div class="seg" id="shapeSeg">
+      <button data-v="Dots" data-on>Dots</button><button data-v="Asterisk">Asterisk</button><button data-v="Word">Word</button></div></div>
+    <div class="ctl"><label>Colors</label><div class="seg" id="colorSeg">
+      <button data-v="Neon" data-on>Neon</button><button data-v="Fire">Fire</button><button data-v="Sea">Sea</button><button data-v="Pop">Pop</button></div></div>
+    <div class="ctl"><label>Heat <span id="heatVal">60</span></label><input id="heatIn" type="range" min="0" max="100" step="1" value="60"></div>
+    <div class="ctl"><label>Area <span id="areaVal">50</span></label><input id="area" type="range" min="0" max="100" step="1" value="50"></div>
+    <div class="ctl"><label>Softness <span id="softVal">40</span></label><input id="soft" type="range" min="0" max="100" step="1" value="40"></div>
+    <div class="ctl"><label>Volume <span id="volVal">100</span>%</label><input id="vol" type="range" min="40" max="130" step="5" value="100"></div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  var W=300, H=170, word="BEND";
+  var FACE={family:"Inter", weight:700};
+  var SHAPES=["Dots","Asterisk","Word"];
+  var clamp=function(v,a,b){return Math.min(b,Math.max(a,v));};
+
+  function rng(seed){
+    var t=seed*9301+49297;
+    return function(){ t=(t*9301+49297)%233280; return t/233280; };
+  }
+  function line(g,pts){
+    g.beginPath();
+    pts.forEach(function(p,i){ i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]); });
+    g.stroke();
+  }
+
+  var PALETTES={
+    Neon:[[0.0,[255,150,225]],[0.1,[255,90,190]],[0.2,[255,50,60]],[0.32,[255,150,40]],[0.42,[255,228,100]],[0.54,[120,215,255]],[0.68,[40,120,245]],[0.84,[12,44,150]],[1.0,[6,18,80]]],
+    Fire:[[0.0,[255,238,180]],[0.16,[255,200,80]],[0.34,[255,130,30]],[0.52,[228,58,28]],[0.72,[150,18,44]],[0.88,[74,6,42]],[1.0,[30,2,24]]],
+    Sea:[[0.0,[210,255,225]],[0.16,[110,245,175]],[0.34,[40,215,200]],[0.52,[40,150,235]],[0.72,[80,70,205]],[0.88,[60,20,130]],[1.0,[24,8,60]]],
+    Pop:[[0.0,[255,225,240]],[0.16,[255,160,210]],[0.34,[245,110,190]],[0.52,[180,110,255]],[0.72,[100,150,255]],[0.88,[40,70,190]],[1.0,[20,24,100]]]
+  };
+  var FLOOR=34;
+  function table(stops){
+    var t=new Uint8ClampedArray(256*4), i, u, k, c, f;
+    for(i=0;i<256;i++){
+      if(i<FLOOR){ t[i*4+3]=0; continue; }
+      u=(i-FLOOR)/(255-FLOOR); k=0;
+      while(k<stops.length-2 && u>stops[k+1][0]) k++;
+      var u0=stops[k][0], c0=stops[k][1], u1=stops[k+1][0], c1=stops[k+1][1];
+      f=clamp((u-u0)/(u1-u0),0,1);
+      for(c=0;c<3;c++) t[i*4+c]=c0[c]+(c1[c]-c0[c])*f;
+      t[i*4+3]=255*clamp((i-FLOOR)/26,0,1);
+    }
+    return t;
+  }
+  var LUTS={};
+  function lut(name){
+    if(!LUTS[name]) LUTS[name]=table(PALETTES[name]||PALETTES.Neon);
+    return LUTS[name];
+  }
+  var GREY=[150,150,154];
+  var GREY_A=new Uint8ClampedArray(256);
+  for(var gi=0;gi<256;gi++) GREY_A[gi]=255*clamp((gi-70)/45,0,1);
+
+  function drawShape(g,shape,w,h,r,seed,hand){
+    var rand=rng(seed), cx=w/2, cy=h/2;
+    g.lineCap="round"; g.lineJoin="round";
+    if(shape==="Dots"){
+      var cols=7, rows=3, reach=62*r*(hand?hand.area:1);
+      for(var j=0;j<rows;j++){
+        for(var i=0;i<cols;i++){
+          var x=cx+(i-(cols-1)/2)*38*r+(rand()-0.5)*8*r;
+          var y=cy+(j-(rows-1)/2)*38*r+(rand()-0.5)*8*r;
+          var rad=(9+rand()*7)*r;
+          if(hand&&hand.on>0.002){
+            var d2=((x-hand.x)*(x-hand.x)+(y-hand.y)*(y-hand.y))/(reach*reach);
+            rad*=1+0.75*hand.on*Math.exp(-d2);
+          }
+          g.beginPath(); g.arc(x,y,rad,0,Math.PI*2); g.fill();
+        }
+      }
+    } else if(shape==="Asterisk"){
+      g.lineWidth=16*r;
+      var n=3+Math.floor(rand()*2), turn=rand()*Math.PI;
+      for(var ai=0;ai<n;ai++){
+        var a=turn+(ai/n)*Math.PI;
+        var cc=Math.cos(a)*66*r, sn=Math.sin(a)*66*r;
+        line(g,[[cx-cc,cy-sn],[cx+cc,cy+sn]]);
+      }
+    }
+  }
+
+  var cv=document.getElementById("cv"), heatEl=document.getElementById("heat");
+  var st={base:null, work:null, px:0.5, py:0.5, tx:0.5, ty:0.5, power:0, want:0, grow:0, raf:0, ratio:1, swollen:false};
+  var knobs={heat:60, soft:40, area:50, colors:"Neon", vol:100};
+  var seed=Math.floor(Math.random()*1000);
+  var shape="Dots";
+
+  function spread(){ return 0.5+clamp(knobs.area,0,100)/100; }
+
+  function build(){
+    var s=st, r=Math.min(2,window.devicePixelRatio||1);
+    s.ratio=r;
+    var w=Math.round(W*r), h=Math.round(H*r);
+    var base=s.base||document.createElement("canvas");
+    base.width=w; base.height=h; s.base=base;
+    if(!s.work) s.work=document.createElement("canvas");
+    s.work.width=w; s.work.height=h;
+    cv.width=w; cv.height=h;
+    field();
+  }
+
+  function field(){
+    var s=st, base=s.base, r=s.ratio, w=base.width, h=base.height;
+    var g=base.getContext("2d");
+    g.setTransform(1,0,0,1,0,0);
+    g.shadowColor="transparent";
+    g.fillStyle="#000"; g.fillRect(0,0,w,h);
+    var blur=(6+(clamp(knobs.soft,0,100)/100)*16)*r;
+    var off=w*3;
+    g.shadowColor="#fff"; g.shadowBlur=blur; g.shadowOffsetX=off;
+    g.fillStyle="#fff"; g.strokeStyle="#fff";
+    if(shape!=="Word"){
+      g.save(); g.translate(-off,0);
+      var hand={x:s.px*w,y:s.py*h,on:s.power,area:spread()};
+      drawShape(g,shape,w,h,r,seed,hand);
+      drawShape(g,shape,w,h,r,seed,hand);
+      g.restore();
+      return;
+    }
+    var size=150*r;
+    var f='"'+FACE.family+'", system-ui, sans-serif';
+    g.font=FACE.weight+" "+size+"px "+f;
+    var fit=(w*0.88)/g.measureText(word).width;
+    size=Math.min(size,size*fit);
+    g.font=FACE.weight+" "+size+"px "+f;
+    g.textAlign="center"; g.textBaseline="middle";
+    g.fillText(word,w/2-off,h/2+size*0.04);
+    g.fillText(word,w/2-off,h/2+size*0.04);
+  }
+
+  function paint(){
+    var s=st, c=cv;
+    if(!c||!s.base||!s.work) return;
+    var w=c.width, h=c.height;
+    if(shape==="Dots"&&(s.power>0.002||s.swollen)){ field(); s.swollen=s.power>0.002; }
+    var g=s.work.getContext("2d",{willReadFrequently:true});
+    g.globalCompositeOperation="source-over"; g.globalAlpha=1;
+    g.fillStyle="#000"; g.fillRect(0,0,w,h);
+    g.globalAlpha=s.grow; g.drawImage(s.base,0,0); g.globalAlpha=1;
+    var vol=knobs.vol/100;
+    if(s.power>0.002){
+      var cx=s.px*w, cy=s.py*h;
+      var rad=(60+(knobs.heat/100)*50)*s.ratio*spread()*vol;
+      var amt=s.power*(0.35+(knobs.heat/100)*0.55);
+      g.globalCompositeOperation="multiply";
+      var cool=g.createRadialGradient(cx,cy,0,cx,cy,rad);
+      function v(k){return Math.round(255*(1-amt*k));}
+      cool.addColorStop(0,"rgb("+v(1)+","+v(1)+","+v(1)+")");
+      cool.addColorStop(0.45,"rgb("+v(0.6)+","+v(0.6)+","+v(0.6)+")");
+      cool.addColorStop(1,"rgb(255,255,255)");
+      g.fillStyle=cool; g.fillRect(0,0,w,h);
+    }
+    var src=g.getImageData(0,0,w,h).data;
+    var LUT=lut(knobs.colors);
+    var out=c.getContext("2d").createImageData(w,h);
+    var d=out.data;
+    var cx2=s.px*w, cy2=s.py*h;
+    var R=(95+(knobs.heat/100)*55)*s.ratio*spread()*vol;
+    var R2=R*R, on=s.power;
+    for(var y=0,i=0;y<h;y++){
+      var dy2=(y-cy2)*(y-cy2);
+      for(var x=0;x<w;x++,i+=4){
+        var f=src[i], v=f*4, m=0;
+        if(on>0.002){
+          var q=((x-cx2)*(x-cx2)+dy2)/R2;
+          if(q<1){ var t=1-q; m=on*t*t*(3-2*t); }
+        }
+        var ga=GREY_A[f];
+        if(m<=0){ d[i]=GREY[0]; d[i+1]=GREY[1]; d[i+2]=GREY[2]; d[i+3]=ga; continue; }
+        var k=1-m;
+        d[i]=GREY[0]*k+LUT[v]*m;
+        d[i+1]=GREY[1]*k+LUT[v+1]*m;
+        d[i+2]=GREY[2]*k+LUT[v+2]*m;
+        d[i+3]=ga*k+LUT[v+3]*m;
+      }
+    }
+    c.getContext("2d").putImageData(out,0,0);
+  }
+
+  function run(){
+    var s=st;
+    if(s.raf) return;
+    var prev=performance.now();
+    function step(t){
+      var dt=Math.min(0.05,(t-prev)/1000); prev=t;
+      var k=1-Math.pow(0.002,dt);
+      s.px+=(s.tx-s.px)*k; s.py+=(s.ty-s.py)*k;
+      s.power+=(s.want-s.power)*(1-Math.pow(0.01,dt));
+      s.grow=Math.min(1,s.grow+dt/0.9);
+      paint();
+      var still=s.grow>=1&&Math.abs(s.want-s.power)<0.004&&Math.abs(s.tx-s.px)<0.001&&Math.abs(s.ty-s.py)<0.001;
+      if(still&&s.want===0) s.power=0;
+      s.raf=still?0:requestAnimationFrame(step);
+      if(still) paint();
+    }
+    s.raf=requestAnimationFrame(step);
+  }
+
+  function go(){ build(); st.grow=0; run(); }
+
+  function ensure(){
+    try{ if(document.fonts&&document.fonts.load){ return document.fonts.load(FACE.weight+" 100px '"+FACE.family+"'"); } }catch(e){}
+    return Promise.resolve();
+  }
+  ensure().then(go);
+
+  function aim(e){
+    var r=heatEl.getBoundingClientRect(), s=st;
+    s.tx=(e.clientX-r.left)/r.width; s.ty=(e.clientY-r.top)/r.height;
+  }
+  heatEl.addEventListener("pointerenter",function(e){ aim(e); st.px=st.tx; st.py=st.ty; st.want=1; run(); });
+  heatEl.addEventListener("pointermove",function(e){ aim(e); st.want=1; run(); });
+  heatEl.addEventListener("pointerleave",function(){ st.want=0; run(); });
+  heatEl.addEventListener("click",function(){
+    var i=SHAPES.indexOf(shape);
+    seed+=1; shape=SHAPES[(i+1)%SHAPES.length];
+    heatEl.setAttribute("aria-label",shape==="Word"?word+". Press for the next shape":shape+". Press for the next shape");
+    go();
+  });
+
+  // panel bindings
+  function bind(inp,valEl,key){
+    var i=document.getElementById(inp), v=document.getElementById(valEl);
+    i.addEventListener("input",function(){
+      knobs[key]=+i.value; v.textContent=knobs[key];
+      if(key==="soft"){ build(); paint(); } else { paint(); run(); }
+    });
+  }
+  bind("heatIn","heatVal","heat");
+  bind("area","areaVal","area");
+  bind("soft","softVal","soft");
+  bind("vol","volVal","vol");
+
+  function seg(id,key,cb){
+    var root=document.getElementById(id);
+    root.addEventListener("click",function(e){
+      var b=e.target.closest("button"); if(!b) return;
+      Array.prototype.forEach.call(root.querySelectorAll("button"),function(x){x.removeAttribute("data-on");});
+      b.setAttribute("data-on",""); knobs[key]=b.dataset.v; cb&&cb();
+    });
+  }
+  seg("colorSeg","colors",function(){ paint(); run(); });
+  seg("shapeSeg","shape",function(){ shape=knobs.shape; go(); });
+})();
+</script>
+<style>
+  /* embed mode: used by the gallery's inline preview iframes */
+  body.embed{padding:0!important;min-height:100vh!important;background:transparent!important;display:flex;align-items:center;
+    justify-content:center;gap:0!important;overflow:hidden}
+  body.embed:not(.panel-on) .panel,body.embed .head,body.embed .note,body.embed footer{display:none!important}
+  body.embed.panel-on{padding:20px 20px 24px!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:18px!important;align-items:center!important;justify-content:flex-start!important;overflow:visible}
+  body.embed.panel-on .stage,body.embed.panel-on .stage-wrap{margin:0 auto!important}
+  body.embed .stage,body.embed .stage-wrap{box-shadow:none!important;background:transparent!important;padding:0!important}
+</style>
+<script>
+  if (typeof location !== 'undefined' && /[?&]embed=1/.test(location.search)) {
+    document.body.classList.add('embed');
+    if (/[?&]panel=1/.test(location.search)) document.body.classList.add('panel-on');
+    var embedZoom = (location.search.match(/[?&]z=([0-9.]+)/) || [])[1];
+    if (embedZoom) document.body.style.zoom = Math.max(0.2, Math.min(1.2, parseFloat(embedZoom)));
+    document.documentElement.style.background = 'transparent';
+  }
+</script>
+</body>
+</html>

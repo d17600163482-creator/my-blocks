@@ -334,7 +334,66 @@
         "license": "MIT",
         "note": "Ported 1:1 from the free Bencho block with the same geometry, data, easing and parameters."
       }
+    },
+    {
+      "id": "particles",
+      "name": "Particles",
+      "category": "交互",
+      "tags": [
+        "canvas",
+        "dots",
+        "spring-physics",
+        "pointer",
+        "shape"
+      ],
+      "desc": "点阵形状：720 个点按六边形网格采样拼成 Circle / Square / Flower 轮廓；指针在 reach 半径内按 (1-dd/R)² 排斥，回位弹簧 0.05、阻尼 0.84；按压先在 200px 内抛冲击波，再按相对中心的极角配对扫入下一个轮廓。运动中的点沿速度方向拉长为椭圆（短轴 r/√s），静止归位。",
+      "page": "blocks/particles.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/particles.html",
+      "params": {
+        "shape": ["Circle", "Square", "Flower"],
+        "grain": ["Fine", "Coarse"],
+        "reach": "30-160px，指针推动半径，默认 80",
+        "force": "0-100，排斥力度，默认 60",
+        "volume": "40-130%，点径倍率，默认 100"
+      },
+      "integration": "核心是 dots 数组（hx/hy 目标位 + x/y/vx/vy）+ become 极角配对 + run 弹簧循环；把 Shape 采样函数换成自己的轮廓 Path2D 即可复用整套物理。",
+      "size_hint": "480×400，浅色底 + 墨色点",
+      "credit": {
+        "upstream": "Bencho (bencho.dev)",
+        "license": "MIT",
+        "note": "Ported 1:1 from the free Bencho block with the same geometry, physics and parameters."
+      }
+    },
+    {
+      "id": "heat-word",
+      "name": "Heat map",
+      "category": "交互",
+      "tags": [
+        "canvas",
+        "heatmap",
+        "pixel-blend",
+        "palette",
+        "hover"
+      ],
+      "desc": "热力词：形状（Dots 7×3 松网格圆点 / Asterisk 3-4 条过中心粗线 / Word 单词 BEND）先用 shadowBlur 模糊画进灰阶底场；指针处叠加 multiply 冷却径向渐变，再逐像素按光标热度圆盘 m=t²(3-2t) 在灰阶与 LUT 调色板间混合输出 ImageData。四套配色 Neon / Fire / Sea / Pop，power 平滑追 enter/leave，按压换形状并换随机种子。",
+      "page": "blocks/heat-word.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/heat-word.html",
+      "params": {
+        "shape": ["Dots", "Asterisk", "Word"],
+        "colors": ["Neon", "Fire", "Sea", "Pop"],
+        "heat": "0-100，融化强度，默认 60",
+        "area": "0-100，手下斑块大小，默认 50",
+        "soft": "0-100，笔画模糊扩散，默认 40",
+        "volume": "40-130%，热力半径倍率，默认 100"
+      },
+      "integration": "base/work 双层画布 + 256 级 LUT 表；换品牌色只需改 PALETTES stops，换形状补一个 drawShape 分支。",
+      "size_hint": "300×170，灰阶底 + 彩色热图",
+      "credit": {
+        "upstream": "Bencho (bencho.dev)",
+        "license": "MIT",
+        "note": "Ported 1:1 from the free Bencho block with the same field, LUT and parameters."
+      }
     }
   ],
-  "attribution": "card-swap / context-meter / stacked-bars / huddle / tilt / like / image-compare / signature are ports of the free Bencho blocks (bencho.dev), MIT licensed."
+  "attribution": "card-swap / context-meter / stacked-bars / huddle / tilt / like / image-compare / signature / particles / heat-word are ports of the free Bencho blocks (bencho.dev), MIT licensed."
 }

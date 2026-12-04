@@ -159,7 +159,7 @@
 </footer>
 
 <script>
-  var BUILD = "20261204aa";
+  var BUILD = "20261204ab";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
@@ -195,7 +195,13 @@
       tags:["canvas","loading","点阵","高斯脉冲"] },
     { id:"rv-studio", name:"RV Studio", category:"工具", nw:1200, nh:917, path:"blocks/rv-studio.html",
       desc:"房车在线设计工具：B 型 / C 型 / 拖挂三款车型，车漆与内饰配色、软装主题、布局模板，家具可自由拖拽摆放；支持 2D 外观、2D 内饰与 Three.js 3D 视图切换。",
-      tags:["three.js","2D/3D","拖拽","设计器"] }
+      tags:["three.js","2D/3D","拖拽","设计器"] },
+    { id:"particles", name:"Particles", category:"交互", nw:480, nh:400, path:"blocks/particles.html",
+      desc:"点阵形状：720 个点拼成圆形 / 方形 / 花朵，指针经过时按半径与力度被推开并弹簧回位；按压先抛冲击波，再绕极角扫入下一个轮廓。点随速度拉长为椭圆，可切换 Fine / Coarse 颗粒。",
+      tags:["canvas","点阵","弹簧物理","指针交互","形状切换"] },
+    { id:"heat-word", name:"Heat map", category:"交互", nw:300, nh:170, path:"blocks/heat-word.html",
+      desc:"热力词：扁平灰色的点阵 / 星芒 / 单词 BEND，指针手下按热度融化成彩色热图，离开冷却回灰；四套配色 Neon / Fire / Sea / Pop，可调热度、斑块面积与笔画柔化，按压切换形状。",
+      tags:["canvas","热图","像素混合","配色","hover"] }
   ];
 
   var app = document.getElementById("app");

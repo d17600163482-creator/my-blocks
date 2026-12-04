@@ -20,3 +20,13 @@
 ### rv-studio
 房车 DIY 设计室：三车型、车漆内饰软装、家具拖拽摆放、2D/3D 切换（Three.js 0.128）。
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/rv-studio.html
+
+### particles
+点阵形状：720 点拼成 Circle/Square/Flower，指针排斥 + 弹簧回位，按压抛冲击波并绕极角扫入下一形状；运动点沿速度拉长为椭圆。Canvas 2D，480×400。
+参数：shape（Circle/Square/Flower）、grain（Fine/Coarse）、reach 80、force 60、volume 100%。
+源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/particles.html
+
+### heat-word
+热力词：Dots/Asterisk/Word 三形状在指针手下由灰阶融化成彩色热图，离开冷却回灰；Neon/Fire/Sea/Pop 四套 LUT 配色。Canvas 2D，300×170。
+参数：shape（Dots/Asterisk/Word）、colors（Neon/Fire/Sea/Pop）、heat 60、area 50、soft 40、volume 100%。
+源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/heat-word.html
