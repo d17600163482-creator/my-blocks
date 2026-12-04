@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Signature</title>
+<style>
+  :root{
+    --paper-2:#efefec; --ink:#17181a; --card:#fff; --pane-edge:rgba(23,24,26,.16);
+    --signal:#2231dd; --mute:rgba(23,24,26,.55); --line:rgba(23,24,26,.14);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:22px;padding:32px 20px;background:#f7f7f5;color:var(--ink);
+    font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+  .head{text-align:center;max-width:430px}
+  .head h1{font-size:24px;font-weight:700;margin:0 0 8px;letter-spacing:-.02em}
+  .head p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.6}
+  .stage{background:var(--paper-2);border-radius:20px;padding:30px 26px;display:grid;place-items:center;
+    box-shadow:0 18px 40px -24px rgba(23,24,26,.4)}
+
+  /* ---- component ---- */
+  .sig-frame{place-items:center;display:grid}
+  .sig{border-radius:var(--r);background:var(--card);color:var(--ink);touch-action:none;
+    -webkit-user-select:none;user-select:none;cursor:crosshair;flex:none;
+    transition:width .6s cubic-bezier(.22,1,.36,1),height .6s cubic-bezier(.22,1,.36,1),border-radius .6s cubic-bezier(.22,1,.36,1);
+    position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--pane-edge)}
+  .sig-ink{pointer-events:none;--sig-c:var(--ink);color:var(--sig-c);transition:color .26s;
+    position:absolute;inset:0;overflow:visible}
+  .sig[data-ink=Blue] .sig-ink{--sig-c:#2446d8}
+  .sig[data-settled] .sig-ink{color:color-mix(in srgb, var(--sig-c) 30%, var(--card))}
+  .sig-line{opacity:.16;pointer-events:none;background:currentColor;height:1px;position:absolute}
+  .sig-hint{pointer-events:none;text-align:center;opacity:.38;font-size:12px;font-weight:400;
+    transition:opacity .22s;position:absolute;top:140px;left:0;right:0}
+  .sig[data-inked] .sig-hint{opacity:0}
+  .sig[data-signed]{cursor:default}
+  .sig-face{width:300px;height:180px;transition:scale .6s cubic-bezier(.22,1,.36,1),opacity .42s .22s;
+    position:absolute;top:50%;left:50%;translate:-50% -50%}
+  .sig[data-signed] .sig-face{opacity:0;transition:scale .6s cubic-bezier(.22,1,.36,1),opacity .42s .16s;scale:.35}
+  .sig[data-settled] :is(.sig-clear,.sig-hint){opacity:0;transition:opacity .16s}
+  .sig[data-settled] .sig-line{opacity:.08;transition:opacity .42s}
+  .sig-said{pointer-events:none;place-items:center;display:grid;position:absolute;inset:0}
+  .sig-pill{width:100%;height:100%;color:inherit;font:inherit;white-space:nowrap;cursor:pointer;
+    pointer-events:auto;-webkit-tap-highlight-color:transparent;background:0 0;border:0;
+    justify-content:center;align-items:center;gap:8px;padding:0;font-size:13px;font-weight:500;
+    animation:.32s .42s both sig-said;display:flex}
+  .sig-pill:focus-visible{outline:2px solid var(--signal);outline-offset:2px;border-radius:999px}
+  .sig-check{color:#1f9d55;animation:.42s cubic-bezier(.3,1.6,.4,1) .46s both sig-check}
+  @keyframes sig-said{0%{opacity:0}}
+  @keyframes sig-check{0%{opacity:0;rotate:-20deg;scale:.3}}
+  .sig-clear{border-radius:var(--inner);background:rgba(23,24,26,.07);height:28px;color:inherit;
+    font:inherit;cursor:pointer;opacity:0;pointer-events:none;-webkit-tap-highlight-color:transparent;
+    border:0;padding:0 12px;font-size:12px;font-weight:500;
+    transition:opacity .16s,scale .22s cubic-bezier(.24,1.34,.38,1),background .16s;
+    position:absolute;top:10px;right:10px;scale:.9}
+  .sig[data-inked] .sig-clear{opacity:1;pointer-events:auto;scale:1}
+  .sig-clear:hover{background:rgba(23,24,26,.12)}
+  .sig-clear:active{scale:.96}
+
+  /* ---- panel ---- */
+  .panel{display:flex;flex-wrap:wrap;gap:16px 24px;justify-content:center;background:#fff;
+    border:1px solid var(--line);border-radius:16px;padding:16px 22px;max-width:560px}
+  .ctl{display:flex;flex-direction:column;gap:7px;min-width:130px}
+  .ctl label{font-size:12px;font-weight:600;color:var(--mute)}
+  .ctl label span{color:var(--ink)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:130px;height:4px;border-radius:99px;
+    background:rgba(23,24,26,.15);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;
+    border-radius:50%;background:var(--signal);border:2px solid #fff;box-shadow:0 1px 4px rgba(23,24,26,.3);cursor:pointer}
+  .seg{display:flex;gap:4px;background:rgba(23,24,26,.06);border-radius:10px;padding:3px}
+  .seg button{border:0;background:transparent;font:inherit;font-size:12px;font-weight:600;color:var(--mute);
+    padding:5px 10px;border-radius:8px;cursor:pointer}
+  .seg button[data-on]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(23,24,26,.16)}
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>Signature</h1>
+    <p>Draw a signature with a nib that thins as you speed up; let go and the pad collapses into a signed pill.</p>
+  </div>
+
+  <div class="stage">
+    <div class="sig-frame" style="width:300px;height:180px">
+      <div class="sig" id="sig" data-ink="Black" style="width:300px;height:180px;--r:20px;--inner:10px">
+        <div class="sig-face">
+          <span class="sig-line" style="top:128px;left:28px;right:28px" aria-hidden="true"></span>
+          <span class="sig-hint" aria-hidden="true">Sign here</span>
+          <svg class="sig-ink" id="ink" viewBox="0 0 300 180" width="300" height="180" fill="none"
+               stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Empty signature pad"></svg>
+        </div>
+        <button type="button" class="sig-clear" id="clear" tabindex="-1">Clear</button>
+        <span class="sig-said" aria-live="polite"><span id="said"></span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ctl"><label>Pen <span id="penVal">50</span></label><input id="pen" type="range" min="0" max="100" step="5" value="50"></div>
+    <div class="ctl"><label>Smooth <span id="smoothVal">50</span></label><input id="smooth" type="range" min="0" max="100" step="5" value="50"></div>
+    <div class="ctl"><label>Rewind <span id="rewVal">50</span></label><input id="rew" type="range" min="0" max="100" step="5" value="50"></div>
+    <div class="ctl"><label>Corner <span id="cornerVal">20</span>px</label><input id="corner" type="range" min="0" max="28" step="1" value="20"></div>
+    <div class="ctl"><label>Ink</label><div class="seg" id="inkSeg">
+      <button data-v="Black" data-on>Black</button><button data-v="Blue">Blue</button></div></div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  var L=300, U=180, SETTLE=220, SIGN=1500, PILL_W=112, PILL_H=40;
+  var cfg={ pen:50, smooth:50, rewind:50, corner:20, ink:'Black' };
+
+  var sig=document.getElementById('sig'), ink=document.getElementById('ink'),
+      clearBtn=document.getElementById('clear'), said=document.getElementById('said');
+
+  var strokes=[];              // each: array of {x,y,w}
+  var drawing=false, rewinding=false, counting=false;
+  var last=null, visible=Infinity, tRest=0, tSettle=0, rafRew=0, rafDraw=0;
+  var clamp=function(v,a,b){return Math.min(b,Math.max(a,v));};
+  var easeOut=function(t){ return t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2; };
+
+  function nib(){
+    var p = clamp(cfg.pen,0,100)/100;
+    return { thin:.8 + p*2, thick:2.2 + p*5 };
+  }
+
+  function point(e){
+    var r = sig.getBoundingClientRect();
+    return { x:(e.clientX-r.left)*L/r.width, y:(e.clientY-r.top)*U/r.height };
+  }
+
+  function pathFor(stroke, upto, key){
+    var out='', n=Math.min(stroke.length, upto);
+    if (n<=0) return out;
+    if (n===1 || stroke.length===1){
+      var p0=stroke[0];
+      return '<circle cx="'+p0.x+'" cy="'+p0.y+'" r="'+(p0.w/2)+'" fill="currentColor"/>';
+    }
+    for (var i=1;i<n;i++){
+      var p=stroke[i-1], q=stroke[i];
+      var a = i===1 ? p : { x:(stroke[i-2].x+p.x)/2, y:(stroke[i-2].y+p.y)/2 };
+      var b = i===stroke.length-1 ? q : { x:(p.x+q.x)/2, y:(p.y+q.y)/2 };
+      out += '<path d="M'+a.x.toFixed(1)+' '+a.y.toFixed(1)+'Q'+p.x.toFixed(1)+' '+p.y.toFixed(1)+' '+b.x.toFixed(1)+' '+b.y.toFixed(1)+'" stroke-width="'+((p.w+q.w)/2).toFixed(2)+'"/>';
+    }
+    return out;
+  }
+
+  var totalDots=function(){ return strokes.reduce(function(a,s){return a+s.length;},0); };
+
+  function render(){
+    var html='', budget = visible===Infinity ? Infinity : Math.max(0, Math.floor(visible));
+    var idx=0;
+    for (var s=0;s<strokes.length;s++){
+      if (budget<=0) break;
+      var take = Math.min(strokes[s].length, budget);
+      html += pathFor(strokes[s], take, s);
+      budget -= take; idx++;
+    }
+    ink.innerHTML = html;
+    var has = totalDots()>0;
+    var settled = totalDots()>0 && !rewinding && !drawing && counting===false && sig.hasAttribute('data-settled');
+    if (has && !rewinding && !drawing) sig.setAttribute('data-inked',''); else sig.removeAttribute('data-inked');
+    sig.setAttribute('data-ink', cfg.ink);
+    ink.setAttribute('aria-label', has ? 'Signature' : 'Empty signature pad');
+  }
+
+  function clearTimers(){ clearTimeout(tRest); clearTimeout(tSettle); cancelAnimationFrame(rafRew); }
+
+  function setSettled(on){
+    if (on){ sig.setAttribute('data-settled',''); counting=true; }
+    else { sig.removeAttribute('data-settled'); counting=false; }
+    render();
+  }
+
+  function sign(){
+    sig.setAttribute('data-signed','');
+    sig.style.width=PILL_W+'px'; sig.style.height=PILL_H+'px';
+    sig.style.setProperty('--r', PILL_H/2+'px');
+    said.innerHTML='<button type="button" class="sig-pill" aria-label="Signed. Sign again">'+
+      '<svg class="sig-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Signed</button>';
+    said.querySelector('.sig-pill').addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+    said.querySelector('.sig-pill').addEventListener('click', function(e){
+      e.stopPropagation(); strokes=[]; visible=Infinity;
+      unsetSign(); render();
+    });
+  }
+
+  function unsetSign(){
+    sig.removeAttribute('data-signed'); sig.removeAttribute('data-settled'); counting=false;
+    sig.style.width=L+'px'; sig.style.height=U+'px';
+    sig.style.setProperty('--r', clamp(cfg.corner,0,28)+'px');
+    said.innerHTML=''; render();
+  }
+
+  function rewind(){
+    var count=totalDots();
+    if (!count || sig.hasAttribute('data-signed')) return;
+    clearTimers(); setSettled(false);
+    var dur = clamp(count*(2 + (100-clamp(cfg.rewind,0,100))/100*8), 350, 2400);
+    var t0=performance.now();
+    var tick=function(now){
+      var p=Math.min(1,(now-t0)/dur);
+      visible = count*(1-easeOut(p));
+      render();
+      if (p<1){ rafRew=requestAnimationFrame(tick); return; }
+      strokes=[]; visible=Infinity; render();
+    };
+    rafRew=requestAnimationFrame(tick);
+  }
+
+  sig.addEventListener('pointerdown', function(e){
+    if (sig.hasAttribute('data-signed') || rewinding) return;
+    try{ sig.setPointerCapture(e.pointerId); }catch(err){}
+    drawing=true; clearTimers(); setSettled(false);
+    var t=point(e), n=nib(), w=(n.thin+n.thick)/2;
+    last={ x:t.x, y:t.y, t:performance.now(), w:w };
+    strokes.push([{ x:t.x, y:t.y, w:w }]);
+    visible=Infinity; render();
+  });
+
+  sig.addEventListener('pointermove', function(e){
+    if (!drawing || !last) return;
+    var t=point(e);
+    var s=1 - clamp(cfg.smooth,0,100)/100*.75;
+    var x=last.x+(t.x-last.x)*s, y=last.y+(t.y-last.y)*s;
+    var dist=Math.hypot(x-last.x, y-last.y);
+    if (dist<.8) return;
+    var now=performance.now(), speed=dist/Math.max(1, now-last.t);
+    var n=nib(), wide=n.thick-(n.thick-n.thin)*clamp(speed/1.6,0,1);
+    var w=last.w+(wide-last.w)*.35;
+    last={ x:x, y:y, t:now, w:w };
+    strokes[strokes.length-1].push({ x:x, y:y, w:w });
+    render();
+  });
+
+  function release(e){
+    try{ sig.releasePointerCapture(e.pointerId); }catch(err){}
+    if (!drawing) return;
+    drawing=false; clearTimers();
+    tRest = setTimeout(function(){ if(!drawing && strokes.length) setSettled(true); }, SETTLE);
+    tSettle = setTimeout(function(){ if(!drawing && strokes.length) sign(); }, SIGN);
+    render();
+  }
+  sig.addEventListener('pointerup', release);
+  sig.addEventListener('pointercancel', release);
+  sig.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+  clearBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  clearBtn.addEventListener('click', function(e){ e.stopPropagation(); rewind(); });
+
+  document.getElementById('inkSeg').addEventListener('click', function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    Array.prototype.forEach.call(this.querySelectorAll('button'), function(x){x.removeAttribute('data-on');});
+    b.setAttribute('data-on',''); cfg.ink=b.dataset.v; render();
+  });
+
+  [['pen','penVal'],['smooth','smoothVal'],['rew','rewVal'],['corner','cornerVal']].forEach(function(pair){
+    var inp=document.getElementById(pair[0]), val=document.getElementById(pair[1]);
+    inp.addEventListener('input', function(){
+      var key = pair[0]==='rew' ? 'rewind' : pair[0];
+      cfg[key]=+inp.value; val.textContent=cfg[key];
+      if (key==='corner' && !sig.hasAttribute('data-signed')){
+        sig.style.setProperty('--r', clamp(cfg.corner,0,28)+'px');
+        sig.style.setProperty('--inner', Math.min(14, Math.max(0, clamp(cfg.corner,0,28)-10*Math.min(1, clamp(cfg.corner,0,28)/20)))+'px');
+      }
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

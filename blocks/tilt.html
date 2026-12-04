@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tilt card</title>
+<style>
+  :root{
+    --paper-2:#efefec; --ink:#17181a; --surface-2:#e8e8e5;
+    --mute:rgba(23,24,26,.55); --line:rgba(23,24,26,.14); --signal:#2231dd;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:22px;padding:32px 20px;background:#f7f7f5;color:var(--ink);
+    font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  .head{text-align:center;max-width:420px}
+  .head h1{font-size:24px;font-weight:700;margin:0 0 8px;letter-spacing:-.02em}
+  .head p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.6}
+  .stage{background:var(--paper-2);border-radius:20px;padding:34px 26px;display:grid;place-items:center;
+    box-shadow:0 18px 40px -24px rgba(23,24,26,.4)}
+
+  /* ---- component ---- */
+  .tlt{position:relative}
+  .tlt-card{background-color:var(--surface-2);background-position:50%;background-size:cover;
+    position:absolute;inset:0;overflow:hidden;will-change:transform}
+  .tlt-sheen{border-radius:inherit;pointer-events:none;position:absolute;inset:0}
+
+  /* ---- panel ---- */
+  .panel{display:flex;flex-wrap:wrap;gap:16px 24px;justify-content:center;background:#fff;
+    border:1px solid var(--line);border-radius:16px;padding:16px 22px;max-width:560px}
+  .ctl{display:flex;flex-direction:column;gap:7px;min-width:130px}
+  .ctl label{font-size:12px;font-weight:600;color:var(--mute)}
+  .ctl label span{color:var(--ink)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:130px;height:4px;border-radius:99px;
+    background:rgba(23,24,26,.15);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;
+    border-radius:50%;background:var(--signal);border:2px solid #fff;box-shadow:0 1px 4px rgba(23,24,26,.3);cursor:pointer}
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>Tilt card</h1>
+    <p>A card that leans toward the pointer in 3D, with the shadow and a soft sheen following the hand.</p>
+  </div>
+
+  <div class="stage">
+    <div class="tlt" id="tlt" style="width:260px;height:320px;perspective:800px">
+      <div class="tlt-card" id="card">
+        <span class="tlt-sheen" id="sheen" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ctl"><label>Tilt <span id="tiltVal">10</span>°</label><input id="tilt" type="range" min="0" max="20" step="1" value="10"></div>
+    <div class="ctl"><label>Corner <span id="cornerVal">20</span>px</label><input id="corner" type="range" min="0" max="40" step="1" value="20"></div>
+    <div class="ctl"><label>Shade <span id="shadeVal">60</span></label><input id="shade" type="range" min="0" max="100" step="5" value="60"></div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  var f=800, P=20, M=10, H=60;
+  var cfg = { tilt:10, corner:P, shade:H };
+
+  var el = document.getElementById('tlt');
+  var card = document.getElementById('card');
+  var sheen = document.getElementById('sheen');
+  card.style.backgroundImage = "url('assets/butterfly.jpg')";
+
+  var target = {x:0,y:0,on:0};
+  var cur = {x:0,y:0,on:0};
+  var vel = {x:0,y:0,on:0};
+  var raf = 0, last = 0;
+
+  var clamp = function(v,a,b){ return Math.min(b, Math.max(a,v)); };
+  var lerp = function(a,b,t){ return a + (b-a)*t; };
+
+  // critically-damped-ish spring, stiffness ~50 (framer's default 50)
+  var K = 50, C = 2 * Math.sqrt(50) * 1.1;
+
+  function step(now){
+    var dt = Math.min(0.032, (now - last)/1000) || 0.016;
+    last = now;
+    var keys = ['x','y','on'], settled = true;
+    for (var i=0;i<keys.length;i++){
+      var k = keys[i];
+      var force = (target[k] - cur[k]) * K - vel[k] * C;
+      vel[k] += force * dt;
+      cur[k] += vel[k] * dt;
+      if (Math.abs(target[k]-cur[k]) < 0.0015 && Math.abs(vel[k]) < 0.02){ cur[k] = target[k]; vel[k]=0; }
+      else settled = false;
+    }
+    draw();
+    raf = settled ? 0 : requestAnimationFrame(step);
+  }
+
+  function draw(){
+    var T = clamp(cfg.tilt,0,20), w = cur.on;
+    var rotX = -cur.y * T, rotY = cur.x * T;
+    card.style.transform = "translateZ(" + (-14*w) + "px) rotateX(" + rotX.toFixed(3) + "deg) rotateY(" + rotY.toFixed(3) + "deg)";
+    card.style.boxShadow = "0 " + lerp(20,9,w).toFixed(1) + "px " + lerp(44,24,w).toFixed(1) + "px -8px rgba(15,23,42," + lerp(.22,.15,w).toFixed(3) + ")";
+    card.style.borderRadius = clamp(cfg.corner,0,40) + "px";
+
+    var s = clamp(cfg.shade,0,100)/100;
+    var px = (cur.x + 1)/2 * 100, py = (cur.y + 1)/2 * 100;
+    sheen.style.backgroundImage =
+      "radial-gradient(42% 34% at " + px.toFixed(2) + "% " + py.toFixed(2) + "%, rgba(9,14,28," + (s*.55*w).toFixed(3) + ") 0%, rgba(9,14,28,0) 100%)," +
+      "radial-gradient(52% 42% at " + (100-px).toFixed(2) + "% " + (100-py).toFixed(2) + "%, rgba(255,255,255," + (s*.34*w).toFixed(3) + ") 0%, rgba(255,255,255,0) 100%)";
+  }
+
+  function kick(){ if(!raf){ last = performance.now(); raf = requestAnimationFrame(step); } }
+
+  el.addEventListener('pointermove', function(e){
+    var r = el.getBoundingClientRect();
+    target.x = clamp((e.clientX - r.left)/r.width * 2 - 1, -1, 1);
+    target.y = clamp((e.clientY - r.top)/r.height * 2 - 1, -1, 1);
+    target.on = 1; kick();
+  });
+  el.addEventListener('pointerout', function(e){
+    var rt = e.relatedTarget;
+    if (!rt || !el.contains(rt)){ target.on = 0; target.x = 0; target.y = 0; kick(); }
+  });
+  el.addEventListener('pointercancel', function(){ target.on = 0; target.x=0; target.y=0; kick(); });
+
+  function bind(inp, valEl, key, unit){
+    var i = document.getElementById(inp), v = document.getElementById(valEl);
+    i.addEventListener('input', function(){
+      cfg[key] = +i.value; v.textContent = cfg[key]; kick(); draw();
+    });
+  }
+  bind('tilt','tiltVal','tilt');
+  bind('corner','cornerVal','corner');
+  bind('shade','shadeVal','shade');
+
+  draw();
+})();
+</script>
+</body>
+</html>
