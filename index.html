@@ -157,7 +157,7 @@
 </footer>
 
 <script>
-  var BUILD = "20261204g";
+  var BUILD = "20261204h";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
@@ -256,7 +256,7 @@
     list.forEach(function(b){
       var target = colH.indexOf(Math.min.apply(null, colH));
       var card = h(
-        '<article class="card" data-id="'+b.id+'">' +
+        '<article class="card" data-id="'+b.id+'" style="height:'+cardDim(b,471).h+'px">' +
           '<div class="stage"><div class="scale"><iframe src="'+b.path+'?embed=1&v='+BUILD+'" title="'+esc(b.name)+' 实时预览" scrolling="no" tabindex="-1" aria-hidden="true"></iframe></div></div>' +
           '<div class="edge"></div>' +
           '<div class="veil"><span class="name">'+esc(b.name)+'</span></div>' +
@@ -283,8 +283,8 @@
     page.appendChild(wall);
     app.replaceChildren(page);
 
-    // 排版后按真实列宽定尺寸：组件按自然尺寸居中，窄屏等比缩小
-    requestAnimationFrame(function(){
+    // 立即按真实列宽定尺寸（不依赖 rAF）：组件按自然尺寸居中，窄屏等比缩小
+    function layout(){
       pending.forEach(function(it){
         var w = it.card.clientWidth || 471;
         var dim = cardDim(it.b, w);
@@ -293,7 +293,10 @@
         it.frame.style.height = it.b.nh + "px";
         it.frame.style.transform = dim.fit < 0.999 ? "scale(" + dim.fit.toFixed(4) + ")" : "";
       });
-    });
+    }
+    layout();
+    window.removeEventListener("resize", layout);
+    window.addEventListener("resize", layout);
   }
 
   function renderDetail(id){
