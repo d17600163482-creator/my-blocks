@@ -6,10 +6,10 @@
 <title>Context meter</title>
 <style>
   :root{--ink:#17181a;--card:#fff;--pane-edge:rgba(23,24,26,.16);--signal:#2231dd;
-        --mute:rgba(23,24,26,.55);--line:rgba(23,24,26,.14);--paper-2:#efefec;}
+        --mute:rgba(23,24,26,.55);--line:rgba(23,24,26,.14);--paper-2:rgba(23,24,26,.06);}
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:22px;padding:32px 20px;background:#f7f7f5;color:var(--ink);
+    gap:22px;padding:32px 20px;background:rgba(23,24,26,.06);color:var(--ink);
     font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
   .head{text-align:center;max-width:430px}
   .head h1{font-size:24px;font-weight:700;margin:0 0 8px;letter-spacing:-.02em}
@@ -345,7 +345,7 @@
     if (/[?&]panel=1/.test(location.search)) document.body.classList.add('panel-on');
     var embedZoom = (location.search.match(/[?&]z=([0-9.]+)/) || [])[1];
     if (embedZoom) document.body.style.zoom = Math.max(0.2, Math.min(1.2, parseFloat(embedZoom)));
-    document.documentElement.style.background = '#f7f7f5';
+    document.documentElement.style.background = 'rgba(23,24,26,.06)';
   }
 </script>
 </body>

@@ -454,7 +454,7 @@ loop();
     if (/[?&]panel=1/.test(location.search)) document.body.classList.add('panel-on');
     var embedZoom = (location.search.match(/[?&]z=([0-9.]+)/) || [])[1];
     if (embedZoom) document.body.style.zoom = Math.max(0.2, Math.min(1.2, parseFloat(embedZoom)));
-    document.documentElement.style.background = '#f7f7f5';
+    document.documentElement.style.background = 'rgba(23,24,26,.06)';
     setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 120);
   }
 </script>
