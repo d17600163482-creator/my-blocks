@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Interactive UI Blocks · 杜东岳的组件库</title>
+<title>东岳组件库 · Interactive UI Blocks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -126,7 +126,7 @@
   <div class="bar">
     <a class="logo" href="#/">
       <span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8 15 15 8M8 8h7v7"/></svg></span>
-      Blocks
+      东岳组件库
     </a>
     <nav class="nav">
       <a href="#/">组件</a>
@@ -157,7 +157,7 @@
 </footer>
 
 <script>
-  var BUILD = "20261204r";
+  var BUILD = "20261204s";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
@@ -356,7 +356,7 @@
   document.getElementById("gh").addEventListener("click", function(){
     window.open("https://github.com/d17600163482-creator/my-blocks","_blank","noopener");
   });
-  document.getElementById("footNote").textContent = "© 2026 Blocks · 杜东岳的组件库 — 基于 Bencho 免费区块（MIT）移植";
+  document.getElementById("footNote").textContent = "© 2026 东岳组件库 — 基于 Bencho 免费区块（MIT）移植";
 
   window.addEventListener("hashchange", route);
   route();
