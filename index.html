@@ -159,7 +159,7 @@
 </footer>
 
 <script>
-  var BUILD = "20261204t";
+  var BUILD = "20261204u";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
@@ -285,17 +285,27 @@
     page.appendChild(wall);
     app.replaceChildren(page);
 
-    // 立即按真实列宽定尺寸（不依赖 rAF）：组件按自然尺寸居中，窄屏等比缩小
-    function layout(){
-      pending.forEach(function(it){
-        var w = it.card.clientWidth || 471;
-        var dim = cardDim(it.b, w);
-        it.card.style.height = dim.h + "px";
-        it.frame.style.width = it.b.nw + "px";
-        it.frame.style.height = it.b.nh + "px";
-        it.frame.style.transform = dim.fit < 0.999 ? "scale(" + dim.fit.toFixed(4) + ")" : "";
-      });
+    // 按 iframe 内组件的真实尺寸定卡片高度与缩放，不靠写死的宽高
+    function measure(it){
+      var w0 = it.card.clientWidth || 471;
+      var rw = it.b.nw, rh = it.b.nh;
+      try{
+        var d = it.frame.contentDocument;
+        if (d && d.body){
+          rw = Math.max(it.b.nw, d.body.scrollWidth);
+          rh = Math.max(it.b.nh, d.body.scrollHeight);
+        }
+      }catch(e){}
+      var fit = Math.min(1, (w0 - 48) / rw);
+      it.card.style.height = Math.max(300, Math.round(rh * fit) + 164) + "px";
+      it.frame.style.width = rw + "px";
+      it.frame.style.height = rh + "px";
+      it.frame.style.transform = fit < 0.999 ? "scale(" + fit.toFixed(4) + ")" : "";
     }
+    function layout(){ pending.forEach(measure); }
+    pending.forEach(function(it){
+      it.frame.addEventListener("load", function(){ measure(it); setTimeout(function(){measure(it);},200); });
+    });
     layout();
     window.removeEventListener("resize", layout);
     window.addEventListener("resize", layout);
