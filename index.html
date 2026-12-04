@@ -3,394 +3,351 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Blocks · 杜东岳的组件库</title>
+<title>Interactive UI Blocks · 杜东岳的组件库</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --bg:#f6f6f4; --surface:#fff; --ink:#17181a;
-    --mute:rgba(23,24,26,.58); --faint:rgba(23,24,26,.38);
-    --line:rgba(23,24,26,.13); --line-2:rgba(23,24,26,.08);
-    --signal:#2231dd; --signal-soft:rgba(34,49,221,.08);
-    --radius:18px;
-    --shadow:0 1px 0 rgba(23,24,26,.05) inset, 0 16px 38px -24px rgba(23,24,26,.4);
+    --ink-rgb:23,24,26; --elev-rgb:255,255,255; --wash:.06;
+    --bg:#fff; --card:#f7f7f6; --ink:#17181a; --ink-2:#3c3b37; --ink-3:#5c5b56;
+    --slab:#17181a; --on-slab:#fff;
+    --font-ui:"Inter","Helvetica Neue",Helvetica,Arial,"PingFang SC","Noto Sans SC",sans-serif;
+    --font-head:"Plus Jakarta Sans","Inter","Helvetica Neue",Helvetica,Arial,"PingFang SC",sans-serif;
+    --pad:20px;
   }
   *{box-sizing:border-box}
-  html,body{height:100%}
+  html{-webkit-text-size-adjust:100%}
   body{
-    margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI","PingFang SC","Noto Sans SC",Roboto,sans-serif;
-    -webkit-font-smoothing:antialiased;
+    margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);
+    font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;
   }
   a{color:inherit;text-decoration:none}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  button{font:inherit;color:inherit}
 
-  nav{position:sticky;top:0;z-index:20;background:rgba(246,246,244,.86);
-    backdrop-filter:blur(12px);border-bottom:1px solid var(--line-2)}
-  .nav-inner{display:flex;align-items:center;gap:18px;height:64px}
-  .brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:-.01em}
-  .brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#17181a,#3a3d44);
-    display:grid;place-items:center;color:#fff;font-size:15px}
-  .brand small{color:var(--mute);font-weight:500}
-  .search{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--surface);
-    border:1px solid var(--line);border-radius:11px;padding:0 12px;height:38px;width:min(320px,46vw)}
-  .search svg{flex:none;color:var(--faint)}
-  .search input{border:0;outline:0;background:transparent;font:inherit;font-size:14px;width:100%;color:var(--ink)}
-  .search input::placeholder{color:var(--faint)}
+  /* ---------- header ---------- */
+  .top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .bar{height:64px;display:flex;align-items:center;gap:22px;padding:0 var(--pad)}
+  .logo{display:flex;align-items:center;gap:9px;font-family:var(--font-head);font-weight:600;font-size:14px;letter-spacing:-.01em}
+  .mark{width:26px;height:26px;border-radius:8px;background:var(--slab);display:grid;place-items:center;color:#fff;flex:none}
+  .nav{display:flex;align-items:center;gap:18px;font-size:13.5px;color:var(--ink-2)}
+  .nav a:hover{opacity:.55}
+  .finder{margin:0 auto;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:999px;
+    background:rgba(var(--ink-rgb),.05);width:min(300px,40vw);color:var(--ink-3)}
+  .finder input{border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:var(--ink);width:100%}
+  .finder input::placeholder{color:var(--ink-3)}
+  .finder kbd{font:inherit;font-size:11px;color:var(--ink-3);opacity:.8;border:1px solid rgba(var(--ink-rgb),.14);
+    border-radius:5px;padding:1px 5px;white-space:nowrap}
+  .cta{height:36px;padding:0 15px;border-radius:999px;border:0;background:var(--slab);color:var(--on-slab);
+    font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .cta:hover{opacity:.86}
+  @media(max-width:820px){.nav{display:none}.finder{width:auto;flex:1}}
 
-  .hero{padding:46px 0 26px}
-  .hero h1{font-size:34px;font-weight:700;margin:0 0 10px;letter-spacing:-.025em}
-  .hero p{margin:0;color:var(--mute);font-size:15px;max-width:560px;line-height:1.65}
-  .hero .count{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-size:13px;color:var(--signal);
-    background:var(--signal-soft);border:1px solid rgba(34,49,221,.16);border-radius:99px;padding:6px 13px}
+  /* ---------- hero ---------- */
+  .lede{position:relative;isolation:isolate;text-align:center;margin:64px 0 78px;padding:0 var(--pad)}
+  .dots{position:absolute;z-index:-1;left:0;right:0;top:-64px;height:calc(100% + 142px);pointer-events:none;
+    background-image:radial-gradient(rgba(var(--ink-rgb),.15) 1.1px, transparent 1.2px);
+    background-size:26px 26px;background-position:center;
+    -webkit-mask-image:radial-gradient(60% 64% at 50% 52%, #000 0%, rgba(0,0,0,.5) 48%, transparent 80%);
+    mask-image:radial-gradient(60% 64% at 50% 52%, #000 0%, rgba(0,0,0,.5) 48%, transparent 80%);}
+  .lede h1{margin:0 auto;font-family:var(--font-head);font-weight:600;letter-spacing:-.022em;
+    font-size:clamp(40px,4.7vw,52px);line-height:1.07;color:var(--ink);text-wrap:balance}
+  .lede p{margin:18px auto 0;max-width:62ch;font-size:16px;line-height:1.55;color:#73726d;text-wrap:balance}
+  .lede p b{color:var(--ink);font-weight:400}
+  .lede .cta{margin-top:24px;height:40px;padding:0 20px;font-size:15px}
 
-  .filters{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 22px}
-  .chip{font:inherit;font-size:13px;font-weight:600;color:var(--mute);background:var(--surface);
-    border:1px solid var(--line);border-radius:99px;padding:8px 15px;cursor:pointer;transition:all .16s}
-  .chip:hover{color:var(--ink);border-color:var(--faint)}
-  .chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  /* ---------- row bar ---------- */
+  .rowbar{display:flex;align-items:center;gap:8px;padding:0 var(--pad) 20px}
+  .chips{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;border:0;
+    background:rgba(var(--ink-rgb),.06);color:var(--ink-2);font-size:12.5px;font-weight:500;cursor:pointer;
+    white-space:nowrap;transition:background .16s,color .16s}
+  .chip:hover{background:rgba(var(--ink-rgb),.1)}
+  .chip[data-on=true]{background:var(--slab);color:var(--on-slab)}
+  .chip svg{opacity:.5}
 
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;padding-bottom:60px}
-  .card{background:var(--surface);border:1px solid var(--line-2);border-radius:var(--radius);overflow:hidden;
-    display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .18s, box-shadow .18s;cursor:pointer}
-  .card:hover{transform:translateY(-3px);box-shadow:0 22px 44px -26px rgba(23,24,26,.45)}
-  .cover{position:relative;height:168px;display:grid;place-items:center;overflow:hidden}
-  .cover .glyph{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:64px;font-weight:700;
-    color:rgba(255,255,255,.92);text-shadow:0 6px 24px rgba(0,0,0,.22)}
-  .cover .cat{position:absolute;top:14px;left:14px;font-size:11px;font-weight:700;letter-spacing:.04em;
-    background:rgba(255,255,255,.86);color:var(--ink);border-radius:8px;padding:5px 10px}
-  .preview{position:relative;height:268px;overflow:hidden;background:#efefec;
-    border-bottom:1px solid var(--line-2)}
-  .preview iframe{position:absolute;left:50%;top:50%;border:0;display:block;pointer-events:none;
-    background:#f7f7f5;transform-origin:center center;transform:translate(-50%,-50%)}
-  .preview .cat{position:absolute;top:12px;left:12px;font-size:11px;font-weight:700;letter-spacing:.04em;
-    background:rgba(255,255,255,.92);color:var(--ink);border-radius:8px;padding:5px 10px;
-    box-shadow:0 2px 10px rgba(23,24,26,.1)}
-  .preview .live{position:absolute;top:12px;right:12px;font-size:11px;font-weight:700;letter-spacing:.03em;
-    color:#1f9d55;background:rgba(255,255,255,.92);border-radius:8px;padding:5px 9px;
-    display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 10px rgba(23,24,26,.1)}
-  .preview .live i{width:6px;height:6px;border-radius:50%;background:#1f9d55;animation:blip 1.6s ease-in-out infinite}
-  @keyframes blip{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
-  .preview .hint{position:absolute;left:12px;right:12px;bottom:12px;font-size:12px;font-weight:600;
-    color:#fff;background:rgba(23,24,26,.62);backdrop-filter:blur(8px);border-radius:9px;padding:7px 11px;
-    display:flex;align-items:center;justify-content:space-between;gap:8px;
-    opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s}
-  .card:hover .preview .hint{opacity:1;transform:none}
-  .card-body{padding:18px 19px 16px;display:flex;flex-direction:column;gap:9px;flex:1}
-  .card-body h3{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
-  .card-body p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.6;flex:1}
-  .tags{display:flex;flex-wrap:wrap;gap:6px}
-  .tag{font-size:11.5px;color:var(--faint);border:1px solid var(--line-2);border-radius:7px;padding:4px 9px}
-  .card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
-  .open{font-size:13px;font-weight:700;color:var(--signal);display:inline-flex;align-items:center;gap:6px}
-  .open svg{transition:transform .16s}
-  .card:hover .open svg{transform:translateX(3px)}
-  .empty{padding:70px 0;text-align:center;color:var(--mute);font-size:15px}
+  /* ---------- wall ---------- */
+  .wall{display:flex;align-items:flex-start;gap:12px;padding:0 var(--pad) 40px}
+  .col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:12px}
+  .card{position:relative;border-radius:28px;overflow:hidden;background:rgba(var(--ink-rgb),var(--wash));cursor:pointer}
+  .stage{position:absolute;inset:0;overflow:hidden;display:grid;place-items:center}
+  .scale{position:relative;width:max-content;height:max-content;transform-origin:50% 50%}
+  .scale iframe{border:0;display:block;background:transparent;pointer-events:none}
+  .edge{position:absolute;inset:0;border-radius:28px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.04)}
+  .veil{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:8px;
+    padding:0 116px 12px 12px;opacity:0;pointer-events:none;transform:translateY(4px);
+    transition:opacity .2s,transform .26s cubic-bezier(.28,1.3,.36,1)}
+  .name{display:block;height:44px;line-height:44px;padding:0 16px;border-radius:999px;font-size:13.5px;font-weight:500;
+    color:var(--ink-2);letter-spacing:-.01em;background:rgba(var(--elev-rgb),.94);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .round{position:absolute;bottom:12px;right:12px;width:44px;height:44px;border-radius:999px;border:0;
+    background:rgba(var(--elev-rgb),.94);color:var(--ink-3);display:grid;place-items:center;cursor:pointer;
+    opacity:0;z-index:3;transition:opacity .18s,transform .24s cubic-bezier(.28,1.3,.36,1),background .2s,color .16s}
+  .round:hover{color:var(--ink);background:rgb(var(--elev-rgb));transform:scale(.95)}
+  .round:active{transform:scale(.9)}
+  .round.play{right:64px}
+  .round svg{display:block}
+  .card:hover .round,.card:hover .veil,.round:focus-visible{opacity:1}
+  .card:hover .veil{transform:translateY(0)}
+  @media(hover:none){.round{opacity:1}.veil{opacity:1;transform:none}}
+  @media(max-width:1100px){.col{flex:1 1 calc(50% - 6px)}}
+  @media(max-width:720px){.col{flex:1 1 100%}}
 
-  .detail-head{padding:34px 0 20px}
-  .back{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--mute);
-    margin-bottom:18px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 13px}
+  /* ---------- detail ---------- */
+  .detail{padding:24px var(--pad) 72px;max-width:1240px;margin:0 auto}
+  .back{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-3);margin-bottom:22px}
   .back:hover{color:var(--ink)}
-  .detail-head h1{font-size:28px;font-weight:700;margin:0 0 10px;letter-spacing:-.02em}
-  .detail-head p{margin:0;color:var(--mute);font-size:15px;line-height:1.7;max-width:680px}
-  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-  .stage{background:var(--surface);border:1px solid var(--line-2);border-radius:var(--radius);overflow:hidden;
-    box-shadow:var(--shadow);margin:22px 0 26px}
-  .stage iframe{width:100%;height:66vh;min-height:460px;border:0;display:block;background:#fff}
-  .actions{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:60px}
-  .btn{font:inherit;font-size:14px;font-weight:600;border-radius:12px;padding:11px 18px;cursor:pointer;
-    border:1px solid var(--line);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:8px}
-  .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .btn:hover{filter:brightness(.97)}
+  .detail h2{font-family:var(--font-head);font-size:34px;font-weight:600;letter-spacing:-.02em;margin:0 0 10px}
+  .detail .d{color:var(--ink-3);font-size:14px;line-height:1.65;max-width:70ch;margin:0 0 14px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+  .tag{font-size:11.5px;color:var(--ink-3);background:rgba(var(--ink-rgb),.05);border-radius:8px;padding:4px 9px}
+  .dstage{position:relative;border-radius:28px;background:rgba(var(--ink-rgb),var(--wash));overflow:hidden;
+    display:grid;place-items:center;min-height:420px}
+  .dstage iframe{border:0;display:block;background:transparent}
+  .dfoot{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .dbtn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:999px;
+    background:rgba(var(--ink-rgb),.06);font-size:13px;font-weight:500;color:var(--ink-2)}
+  .dbtn:hover{background:rgba(var(--ink-rgb),.1)}
+  .dbtn.dark{background:var(--slab);color:#fff}
+  .dbtn.dark:hover{opacity:.86}
 
-  footer{border-top:1px solid var(--line-2);padding:26px 0 40px;color:var(--faint);font-size:12.5px;line-height:1.7}
-  footer code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--line-2);border-radius:5px;padding:1px 6px}
+  footer{padding:0 var(--pad) 40px;color:var(--ink-3);font-size:12.5px}
+  .foot-in{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+    border-top:1px solid rgba(var(--ink-rgb),.08);padding-top:18px}
+  .foot-links{display:flex;gap:16px}
+  .foot-links a:hover{color:var(--ink)}
+  .empty{padding:80px 0;text-align:center;color:var(--ink-3)}
 </style>
 </head>
 <body>
 
-<nav>
-  <div class="wrap nav-inner">
-    <a class="brand" href="#/">
-      <span class="brand-mark">◈</span>
-      <span>Blocks <small>· 杜东岳的组件库</small></span>
+<div class="top">
+  <div class="bar">
+    <a class="logo" href="#/">
+      <span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8 15 15 8M8 8h7v7"/></svg></span>
+      Blocks
     </a>
-    <label class="search">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
-      <input id="searchInput" type="text" placeholder="搜索组件、标签…" />
+    <nav class="nav">
+      <a href="#/">组件</a>
+      <a href="https://github.com/d17600163482-creator/my-blocks" target="_blank" rel="noopener">GitHub</a>
+      <a href="blocks.json" target="_blank" rel="noopener">blocks.json</a>
+    </nav>
+    <label class="finder">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <input id="q" type="search" placeholder="搜索组件" autocomplete="off" />
+      <kbd>⌘K</kbd>
     </label>
+    <button class="cta" id="gh">GitHub<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
   </div>
-</nav>
+</div>
 
-<main class="wrap" id="main"></main>
+<main id="app"></main>
 
-<footer class="wrap">
-  <div><strong>About</strong> — 每个组件都是独立可运行的页面，放在 <code>blocks/</code> 下。</div>
-  <div style="margin-top:6px">新增组件：把页面放进 <code>blocks/</code>，再在 <code>index.html</code> 里的 <code>BLOCKS</code> 数组追加一条即可。</div>
+<footer>
+  <div class="foot-in">
+    <span id="footNote">—</span>
+    <span class="foot-links">
+      <a href="https://github.com/d17600163482-creator/my-blocks" target="_blank" rel="noopener">GitHub</a>
+      <a href="blocks.json" target="_blank" rel="noopener">blocks.json</a>
+      <a href="llms.txt" target="_blank" rel="noopener">llms.txt</a>
+      <a href="CREDITS.md" target="_blank" rel="noopener">Credits</a>
+    </span>
+  </div>
 </footer>
 
 <script>
-(function(){
-  "use strict";
+  var BUILD = "20261204g";
 
-  /* ============ 组件注册表：新增组件在这里加一条 ============ */
+  // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
-    {
-      id:"ascii-wake",
-      cw:380, ch:270,
-      name:"ASCII wake",
-      desc:"立方体由墨点构成，指针扫过拖出字符尾迹，手下变粗、离开后冷却回小点；按压向外扩散涟漪。含 Classic / Blocks / Dots / Binary 四套字形。",
-      category:"动效",
-      tags:["hover","canvas","ASCII","指针交互","涟漪"],
-      path:"blocks/ascii-wake.html",
-      accent:"linear-gradient(135deg,#2b2d33,#5a5e68)",
-      glyph:"@"
-    },
-    {
-      id:"dot-loading",
-      cw:345, ch:225,
-      name:"点阵 Loading 编辑器",
-      desc:"可交互点阵加载动画：基础呼吸、斜向扫波、中心扩散扫波三种动效，高斯波前平滑衰减；支持放大 / 吸引 / 排斥鼠标交互与多套配色，参数面板实时调节。",
-      category:"动效",
-      tags:["canvas","loading","点阵","高斯脉冲","编辑器"],
-      path:"blocks/dot-loading.html",
-      accent:"linear-gradient(135deg,#0b0d12,#274b6e)",
-      glyph:"•••"
-    },
-    {
-      id:"rv-studio",
-      cw:1230, ch:950,
-      name:"RV Studio · 房车 DIY 设计室",
-      desc:"房车在线设计工具：B 型 / C 型 / 拖挂三款车型，车漆与内饰配色、软装主题、布局模板，家具可自由拖拽摆放；支持 2D 外观、2D 内饰与 Three.js 3D 视图切换。",
-      category:"工具",
-      tags:["three.js","2D/3D","拖拽","设计器","原型"],
-      path:"blocks/rv-studio.html",
-      accent:"linear-gradient(135deg,#1d4ed8,#7c3aed)",
-      glyph:"RV"
-    },
-    {
-      id:"tilt",
-      cw:290, ch:350,
-      name:"Tilt card",
-      desc:"卡片朝指针方向做 3D 倾斜，弹簧平滑；投影与两层柔光晕随手指位置移动，松手回正。可调倾斜上限、圆角与 shade 强度。",
-      category:"交互",
-      tags:["3D","hover","弹簧","sheen","卡片"],
-      path:"blocks/tilt.html",
-      accent:"linear-gradient(135deg,#f3efe6,#e2b6a2)",
-      glyph:"◳"
-    },
-    {
-      id:"like",
-      cw:265, ch:165,
-      name:"Like",
-      desc:"点赞按钮：心形弹跳、数字逐位滚轮进位，点击撒出 Bloom（光环 + 7 条辐条双色小点）或 Firework（12 粒子扇形炸开）特效。",
-      category:"交互",
-      tags:["点赞","粒子","数字滚轮","按钮"],
-      path:"blocks/like.html",
-      accent:"linear-gradient(135deg,#f48ea7,#cc8ef5)",
-      glyph:"♥"
-    },
-    {
-      id:"image-compare",
-      cw:295, ch:395,
-      name:"Image compare",
-      desc:"前后对比拖拽擦除：拖动白色接缝揭示下层图片，接缝移动时按速度弯曲；松手带甩动惯性，快速甩会直接飞到最近一侧。",
-      category:"交互",
-      tags:["拖拽","对比","擦除","惯性"],
-      path:"blocks/image-compare.html",
-      accent:"linear-gradient(135deg,#3f4a56,#8ea3b5)",
-      glyph:"◐"
-    },
-    {
-      id:"signature",
-      cw:325, ch:215,
-      name:"Signature",
-      desc:"手写签名板：笔尖按书写速度变粗细、按 smooth 做贝塞尔平滑；停笔后墨迹变淡、缩小成 “Signed” 胶囊，Clear 时按笔画数做快退擦除。",
-      category:"交互",
-      tags:["签名","canvas/SVG","手写","橡皮回退"],
-      path:"blocks/signature.html",
-      accent:"linear-gradient(135deg,#1f9d55,#91d2fa)",
-      glyph:"✒"
-    },
-    {
-      id:"card-swap",
-      cw:385, ch:380,
-      name:"Card swap",
-      desc:"3D 卡片堆：四张照片按 34/-26/-70 的深度阶梯叠成斜堆，拖拽前卡（tanh 160 阻尼）或甩出去（距离 <6 / >70 或甩速 >0.6 且 >24px）就把它送到队尾，其余卡片顺着 0.6s 曲线补位。",
-      category:"交互",
-      tags:["3D","卡片堆","拖拽","甩动"],
-      path:"blocks/card-swap.html",
-      accent:"linear-gradient(135deg,#c9d6e4,#8f9fb2)",
-      glyph:"▤"
-    },
-    {
-      id:"context-meter",
-      cw:335, ch:285,
-      name:"Context meter",
-      desc:"上下文窗口用量表：堆叠条与 200 颗点阵两种形态，System/Tools/Files/Chat/Memory 五类配额；悬停点亮某一类并让大数字滚动，Compact 会把 Chat 从 108.6K 压到 30.4K，点阵按延迟逐颗生长 / 收缩重排。",
-      category:"交互",
-      tags:["数据可视化","点阵","堆叠条","数字滚动"],
-      path:"blocks/context-meter.html",
-      accent:"linear-gradient(135deg,#3d7bff,#d77bf2)",
-      glyph:"◱"
-    },
-    {
-      id:"stacked-bars",
-      cw:325, ch:305,
-      name:"Stacked bars",
-      desc:"流量堆叠柱：Direct/Search/Social/Email 四段，Day / Week 两种粒度（种子随机生成与站点一致的数值）；悬停列时高亮圆环 + 浮层给出前两类与 Bounced，入场时柱子从 0 长到高度、逐列 14ms 错峰。",
-      category:"交互",
-      tags:["图表","堆叠柱","tooltip","入场动画"],
-      path:"blocks/stacked-bars.html",
-      accent:"linear-gradient(135deg,#3d7bff,#ff7a1a)",
-      glyph:"▥"
-    },
-    {
-      id:"huddle",
-      cw:325, ch:235,
-      name:"Huddle",
+    { id:"huddle", name:"Huddle", category:"交互", nw:300, nh:202, path:"blocks/huddle.html",
       desc:"语音房间：两个人已在场，Join 后你的蓝色头像弹入、其他人弹性补位，每 1.7s 随机换一个人在说话并播放声波动画；Mute 后头像变灰、轮到你说话时自动跳过，Leave 回到两人状态。",
-      category:"交互",
-      tags:["语音房","头像","声波","状态切换"],
-      path:"blocks/huddle.html",
-      accent:"linear-gradient(135deg,#34c759,#3d7bff)",
-      glyph:"◍"
-    }
+      tags:["语音房","头像","声波","状态切换"] },
+    { id:"stacked-bars", name:"Stacked bars", category:"交互", nw:300, nh:275, path:"blocks/stacked-bars.html",
+      desc:"流量堆叠柱：Direct/Search/Social/Email 四段，Day / Week 两种粒度；悬停列时高亮圆环 + 浮层给出前两类与 Bounced，入场时柱子从 0 长到高度、逐列 14ms 错峰。",
+      tags:["图表","堆叠柱","tooltip","入场动画"] },
+    { id:"ascii-wake", name:"ASCII wake", category:"动效", nw:360, nh:240, path:"blocks/ascii-wake.html",
+      desc:"立方体由墨点构成，指针扫过拖出字符尾迹，手下变粗、离开后冷却回小点；按压向外扩散涟漪。含 Classic / Blocks / Dots / Binary 四套字形。",
+      tags:["hover","canvas","ASCII","指针交互","涟漪"] },
+    { id:"tilt", name:"Tilt card", category:"交互", nw:260, nh:320, path:"blocks/tilt.html",
+      desc:"卡片朝指针方向做 3D 倾斜，弹簧平滑；投影与两层柔光晕随手指位置移动，松手回正。可调倾斜上限、圆角与 shade 强度。",
+      tags:["3D","hover","弹簧","sheen","卡片"] },
+    { id:"image-compare", name:"Image compare", category:"交互", nw:270, nh:360, path:"blocks/image-compare.html",
+      desc:"前后对比拖拽擦除：拖动白色接缝揭示下层图片，接缝移动时按速度弯曲；松手带甩动惯性，快速甩会直接飞到最近一侧。",
+      tags:["拖拽","对比","擦除","惯性"] },
+    { id:"card-swap", name:"Card swap", category:"交互", nw:360, nh:350, path:"blocks/card-swap.html",
+      desc:"3D 卡片堆：四张照片按 34/-26/-70 的深度阶梯叠成斜堆，拖拽前卡或甩出去就把它送到队尾，其余卡片顺着 0.6s 曲线补位。",
+      tags:["3D","卡片堆","拖拽","甩动"] },
+    { id:"context-meter", name:"Context meter", category:"交互", nw:309, nh:249, path:"blocks/context-meter.html",
+      desc:"上下文窗口用量表：堆叠条与 200 颗点阵两种形态，System/Tools/Files/Chat/Memory 五类配额；悬停点亮某一类并让大数字滚动，Compact 会把 Chat 从 108.6K 压到 30.4K。",
+      tags:["数据可视化","点阵","堆叠条","数字滚动"] },
+    { id:"like", name:"Like", category:"交互", nw:240, nh:130, path:"blocks/like.html",
+      desc:"点赞按钮：心形弹跳、数字逐位滚轮进位，点击撒出 Bloom（光环 + 7 条辐条双色小点）或 Firework（12 粒子扇形炸开）特效。",
+      tags:["点赞","粒子","数字滚轮","按钮"] },
+    { id:"signature", name:"Signature", category:"交互", nw:300, nh:180, path:"blocks/signature.html",
+      desc:"手写签名板：笔尖按书写速度变粗细、按 smooth 做贝塞尔平滑；停笔后墨迹变淡、缩小成 “Signed” 胶囊，Clear 时按笔画数做快退擦除。",
+      tags:["canvas/SVG","手写","橡皮回退"] },
+    { id:"dot-loading", name:"点阵 Loading", category:"动效", nw:320, nh:190, path:"blocks/dot-loading.html",
+      desc:"可交互点阵加载动画：基础呼吸、斜向扫波、中心扩散扫波三种动效，高斯波前平滑衰减；支持放大 / 吸引 / 排斥鼠标交互与多套配色。",
+      tags:["canvas","loading","点阵","高斯脉冲"] },
+    { id:"rv-studio", name:"RV Studio", category:"工具", nw:1200, nh:917, path:"blocks/rv-studio.html",
+      desc:"房车在线设计工具：B 型 / C 型 / 拖挂三款车型，车漆与内饰配色、软装主题、布局模板，家具可自由拖拽摆放；支持 2D 外观、2D 内饰与 Three.js 3D 视图切换。",
+      tags:["three.js","2D/3D","拖拽","设计器"] }
   ];
-  /* ============ 注册表结束 ============ */
 
-  var BUILD = "20261204f";
-  var state = { query:"", cat:"全部" };
-  var main = document.getElementById("main");
-  var searchInput = document.getElementById("searchInput");
-  var CATS = ["全部","动效","交互","工具"];
+  var app = document.getElementById("app");
+  var state = { q:"", cat:"all" };
 
-  function el(tag, cls, html){
-    var e = document.createElement(tag);
-    if(cls) e.className = cls;
-    if(html != null) e.innerHTML = html;
-    return e;
+  function h(html){ var t=document.createElement("template"); t.innerHTML=html.trim(); return t.content.firstElementChild; }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];}); }
+
+  var icon = {
+    play:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5-13-7.5Z"/></svg>',
+    sliders:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg>',
+    caret:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+    back:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>',
+    up:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg>'
+  };
+
+  function cardDim(b, colW){
+    var fit = Math.min(1, Math.max(0.18, (colW - 48) / b.nw));
+    return { h: Math.max(300, Math.round(b.nh * fit) + 164), fit: fit };
   }
 
-  function match(b){
-    if(state.cat !== "全部" && b.category !== state.cat) return false;
-    if(!state.query) return true;
-    var q = state.query.toLowerCase();
-    var hay = (b.name + " " + b.desc + " " + b.tags.join(" ")).toLowerCase();
-    return hay.indexOf(q) >= 0;
-  }
-
-  function renderGallery(){
-    main.innerHTML = "";
-
-    var hero = el("section","hero");
-    hero.appendChild(el("h1",null,"我的组件库"));
-    hero.appendChild(el("p",null,"每张卡片里都是组件本身在跑：悬停看它的动效，点卡片进入详情页，调参数、放大看、新标签打开。"));
-    var hit = BLOCKS.filter(match).length;
-    hero.appendChild(el("div","count","<span>◈</span><span>共 " + BLOCKS.length + " 个组件 · 当前显示 " + hit + " 个</span>"));
-    main.appendChild(hero);
-
-    var filters = el("div","filters");
-    CATS.forEach(function(c){
-      var chip = el("button","chip" + (state.cat===c?" active":""), c);
-      chip.addEventListener("click", function(){ state.cat = c; renderGallery(); });
-      filters.appendChild(chip);
+  function renderWall(){
+    var list = BLOCKS.filter(function(b){
+      var okCat = state.cat === "all" || b.category === state.cat;
+      var q = state.q.trim().toLowerCase();
+      var okQ = !q || (b.name+" "+b.desc+" "+b.tags.join(" ")+" "+b.category).toLowerCase().indexOf(q) >= 0;
+      return okCat && okQ;
     });
-    main.appendChild(filters);
 
-    var list = BLOCKS.filter(match);
+    var page = h('<div class="page"></div>');
+    page.appendChild(h(
+      '<header class="lede"><div class="dots" aria-hidden="true"></div>' +
+      '<h1>Interactive UI Blocks</h1>' +
+      '<p><b>' + BLOCKS.length + ' interactive components</b>, live and adjustable. Open any one to tune it and <b>copy its source</b>.</p>' +
+      '<a class="cta" href="https://github.com/d17600163482-creator/my-blocks" target="_blank" rel="noopener">View on GitHub</a>' +
+      '</header>'
+    ));
+
+    var cats = [["all","All"],["动效","动效"],["交互","交互"],["工具","工具"]];
+    var rowbar = h('<div class="rowbar"><div class="chips"></div></div>');
+    cats.forEach(function(c){
+      var chip = h('<button class="chip" data-cat="'+c[0]+'">'+c[1]+icon.caret+'</button>');
+      if(state.cat===c[0]) chip.setAttribute("data-on","true");
+      chip.addEventListener("click", function(){ state.cat=c[0]; renderWall(); });
+      rowbar.firstElementChild.appendChild(chip);
+    });
+    page.appendChild(rowbar);
+
     if(!list.length){
-      main.appendChild(el("div","empty","没有匹配的组件，换个关键词试试。"));
+      page.appendChild(h('<div class="empty">没有匹配的组件，换个关键词试试。</div>'));
+      app.replaceChildren(page);
       return;
     }
 
-    var grid = el("div","grid");
+    var wall = h('<div class="wall"></div>');
+    var cols = [h('<div class="col"></div>'), h('<div class="col"></div>'), h('<div class="col"></div>')];
+    var colH = [0,0,0];
+    var pending = [];
+
     list.forEach(function(b){
-      var card = el("article","card");
-      card.setAttribute("data-id", b.id);
-
-      var cover = el("div","preview");
-      var frame = document.createElement("iframe");
-      frame.src = b.path + "?embed=1&v=" + BUILD;
-      frame.style.width = (b.cw || 380) + "px";
-      frame.style.height = (b.ch || 320) + "px";
-      frame.title = b.name + " 实时预览";
-      frame.setAttribute("scrolling","no");
-      frame.setAttribute("tabindex","-1");
-      frame.setAttribute("aria-hidden","true");
-      cover.appendChild(frame);
-      cover.appendChild(el("span","cat", b.category));
-      cover.appendChild(el("span","live", "<i></i>实时"));
-      cover.appendChild(el("span","hint", "<span>点击进入，调参数 / 看完整版</span><span>→</span>"));
-
-      var body = el("div","card-body");
-      body.appendChild(el("h3",null, b.name));
-      body.appendChild(el("p",null, b.desc));
-      var tags = el("div","tags");
-      b.tags.forEach(function(t){ tags.appendChild(el("span","tag", t)); });
-      body.appendChild(tags);
-
-      var foot = el("div","card-foot");
-      foot.appendChild(el("span","open","打开预览 <svg width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14M13 6l6 6-6 6'/></svg>"));
-      body.appendChild(foot);
-
-      card.appendChild(cover);
-      card.appendChild(body);
-      card.addEventListener("click", function(){ location.hash = "#/block/" + b.id; });
-      grid.appendChild(card);
-
-      var pw = cover.clientWidth || 320;
-      var ps = Math.min((pw - 24) / (b.cw || 380), (268 - 24) / (b.ch || 320));
-      frame.style.transform = "translate(-50%,-50%) scale(" + ps.toFixed(4) + ")";
+      var target = colH.indexOf(Math.min.apply(null, colH));
+      var card = h(
+        '<article class="card" data-id="'+b.id+'">' +
+          '<div class="stage"><div class="scale"><iframe src="'+b.path+'?embed=1&v='+BUILD+'" title="'+esc(b.name)+' 实时预览" scrolling="no" tabindex="-1" aria-hidden="true"></iframe></div></div>' +
+          '<div class="edge"></div>' +
+          '<div class="veil"><span class="name">'+esc(b.name)+'</span></div>' +
+          '<button class="round play" type="button" aria-label="重播">'+icon.play+'</button>' +
+          '<a class="round open" href="#/block/'+b.id+'" aria-label="调参数">'+icon.sliders+'</a>' +
+        '</article>'
+      );
+      var frame = card.querySelector("iframe");
+      card.addEventListener("click", function(e){
+        if(e.target.closest(".round")) return;
+        location.hash = "#/block/" + b.id;
+      });
+      card.querySelector(".play").addEventListener("click", function(e){
+        e.stopPropagation();
+        var src = frame.getAttribute("src").split("&r=")[0];
+        frame.setAttribute("src", src + "&r=" + Date.now());
+      });
+      colH[target] += cardDim(b, 471).h + 12;
+      cols[target].appendChild(card);
+      pending.push({ b:b, card:card, frame:frame, target:target });
     });
-    main.appendChild(grid);
+
+    cols.forEach(function(c){ wall.appendChild(c); });
+    page.appendChild(wall);
+    app.replaceChildren(page);
+
+    // 排版后按真实列宽定尺寸：组件按自然尺寸居中，窄屏等比缩小
+    requestAnimationFrame(function(){
+      pending.forEach(function(it){
+        var w = it.card.clientWidth || 471;
+        var dim = cardDim(it.b, w);
+        it.card.style.height = dim.h + "px";
+        it.frame.style.width = it.b.nw + "px";
+        it.frame.style.height = it.b.nh + "px";
+        it.frame.style.transform = dim.fit < 0.999 ? "scale(" + dim.fit.toFixed(4) + ")" : "";
+      });
+    });
   }
 
   function renderDetail(id){
-    var b = BLOCKS.find(function(x){ return x.id === id; });
-    main.innerHTML = "";
-    if(!b){ renderGallery(); return; }
+    var b = BLOCKS.filter(function(x){ return x.id === id; })[0];
+    if(!b){ location.hash = "#/"; return; }
+    var page = h(
+      '<div class="detail">' +
+        '<a class="back" href="#/">'+icon.back+' All blocks</a>' +
+        '<h2>'+esc(b.name)+'</h2>' +
+        '<p class="d">'+esc(b.desc)+'</p>' +
+        '<div class="tags">'+b.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</div>' +
+        '<div class="dstage"><div class="scale"><iframe src="'+b.path+'?v='+BUILD+'" title="'+esc(b.name)+'" scrolling="no"></iframe></div></div>' +
+        '<div class="dfoot">' +
+          '<a class="dbtn dark" href="'+b.path+'" target="_blank" rel="noopener">打开完整页'+icon.up+'</a>' +
+          '<a class="dbtn" href="https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/'+b.path+'" target="_blank" rel="noopener">查看源码</a>' +
+          '<a class="dbtn" href="blocks.json" target="_blank" rel="noopener">blocks.json 条目</a>' +
+        '</div>' +
+      '</div>'
+    );
+    app.replaceChildren(page);
 
-    var head = el("section","detail-head");
-    var back = el("a","back","<svg width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M19 12H5M11 18l-6-6 6-6'/></svg> 返回组件库");
-    back.href = "#/";
-    head.appendChild(back);
-    head.appendChild(el("h1",null, b.name));
-    head.appendChild(el("p",null, b.desc));
-    var meta = el("div","meta");
-    meta.appendChild(el("span","tag", b.category));
-    b.tags.forEach(function(t){ meta.appendChild(el("span","tag", t)); });
-    head.appendChild(meta);
-    main.appendChild(head);
-
-    var stage = el("div","stage");
-    var frame = document.createElement("iframe");
-    frame.src = b.path + "?v=" + BUILD;
-    frame.title = b.name;
-    stage.appendChild(frame);
-    main.appendChild(stage);
-
-    var actions = el("div","actions");
-    var open = el("a","btn primary","<svg width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3'/></svg> 新标签页打开");
-    open.href = b.path; open.target = "_blank"; open.rel = "noopener";
-    actions.appendChild(open);
-    main.appendChild(actions);
+    var stage = page.querySelector(".dstage");
+    var frame = page.querySelector("iframe");
+    function fit(){
+      var maxW = Math.min(stage.clientWidth - 40, 1160);
+      var maxH = Math.max(360, Math.min(760, window.innerHeight - 200));
+      var s = Math.min(1.6, maxW / b.nw, maxH / b.nh);
+      frame.style.width = b.nw + "px";
+      frame.style.height = b.nh + "px";
+      frame.style.transform = "scale(" + s.toFixed(4) + ")";
+      stage.style.height = Math.round(Math.min(b.nh * s + 44, maxH + 44)) + "px";
+    }
+    fit();
+    window.onresize = fit;
   }
 
   function route(){
-    var h = location.hash || "#/";
-    var m = h.match(/^#\/block\/([\w-]+)/);
-    if(m){ renderDetail(m[1]); } else { renderGallery(); }
+    var m = location.hash.match(/#\/block\/([\w-]+)/);
+    if(m) renderDetail(m[1]); else renderWall();
     window.scrollTo(0,0);
   }
 
-  searchInput.addEventListener("input", function(){
-    state.query = searchInput.value.trim();
-    if(location.hash.indexOf("#/block/") === 0){ location.hash = "#/"; return; }
-    renderGallery();
+  var q = document.getElementById("q");
+  q.addEventListener("input", function(){ state.q = q.value; renderWall(); });
+  document.addEventListener("keydown", function(e){
+    if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); q.focus(); }
   });
+  document.getElementById("gh").addEventListener("click", function(){
+    window.open("https://github.com/d17600163482-creator/my-blocks","_blank","noopener");
+  });
+  document.getElementById("footNote").textContent = "© 2026 Blocks · 杜东岳的组件库 — 基于 Bencho 免费区块（MIT）移植";
 
   window.addEventListener("hashchange", route);
   route();
-})();
 </script>
 </body>
 </html>
