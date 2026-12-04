@@ -257,7 +257,7 @@
   ];
   /* ============ 注册表结束 ============ */
 
-  var BUILD = "20261204e";
+  var BUILD = "20261204f";
   var state = { query:"", cat:"全部" };
   var main = document.getElementById("main");
   var searchInput = document.getElementById("searchInput");
@@ -338,7 +338,7 @@
       grid.appendChild(card);
 
       var pw = cover.clientWidth || 320;
-      var ps = Math.min(pw / (b.cw || 380), 268 / (b.ch || 320));
+      var ps = Math.min((pw - 24) / (b.cw || 380), (268 - 24) / (b.ch || 320));
       frame.style.transform = "translate(-50%,-50%) scale(" + ps.toFixed(4) + ")";
     });
     main.appendChild(grid);
