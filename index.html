@@ -72,7 +72,7 @@
   .col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:12px}
   .card{position:relative;border-radius:28px;overflow:hidden;background:rgba(var(--ink-rgb),var(--wash));cursor:pointer}
   .stage{position:absolute;inset:0;overflow:hidden;display:grid;place-items:center}
-  .scale{position:relative;width:max-content;height:max-content;transform-origin:50% 50%}
+  .scale{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;height:max-content;transform-origin:50% 50%}
   .scale iframe{border:0;display:block;background:transparent;pointer-events:none;transition:filter .3s}
   /* 鼠标进入卡片后，组件本身可以交互（倾斜、拖拽、悬停动效） */
   .card:hover .scale iframe,.card:focus-within .scale iframe{pointer-events:auto}
@@ -159,7 +159,7 @@
 </footer>
 
 <script>
-  var BUILD = "20261204v";
+  var BUILD = "20261204w";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
