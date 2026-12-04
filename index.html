@@ -157,7 +157,7 @@
 </footer>
 
 <script>
-  var BUILD = "20261204m";
+  var BUILD = "20261204n";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
@@ -323,7 +323,7 @@
     function fit(){
       var maxW = Math.min(window.innerWidth - 80, 1160);
       var maxH = Math.max(360, Math.min(760, window.innerHeight - 200));
-      var s = Math.min(1.6, maxW / b.nw, maxH / b.nh);
+      var s = Math.min(1.2, maxW / b.nw, maxH / b.nh);
       frame.style.width = b.nw + "px";
       frame.style.height = b.nh + "px";
       frame.style.transform = "scale(" + s.toFixed(4) + ")";
