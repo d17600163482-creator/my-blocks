@@ -245,6 +245,7 @@
   ];
   /* ============ 注册表结束 ============ */
 
+  var BUILD = "20261204a";
   var state = { query:"", cat:"全部" };
   var main = document.getElementById("main");
   var searchInput = document.getElementById("searchInput");
@@ -296,7 +297,7 @@
 
       var cover = el("div","preview");
       var frame = document.createElement("iframe");
-      frame.src = b.path + "?embed=1";
+      frame.src = b.path + "?embed=1&v=" + BUILD;
       frame.title = b.name + " 实时预览";
       frame.loading = "lazy";
       frame.setAttribute("scrolling","no");
@@ -345,7 +346,7 @@
 
     var stage = el("div","stage");
     var frame = document.createElement("iframe");
-    frame.src = b.path;
+    frame.src = b.path + "?v=" + BUILD;
     frame.title = b.name;
     stage.appendChild(frame);
     main.appendChild(stage);
