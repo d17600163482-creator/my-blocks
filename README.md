@@ -12,10 +12,16 @@
 .
 ├── index.html              # 组件库首页：卡片画廊、分类筛选、搜索、详情预览
 ├── README.md
+├── CREDITS.md              # 版权说明（移植自 Bencho 免费区块的部分）
+├── assets/                 # 组件用到的示例图片
 └── blocks/
     ├── ascii-wake.html     # ASCII wake：墨点立方体 + 字符拖尾 + 涟漪
     ├── dot-loading.html    # 点阵 Loading 编辑器：呼吸 / 斜向扫波 / 中心扩散
-    └── rv-studio.html      # RV Studio：房车 DIY 设计室（2D/3D）
+    ├── rv-studio.html      # RV Studio：房车 DIY 设计室（2D/3D）
+    ├── tilt.html           # Tilt card：3D 倾斜卡片 + sheen 光晕
+    ├── like.html           # Like：心形弹跳 + 数字滚轮 + Bloom/Firework 粒子
+    ├── image-compare.html  # Image compare：前后对比拖拽擦除（接缝随速度弯曲）
+    └── signature.html      # Signature：手写签名板（笔宽随速度 + 回退擦除）
 ```
 
 ## 本地查看
