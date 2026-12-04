@@ -225,7 +225,19 @@
     axR.textContent=data[n-1].short;
 
     paintNumber(c.totals[c.totals.length-1]);
-    entered=true;
+    if (!entered){
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        entered=true;
+        Array.prototype.forEach.call(plot.querySelectorAll('.stb-col'), function(col,t){
+          var d=L.out[t];
+          Array.prototype.forEach.call(col.querySelectorAll('.stb-bar'), function(bar,k){
+            bar.style.bottom=(25+d.segs[k].bottom)+'px';
+            bar.style.height=d.segs[k].h+'px';
+          });
+          var esc2=col.querySelector('.stb-esc'); if (esc2) esc2.style.height=d.esc+'px';
+        });
+      });});
+    }
   }
 
   function paintNumber(v){
