@@ -441,11 +441,17 @@ loop();
   body.embed .head,body.embed .panel,body.embed .note,body.embed footer{display:none!important}
   body.embed .stage,body.embed .stage-wrap{box-shadow:none!important;background:transparent!important;padding:0!important}
   body.embed{zoom:.8}
+  body.embed .canvas-wrap{width:320px!important;height:190px!important;flex:0 0 auto!important;
+    border-radius:14px;overflow:hidden;position:relative}
+  body.embed .tip{display:none!important}
+  body.embed .canvas-wrap::after{content:"";position:absolute;inset:0;border-radius:14px;
+    box-shadow:0 0 0 1px rgba(23,24,26,.12) inset}
 </style>
 <script>
   if (typeof location !== 'undefined' && /[?&]embed=1/.test(location.search)) {
     document.body.classList.add('embed');
     document.documentElement.style.background = '#f7f7f5';
+    setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 120);
   }
 </script>
 </body>
