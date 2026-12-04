@@ -1,0 +1,22 @@
+# Blocks · 杜东岳的组件库
+
+> 前端交互组件库。AI 助手优先读这个文件，或直接用 MCP server 接入。
+
+- 站点：https://d17600163482-creator.github.io/my-blocks/
+- 机器可读清单：https://d17600163482-creator.github.io/my-blocks/blocks.json
+- MCP server：`mcp/server.js`（工具：list_blocks、search_blocks、get_block、get_block_source、save_block）
+
+## 组件
+
+### ascii-wake
+墨点立方体 + 指针拖尾。Canvas 2D，无依赖，360×240，浅底墨点。
+参数：glyphs（Classic/Blocks/Dots/Binary）、reach 70、trail 1.2s、pull 40、size 10px。
+源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/ascii-wake.html
+
+### dot-loading
+可交互点阵 loading：呼吸 / 斜向扫波 / 中心扩散扫波，高斯波前，鼠标放大·吸引·排斥，四套配色。
+源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/dot-loading.html
+
+### rv-studio
+房车 DIY 设计室：三车型、车漆内饰软装、家具拖拽摆放、2D/3D 切换（Three.js 0.128）。
+源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/rv-studio.html

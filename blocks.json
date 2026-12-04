@@ -1,0 +1,57 @@
+{
+  "name": "Blocks · 杜东岳的组件库",
+  "description": "个人前端交互组件库。每个组件是一个单文件 HTML 页面，可直接作为页面使用，也可拆出其中的渲染逻辑嵌入现有项目。",
+  "site": "https://d17600163482-creator.github.io/my-blocks/",
+  "repo": "https://github.com/d17600163482-creator/my-blocks",
+  "license": "MIT",
+  "updated": "2026-12-04",
+  "blocks": [
+    {
+      "id": "ascii-wake",
+      "name": "ASCII wake",
+      "category": "动效",
+      "tags": ["hover", "canvas", "ASCII", "pointer", "ripple", "web-component-ready"],
+      "desc": "墨点立方体 + 指针拖尾：指针扫过时按高斯衰减给网格加热，热格用 ASCII 字符（. : - = + * # % @）呈现，热格随 trail 指数冷却回小点；pull 让字符朝指针偏移；按压向外扩散涟漪圆环。基于 Canvas 2D，无依赖。",
+      "page": "blocks/ascii-wake.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/ascii-wake.html",
+      "params": {
+        "glyphs": ["Classic", "Blocks", "Dots", "Binary"],
+        "reach": "10-90，尾迹半径，默认 70",
+        "trail": "0.2-4s，冷却时长，默认 1.2",
+        "pull": "0-100，字符向指针偏移强度，默认 40",
+        "size": "8-20px，字符尺寸，默认 10"
+      },
+      "integration": "核心是一个 360×240 的 canvas 加三张表（mask 遮罩、heat 热度、rings 涟漪）。要嵌进别的页面：保留 buildGrid / stamp / render / loop 四个函数，把外层 controls 去掉，把 canvas 尺寸改成容器尺寸即可。",
+      "size_hint": "360×240，浅色底 + 墨色点"
+    },
+    {
+      "id": "dot-loading",
+      "name": "点阵 Loading 编辑器",
+      "category": "动效",
+      "tags": ["canvas", "loading", "dots", "gaussian", "editor"],
+      "desc": "可交互点阵加载动画：基础呼吸、斜向扫波、中心扩散扫波三种动效；扫波用高斯脉冲（波前中心最强、两侧平滑衰减）而非硬边；支持放大 / 吸引 / 排斥三种鼠标交互，含单色蓝、青蓝渐变、日落橙紫、赛博绿四套配色，参数面板实时可调。",
+      "page": "blocks/dot-loading.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/dot-loading.html",
+      "params": {
+        "effect": ["breath", "sweep", "radialSweep"],
+        "cols / rows": "点阵行列，默认 40 / 24",
+        "sweepAngle / sweepSigma / sweepStrength": "扫波角度、高斯带宽、强度",
+        "interactMode": ["expand", "attract", "repel"]
+      },
+      "integration": "适合做加载态：取 applyBreath / applySweep / applyRadialSweep 之一 + updateDots + draw，去掉左侧参数面板，把 width/height 绑到容器尺寸，即成一个可复用的 loading 组件。",
+      "size_hint": "全屏自适应，深色底"
+    },
+    {
+      "id": "rv-studio",
+      "name": "RV Studio · 房车 DIY 设计室",
+      "category": "工具",
+      "tags": ["three.js", "2d-3d", "drag", "designer", "prototype"],
+      "desc": "房车在线设计工具原型：B 型 / C 型 / 拖挂三款车型，车漆与内饰木色、软装主题、布局模板可切换；家具从库里点选添加，可在 2D 内饰俯视图里自由拖拽摆放（带边界约束与点选删除）；支持 2D 外观、2D 内饰、Three.js 3D 视图三档切换，切回 2D 时销毁渲染器。",
+      "page": "blocks/rv-studio.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/rv-studio.html",
+      "deps": ["three@0.128.0", "three/examples/js/controls/OrbitControls.js"],
+      "integration": "3D 部分是几何块面示意（Box/Cylinder 组合 + 基础灯光），可替换为真实模型；2D 内饰的拖拽逻辑（Pointer 事件 + clamp 边界）与家具数据表可直接复用做其他平面布局编辑器。",
+      "size_hint": "三栏布局，左工具栏 + 中预览 + 右清单"
+    }
+  ]
+}

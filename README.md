@@ -45,7 +45,43 @@ python3 -m http.server 8000
 }
 ```
 
-3. 提交推送，站点自动更新。
+3. 同时在该数组对应的 `blocks.json` 里补一条同 id 的记录（AI 读的是这份清单）
+4. 提交推送，站点自动更新。
+
+## 让 AI 调用这个库
+
+两种方式，任选。
+
+### 方式一：MCP server（推荐）
+
+`mcp/server.js` 是一个 stdio MCP server，给 AI 暴露 5 个工具：
+
+`list_blocks`（列全部）、`search_blocks`（按关键词/分类检索）、`get_block`（取元信息与集成说明）、`get_block_source`（取完整源码）、`save_block`（把组件写进当前项目）。
+
+```bash
+cd mcp && npm install
+claude mcp add blocks -- node "$PWD/../mcp/server.js"   # Claude Code
+```
+
+Cursor 用 `~/.cursor/mcp.json`：
+
+```json
+{ "mcpServers": { "blocks": { "command": "node", "args": ["/path/to/my-blocks/mcp/server.js"] } } }
+```
+
+细节见 [`mcp/README.md`](mcp/README.md)。
+
+### 方式二：纯文本清单（不用装东西）
+
+- `blocks.json`：机器可读的组件清单（id、分类、标签、参数、源码地址、集成说明）
+- `llms.txt`：给 AI 的简介版索引
+
+任何能读网页的 AI 都可以直接抓这两份文件取源码：
+
+```
+https://d17600163482-creator.github.io/my-blocks/blocks.json
+https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/ascii-wake.html
+```
 
 ## 部署到 GitHub Pages
 
