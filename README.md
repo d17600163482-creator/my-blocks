@@ -21,7 +21,11 @@
     ├── tilt.html           # Tilt card：3D 倾斜卡片 + sheen 光晕
     ├── like.html           # Like：心形弹跳 + 数字滚轮 + Bloom/Firework 粒子
     ├── image-compare.html  # Image compare：前后对比拖拽擦除（接缝随速度弯曲）
-    └── signature.html      # Signature：手写签名板（笔宽随速度 + 回退擦除）
+    ├── signature.html      # Signature：手写签名板（笔宽随速度 + 回退擦除）
+    ├── card-swap.html      # Card swap：3D 卡片堆，拖拽 / 甩动换到底层
+    ├── context-meter.html  # Context meter：上下文配额堆叠条 / 200 点阵
+    ├── stacked-bars.html   # Stacked bars：流量堆叠柱 + 悬停圆环与浮层
+    └── huddle.html         # Huddle：语音房间（加入、说话轮转、静音）
 ```
 
 ## 本地查看

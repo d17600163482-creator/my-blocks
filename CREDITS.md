@@ -10,6 +10,10 @@
 | `blocks/like.html` | Like | MIT |
 | `blocks/image-compare.html` | Compare（image-compare） | MIT |
 | `blocks/signature.html` | Signature | MIT |
+| `blocks/card-swap.html` | Card Swap | MIT |
+| `blocks/context-meter.html` | Context Meter | MIT |
+| `blocks/stacked-bars.html` | Stacked Bars | MIT |
+| `blocks/huddle.html` | Huddle | MIT |
 
 上游版权归 Bencho 作者所有，原许可声明：
 
@@ -19,7 +23,7 @@
 
 ## 演示素材
 
-`assets/butterfly.jpg`、`assets/xray.jpg`、`assets/yak.jpg` 来自 Bencho 的演示图，仅作为这几个组件的示例底图，版权归原作者。替换成自己的图片不会影响组件行为。
+`assets/butterfly.jpg`、`assets/xray.jpg`、`assets/yak.jpg`、`assets/mount.jpg`、`assets/flower.jpg`、`assets/mountain2.jpg`、`assets/one.jpg`、`assets/four.jpg` 来自 Bencho 的演示图，仅作为这几个组件的示例底图，版权归原作者。替换成自己的图片不会影响组件行为。
 
 ## 未移植的部分
 
