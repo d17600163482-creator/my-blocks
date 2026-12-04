@@ -270,7 +270,7 @@
 </script>
 <style>
   /* embed mode: used by the gallery's inline preview iframes */
-  body.embed{padding:0!important;min-height:100vh!important;display:flex;align-items:center;
+  body.embed{padding:0!important;min-height:100vh!important;background:transparent!important;display:flex;align-items:center;
     justify-content:center;gap:0!important;overflow:hidden}
   body.embed:not(.panel-on) .panel,body.embed .head,body.embed .note,body.embed footer{display:none!important}
   body.embed.panel-on{padding:20px 20px 24px!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:18px!important;align-items:center!important;justify-content:flex-start!important;overflow:visible}
@@ -283,7 +283,7 @@
     if (/[?&]panel=1/.test(location.search)) document.body.classList.add('panel-on');
     var embedZoom = (location.search.match(/[?&]z=([0-9.]+)/) || [])[1];
     if (embedZoom) document.body.style.zoom = Math.max(0.2, Math.min(1.2, parseFloat(embedZoom)));
-    document.documentElement.style.background = 'rgba(23,24,26,.06)';
+    document.documentElement.style.background = 'transparent';
   }
 </script>
 </body>
