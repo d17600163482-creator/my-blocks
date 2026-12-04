@@ -10,7 +10,7 @@
 <style>
   :root{
     --ink-rgb:23,24,26; --elev-rgb:255,255,255; --wash:.06;
-    --bg:#fff; --card:#f7f7f6; --ink:#17181a; --ink-2:#3c3b37; --ink-3:#5c5b56;
+    --bg:#fff; --card:#F1F1F2; --ink:#17181a; --ink-2:#3c3b37; --ink-3:#5c5b56;
     --slab:#17181a; --on-slab:#fff;
     --font-ui:"Inter","Helvetica Neue",Helvetica,Arial,"PingFang SC","Noto Sans SC",sans-serif;
     --font-head:"Plus Jakarta Sans","Inter","Helvetica Neue",Helvetica,Arial,"PingFang SC",sans-serif;
@@ -70,7 +70,7 @@
   /* ---------- wall ---------- */
   .wall{display:flex;align-items:flex-start;gap:12px;padding:0 var(--pad) 40px}
   .col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:12px}
-  .card{position:relative;border-radius:28px;overflow:hidden;background:rgba(var(--ink-rgb),var(--wash));cursor:pointer}
+  .card{position:relative;border-radius:28px;overflow:hidden;background:#F1F1F2;cursor:pointer}
   .stage{position:absolute;inset:0;overflow:hidden;display:grid;place-items:center}
   .scale{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;height:max-content;transform-origin:50% 50%}
   .scale iframe{border:0;display:block;background:transparent;pointer-events:none;transition:filter .3s}
@@ -104,7 +104,7 @@
   .detail .d{color:var(--ink-3);font-size:14px;line-height:1.65;max-width:70ch;margin:0 0 14px}
   .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
   .tag{font-size:11.5px;color:var(--ink-3);background:rgba(var(--ink-rgb),.05);border-radius:8px;padding:4px 9px}
-  .dstage{position:relative;border-radius:28px;background:rgba(var(--ink-rgb),var(--wash));overflow:hidden;
+  .dstage{position:relative;border-radius:28px;background:#F1F1F2;overflow:hidden;
     display:grid;place-items:center;min-height:420px}
   .dstage iframe{border:0;display:block;background:transparent;pointer-events:auto;cursor:auto}
   .dfoot{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
@@ -159,7 +159,7 @@
 </footer>
 
 <script>
-  var BUILD = "20261204y";
+  var BUILD = "20261204z";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
