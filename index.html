@@ -257,7 +257,7 @@
   ];
   /* ============ 注册表结束 ============ */
 
-  var BUILD = "20261204c";
+  var BUILD = "20261204d";
   var state = { query:"", cat:"全部" };
   var main = document.getElementById("main");
   var searchInput = document.getElementById("searchInput");
@@ -313,7 +313,6 @@
       frame.style.width = (b.cw || 380) + "px";
       frame.style.height = (b.ch || 320) + "px";
       frame.title = b.name + " 实时预览";
-      frame.loading = "lazy";
       frame.setAttribute("scrolling","no");
       frame.setAttribute("tabindex","-1");
       frame.setAttribute("aria-hidden","true");
@@ -338,13 +337,9 @@
       card.addEventListener("click", function(){ location.hash = "#/block/" + b.id; });
       grid.appendChild(card);
 
-      (function(fr, blk){
-        requestAnimationFrame(function(){
-          var w = cover.clientWidth || 320;
-          var s = Math.min(w / (blk.cw || 380), 268 / (blk.ch || 320));
-          fr.style.transform = "translate(-50%,-50%) scale(" + s.toFixed(4) + ")";
-        });
-      })(frame, b);
+      var pw = cover.clientWidth || 320;
+      var ps = Math.min(pw / (b.cw || 380), 268 / (b.ch || 320));
+      frame.style.transform = "translate(-50%,-50%) scale(" + ps.toFixed(4) + ")";
     });
     main.appendChild(grid);
   }
