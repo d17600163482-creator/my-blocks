@@ -157,7 +157,7 @@
 </footer>
 
 <script>
-  var BUILD = "20261204k";
+  var BUILD = "20261204m";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
@@ -321,7 +321,7 @@
     var stage = page.querySelector(".dstage");
     var frame = page.querySelector("iframe");
     function fit(){
-      var maxW = Math.min(stage.clientWidth - 40, 1160);
+      var maxW = Math.min(window.innerWidth - 80, 1160);
       var maxH = Math.max(360, Math.min(760, window.innerHeight - 200));
       var s = Math.min(1.6, maxW / b.nw, maxH / b.nh);
       frame.style.width = b.nw + "px";
@@ -330,6 +330,7 @@
       stage.style.height = Math.round(b.nh * s + 72) + "px";
     }
     fit();
+    setTimeout(fit, 90);
     window.onresize = fit;
   }
 
