@@ -159,7 +159,7 @@
 </footer>
 
 <script>
-  var BUILD = "20261204u";
+  var BUILD = "20261204v";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
@@ -292,8 +292,15 @@
       try{
         var d = it.frame.contentDocument;
         if (d && d.body){
-          rw = Math.max(it.b.nw, d.body.scrollWidth);
-          rh = Math.max(it.b.nh, d.body.scrollHeight);
+          var vw = 0, vh = 0;
+          d.body.querySelectorAll("*").forEach(function(el){
+            if (el.offsetParent === null) return;
+            var r = el.getBoundingClientRect();
+            if (r.width > vw) vw = r.width;
+            if (r.height > vh) vh = r.height;
+          });
+          rw = Math.max(it.b.nw, Math.round(vw) || d.body.scrollWidth);
+          rh = Math.max(it.b.nh, Math.round(vh) || d.body.scrollHeight);
         }
       }catch(e){}
       var fit = Math.min(1, (w0 - 48) / rw);
