@@ -207,7 +207,134 @@
         "license": "MIT",
         "note": "Ported 1:1 from the free Bencho block with the same geometry, spring and parameters."
       }
+    },
+    {
+      "id": "card-swap",
+      "name": "Card swap",
+      "category": "交互",
+      "tags": [
+        "3d",
+        "drag",
+        "fling",
+        "stack"
+      ],
+      "desc": "3D 卡片堆：四张照片按 translate3d(i*34px, -i*26px, -i*70px) skewY(6deg) 叠成斜堆，perspective 1000 / origin 150px 95px；拖拽前卡时位移经 160*tanh(dx/160) 阻尼并带 dx*0.05deg 旋转，松手若位移 <6px 或 >70px、或甩速 >0.6 且位移 >24px 即把前卡送到队尾，其余卡片按 0.6s cubic-bezier(.22,1,.36,1) 补位。",
+      "page": "blocks/card-swap.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/card-swap.html",
+      "params": {
+        "auto": "自动轮换开关",
+        "every": "1.5-8s，默认 4s"
+      },
+      "integration": "只需 4 条 transform 规则 + 一次数组重排；卡片可以换成任意 DOM 层（视频缩略图、商品图）。",
+      "size_hint": "360×350 容器，卡片 196×246",
+      "assets": [
+        "assets/mount.jpg",
+        "assets/flower.jpg",
+        "assets/mountain2.jpg",
+        "assets/butterfly.jpg"
+      ],
+      "credit": {
+        "upstream": "Bencho (bencho.dev)",
+        "license": "MIT",
+        "note": "Ported 1:1 from the free Bencho block with the same geometry, data, easing and parameters."
+      }
+    },
+    {
+      "id": "context-meter",
+      "name": "Context meter",
+      "category": "交互",
+      "tags": [
+        "dataviz",
+        "dots",
+        "stacked",
+        "odometer"
+      ],
+      "desc": "上下文窗口用量表：5 类配额（System 4.2K / Tools 12.8K / Files 46.1K / Chat 108.6K / Memory 3.9K）总和 200K；两种形态——堆叠条（flexGrow 过渡 .82s）与 200 颗点阵（20×10、11px、gap 3）。悬停某类时其余淡到 .22 并让大数字按位滚动（.5s cubic-bezier(.34,1.45,.64,1)、逐位 +70ms）；Compact 把 Chat 压到 30.4K，点阵按索引计算延迟（1 + (i-x)/(S-x)*220）逐颗生长 / 收缩。",
+      "page": "blocks/context-meter.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/context-meter.html",
+      "params": {
+        "style": [
+          "Bar",
+          "Grid"
+        ],
+        "colour": [
+          "Colour",
+          "Mono"
+        ],
+        "capacity": "200K",
+        "compact": "Chat 108.6K → 30.4K"
+      },
+      "integration": "数据全部来自一个数组（id/name/k），换掉 CATS 就能变成任意配额表；点阵用 CSS 变量 --k-<id> 上色，换主题只改 5 个变量。",
+      "size_hint": "309 宽，内边距 16",
+      "credit": {
+        "upstream": "Bencho (bencho.dev)",
+        "license": "MIT",
+        "note": "Ported 1:1 from the free Bencho block with the same geometry, data, easing and parameters."
+      }
+    },
+    {
+      "id": "stacked-bars",
+      "name": "Stacked bars",
+      "category": "交互",
+      "tags": [
+        "chart",
+        "tooltip",
+        "entrance",
+        "seed"
+      ],
+      "desc": "流量堆叠柱：四段（Direct 520 / Search 360 / Social 210 / Email 260 为基准权重），Day 与 Week 两种粒度，用 mulberry32 同种子生成与站点完全一致的数值与 Bounced 量；柱高按 (100 - 2×(4-1))/max 归一，入场从 0 长起并逐列 +14ms 错峰；悬停列时画 1.5px 圆环 + 浮层（该列总量、前两类、Bounced），其余列降到 38% 混白。",
+      "page": "blocks/stacked-bars.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/stacked-bars.html",
+      "params": {
+        "bars": "2-30，默认 20",
+        "gap": "2-12px，自动夹到 (300-3n)/(n-1)",
+        "colour": [
+          "Colour",
+          "Mono"
+        ],
+        "mode": [
+          "Day",
+          "Week"
+        ]
+      },
+      "integration": "series() 是纯函数（时间锚点 2026-10-11），换掉 BASE 权重与 ANCHOR 就能接自己的数据；tooltip 与圆环是绝对定位的两个节点。",
+      "size_hint": "300 宽，绘图区 127 高",
+      "credit": {
+        "upstream": "Bencho (bencho.dev)",
+        "license": "MIT",
+        "note": "Ported 1:1 from the free Bencho block with the same geometry, data, easing and parameters."
+      }
+    },
+    {
+      "id": "huddle",
+      "name": "Huddle",
+      "category": "交互",
+      "tags": [
+        "voice-room",
+        "avatars",
+        "waveform",
+        "spring"
+      ],
+      "desc": "语音房间：默认 2 人（Ines / Tom 头像），Join 后你的头像以 spring(500/18) 弹入、其余人布局补位；每 1.7s 随机推进 1~2 位说话者，在场者头像叠一层黑色 32% 的圆形声波（4 根 2.5px 白条上下摆 1.3s），名字加粗变深；Mute 让人像降到 45% 并跳过“你”，Leave 收起麦克风/更多两颗按钮。",
+      "page": "blocks/huddle.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/huddle.html",
+      "params": {
+        "people": "2（未加入）/ 3（加入后）",
+        "interval": "1.7s 换人",
+        "buttons": "Mute / More / Join-Leave"
+      },
+      "integration": "房间人员就是一个数组，替换成真实成员即可；声波是 CSS keyframes，Mute 状态只需一个 data-muted 属性。",
+      "size_hint": "300 宽，头像 52px",
+      "assets": [
+        "assets/one.jpg",
+        "assets/four.jpg"
+      ],
+      "credit": {
+        "upstream": "Bencho (bencho.dev)",
+        "license": "MIT",
+        "note": "Ported 1:1 from the free Bencho block with the same geometry, data, easing and parameters."
+      }
     }
   ],
-  "attribution": "tilt / like / image-compare / signature are ports of the free Bencho blocks (bencho.dev), MIT licensed."
+  "attribution": "card-swap / context-meter / stacked-bars / huddle / tilt / like / image-compare / signature are ports of the free Bencho blocks (bencho.dev), MIT licensed."
 }

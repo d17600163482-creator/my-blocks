@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Stacked bars</title>
+<style>
+  :root{--ink:#17181a;--card:#fff;--pane-edge:rgba(23,24,26,.16);--signal:#2231dd;
+        --mute:rgba(23,24,26,.55);--line:rgba(23,24,26,.14);--paper-2:#efefec;}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:22px;padding:32px 20px;background:#f7f7f5;color:var(--ink);
+    font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+  .head{text-align:center;max-width:430px}
+  .head h1{font-size:24px;font-weight:700;margin:0 0 8px;letter-spacing:-.02em}
+  .head p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.6}
+  .stage{background:var(--paper-2);border-radius:20px;padding:24px;display:grid;place-items:center;
+    box-shadow:0 18px 40px -24px rgba(23,24,26,.4)}
+
+  /* ---- component ---- */
+  .stb{--stb-c1:#17181a;--stb-c2:rgba(23,24,26,.78);--stb-c3:rgba(23,24,26,.6);--stb-c4:rgba(23,24,26,.44);
+    --stb-alert:#17181a;--stb-soft:rgba(23,24,26,.72);--stb-mute:rgba(23,24,26,.52);--stb-faint:rgba(23,24,26,.32);
+    --stb-w6:rgba(23,24,26,.06);--stb-w12:rgba(23,24,26,.12);
+    box-sizing:border-box;background:var(--card);color:var(--ink);-webkit-user-select:none;user-select:none;
+    border-radius:20px;flex-direction:column;gap:16px;padding:16px;font-size:13px;display:flex;position:relative;
+    box-shadow:0 0 0 1px var(--pane-edge)}
+  .stb[data-colour=on]{--stb-c1:#3d7bff;--stb-c2:#d77bf2;--stb-c3:#ff7a1a;--stb-c4:#ffbe1a;--stb-alert:#e5484d}
+  .stb-head{align-items:center;gap:12px;display:flex}
+  .stb-titles{flex:1;min-width:0}
+  .stb-title{letter-spacing:-.01em;font-size:16px;font-weight:500;line-height:22px}
+  .stb-seg-ctl{background:var(--stb-w6);border-radius:999px;grid-template-columns:1fr 1fr;padding:2px;display:grid;position:relative}
+  .stb-thumb{background:var(--card);border-radius:999px;width:calc(50% - 2px);transition:transform .22s cubic-bezier(.22,1,.36,1);position:absolute;top:2px;bottom:2px;left:2px}
+  .stb-seg-ctl[data-mode=Week] .stb-thumb{transform:translate(100%)}
+  .stb-tab{appearance:none;height:30px;font:inherit;color:var(--stb-mute);cursor:pointer;background:0 0;border:0;
+    border-radius:999px;padding:0 12px;font-size:13px;font-weight:500;transition:color .16s,scale .16s;position:relative}
+  .stb-tab[data-on]{color:var(--ink)}
+  .stb-tab:active{scale:.96}
+  .stb-figure{align-items:baseline;gap:8px;margin-bottom:-4px;display:flex}
+  .stb-num{font-variant-numeric:proportional-nums;font-size:30px;font-weight:500;line-height:32px}
+  .stb-unit{color:var(--stb-mute);font-size:13px}
+  .stb-digit{display:inline-block}
+  .stb-plot{touch-action:none;cursor:crosshair;width:100%;position:relative}
+  .stb-base{background:var(--stb-w12);height:1px;position:absolute;left:0;right:0}
+  .stb-col{position:absolute;top:0;bottom:0}
+  .stb-bar,.stb-esc{border-radius:var(--stb-r);transition:height .6s cubic-bezier(.22,1,.36,1) calc(var(--i)*14ms),
+    bottom .6s cubic-bezier(.22,1,.36,1) calc(var(--i)*14ms), background-color .16s ease;position:absolute;left:0;right:0}
+  .stb-bar{background-color:var(--c)}
+  .stb-esc{background-color:var(--stb-alert)}
+  .stb[data-colour=off] .stb-esc{background-image:repeating-linear-gradient(-45deg, transparent 0 1.5px, var(--card) 1.5px 3px)}
+  .stb[data-scrub] .stb-col:not([data-on]) .stb-bar{background-color:color-mix(in srgb, var(--c) 38%, var(--card))}
+  .stb[data-scrub] .stb-col:not([data-on]) .stb-esc{background-color:color-mix(in srgb, var(--stb-alert) 38%, var(--card))}
+  .stb-ring{box-sizing:border-box;border:1.5px solid var(--stb-mute);border-radius:var(--stb-rr);pointer-events:none;
+    opacity:0;transition:opacity .16s;position:absolute;top:0;left:0}
+  .stb[data-scrub] .stb-ring{opacity:1}
+  .stb-tip{box-sizing:border-box;background:var(--card);border:1px solid rgba(23,24,26,.1);pointer-events:none;opacity:0;
+    border-radius:10px;flex-direction:column;gap:4px;padding:8px 10px;font-size:12px;line-height:16px;
+    transition:opacity .16s;display:flex;position:absolute;top:0;left:0;z-index:3}
+  .stb[data-scrub] .stb-tip{opacity:1}
+  .stb-tip-head,.stb-tip-row{white-space:nowrap;align-items:center;gap:6px;display:flex}
+  .stb-tip-head{color:var(--stb-mute);justify-content:space-between;margin-bottom:2px}
+  .stb-tip b{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500}
+  .stb-tip-row span{color:var(--stb-soft);flex:1}
+  .stb-tip-row b{font-weight:400}
+  .stb-tip-row i{background-color:var(--c);border-radius:2px;flex:none;width:8px;height:8px}
+  .stb-tip-row[data-esc] i{background-color:var(--stb-alert)}
+  .stb[data-colour=off] .stb-tip-row[data-esc] i{background-image:repeating-linear-gradient(-45deg, transparent 0 1.5px, var(--card) 1.5px 3px)}
+  .stb-axis{color:var(--stb-faint);font-variant-numeric:tabular-nums;justify-content:space-between;margin-top:-8px;
+    font-size:11px;line-height:14px;display:flex}
+
+  /* ---- panel ---- */
+  .panel{display:flex;flex-wrap:wrap;gap:16px 24px;justify-content:center;background:#fff;
+    border:1px solid var(--line);border-radius:16px;padding:16px 22px}
+  .ctl{display:flex;flex-direction:column;gap:7px;min-width:120px}
+  .ctl label{font-size:12px;font-weight:600;color:var(--mute)}
+  .ctl label span{color:var(--ink)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:120px;height:4px;border-radius:99px;background:rgba(23,24,26,.15);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+    background:var(--signal);border:2px solid #fff;box-shadow:0 1px 4px rgba(23,24,26,.3);cursor:pointer}
+  .seg{display:flex;gap:4px;background:rgba(23,24,26,.06);border-radius:10px;padding:3px}
+  .seg button{border:0;background:transparent;font:inherit;font-size:12px;font-weight:600;color:var(--mute);
+    padding:5px 10px;border-radius:8px;cursor:pointer}
+  .seg button[data-on]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(23,24,26,.16)}
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>Stacked bars</h1>
+    <p>A month of visits as stacked bars — hover a column to ring it and read the traffic split in a tooltip.</p>
+  </div>
+
+  <div class="stage">
+    <div class="stb" id="stb" data-colour="on" style="width:300px">
+      <div class="stb-head">
+        <div class="stb-titles"><div class="stb-title">Traffic</div></div>
+        <div class="stb-seg-ctl" data-mode="Week" role="tablist">
+          <span class="stb-thumb" aria-hidden="true"></span>
+          <button class="stb-tab" data-mode="Day" role="tab" aria-selected="false">Day</button>
+          <button class="stb-tab" data-mode="Week" role="tab" aria-selected="true" data-on>Week</button>
+        </div>
+      </div>
+      <div class="stb-figure">
+        <span class="stb-num" id="stbNum"></span><span class="stb-unit">visits</span>
+      </div>
+      <div class="stb-plot" id="plot" style="height:127px"></div>
+      <div class="stb-axis"><span id="axL"></span><span id="axR"></span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ctl"><label>Bars <span id="barsVal">20</span></label><input id="bars" type="range" min="2" max="30" step="1" value="20"></div>
+    <div class="ctl"><label>Gap <span id="gapVal">6</span>px</label><input id="gap" type="range" min="2" max="12" step="1" value="6"></div>
+    <div class="ctl"><label>Colour</label><div class="seg" id="colourSeg">
+      <button data-v="Colour" data-on>Colour</button><button data-v="Mono">Mono</button></div></div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  var W=300, U=268, DAYS=104, F=2, MM=132;
+  var SERIES=['Direct','Search','Social','Email'];
+  var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var ANCHOR=Date.UTC(2026,9,11), MS_DAY=864e5;
+  var BASE=[520,360,210,260];
+  var cfg={ colour:'Colour', bars:20, gap:6 };
+
+  var root=document.getElementById('stb'), plot=document.getElementById('plot'),
+      numEl=document.getElementById('stbNum'), axL=document.getElementById('axL'), axR=document.getElementById('axR');
+  var mode='Week', hoverIdx=null, entered=false;
+
+  function rng(seed){
+    var t=seed>>>0;
+    return function(){
+      t=t+1831565813>>>0;
+      var e=t;
+      e=Math.imul(e^e>>>15, e|1);
+      e^=e+Math.imul(e^e>>>7, e|61);
+      return ((e^e>>>14)>>>0)/4294967296;
+    };
+  }
+  function label(ts){ var d=new Date(ts); return MONTHS[d.getUTCMonth()]+' '+d.getUTCDate(); }
+  function nf(v){ return Math.round(v).toLocaleString('en-US'); }
+  var sum=function(a){ return a.reduce(function(x,y){return x+y;},0); };
+
+  function series(m, n){
+    var rnd=rng(m==='Day'?4396:9117), out=[], i, a, e, t0, t1, sc;
+    for (i=0;i<30;i++){
+      a=29-i;
+      if (m==='Day'){
+        var ts=ANCHOR-a*MS_DAY, dow=new Date(ts).getUTCDay();
+        var wk=(dow===0||dow===6)?.55:1;
+        var sp=rnd()<.12?1.5:1;
+        var vals=BASE.map(function(b,k){ return Math.round(b*wk*(.6+rnd()*.8)*(k===3?sp*sp:sp)); });
+        out.push({vals:vals, esc:Math.round(3+rnd()*9*wk*sp), label:label(ts), short:label(ts)});
+      } else {
+        e=ANCHOR-a*7*MS_DAY; t0=e-6*MS_DAY;
+        var v2=BASE.map(function(b){ return Math.round(b*5.6*(.75+rnd()*.5)); });
+        var esc=Math.round(30+rnd()*44);
+        var d0=new Date(t0), d1=new Date(e);
+        var lab=d0.getUTCMonth()===d1.getUTCMonth() ? label(t0)+' – '+d1.getUTCDate() : label(t0)+' – '+label(e);
+        out.push({vals:v2, esc:esc, label:lab, short:label(t0)});
+      }
+    }
+    return out.slice(30-n);
+  }
+
+  var data=[], P=1, FMAX=1;
+
+  function compute(){
+    var n=Math.max(2,Math.round(cfg.bars));
+    data=series(mode,n);
+    var gap=Math.max(1,Math.min(cfg.gap,(W-3*n)/(n-1)));
+    var colW=(W-gap*(n-1))/n;
+    var r=Math.min(2.5, colW/2);
+    root.style.setProperty('--stb-r', r+'px');
+    root.style.setProperty('--stb-rr', (r+3)+'px');
+    var totals=data.map(function(d){ return sum(d.vals); });
+    P=Math.max.apply(null, totals);
+    FMAX=Math.max.apply(null, data.map(function(d){ return d.esc; }));
+    var IH=(100-F*(SERIES.length-1))/P;
+    var out=data.map(function(d){
+      var b=0;
+      var segs=d.vals.map(function(v){
+        var h=Math.max(2, v*IH);
+        var o={bottom:b, h:h}; b+=h+F; return o;
+      });
+      return {segs:segs, top:b-F, esc:Math.max(3, d.esc/FMAX*18), colW:colW, gap:gap};
+    });
+    return {n:n, colW:colW, gap:gap, out:out, totals:totals, IH:IH};
+  }
+
+  var L=null;
+
+  function render(animate){
+    var c=compute(); L=c;
+    var n=c.n, colW=c.colW, gap=c.gap;
+    plot.innerHTML='';
+    var base=document.createElement('span'); base.className='stb-base'; base.style.top='107px'; plot.appendChild(base);
+
+    c.out.forEach(function(d,t){
+      var col=document.createElement('div');
+      col.className='stb-col';
+      col.style.left=(t*(colW+gap))+'px';
+      col.style.width=colW+'px';
+      col.style.setProperty('--i', t);
+      d.segs.forEach(function(seg,k){
+        var bar=document.createElement('span');
+        bar.className='stb-bar';
+        bar.style.setProperty('--c','var(--stb-c'+(k+1)+')');
+        bar.style.bottom=(25+(entered?seg.bottom:0))+'px';
+        bar.style.height=(entered?seg.h:0)+'px';
+        col.appendChild(bar);
+      });
+      var esc=document.createElement('span');
+      esc.className='stb-esc';
+      esc.style.top='107px';
+      esc.style.height=(entered?d.esc:0)+'px';
+      col.appendChild(esc);
+      plot.appendChild(col);
+    });
+
+    var ring=document.createElement('span'); ring.className='stb-ring'; plot.appendChild(ring);
+    var tip=document.createElement('div'); tip.className='stb-tip'; plot.appendChild(tip);
+
+    axL.textContent=data[0].short;
+    axR.textContent=data[n-1].short;
+
+    paintNumber(c.totals[c.totals.length-1]);
+    entered=true;
+  }
+
+  function paintNumber(v){
+    var txt=nf(v);
+    numEl.innerHTML='';
+    txt.split('').forEach(function(ch,i){
+      var d=document.createElement('span');
+      d.className='stb-digit'; d.textContent=ch; d.setAttribute('aria-hidden','true');
+      numEl.appendChild(d);
+    });
+    numEl.setAttribute('aria-label', txt);
+  }
+
+  function paintHover(){
+    var n=L.n, colW=L.colW, gap=L.gap;
+    var cols=plot.querySelectorAll('.stb-col');
+    var ring=plot.querySelector('.stb-ring'), tip=plot.querySelector('.stb-tip');
+    if (hoverIdx===null || hoverIdx>=n){
+      root.removeAttribute('data-scrub');
+      Array.prototype.forEach.call(cols,function(c){ c.removeAttribute('data-on'); });
+      return;
+    }
+    root.setAttribute('data-scrub','');
+    Array.prototype.forEach.call(cols,function(c,i){
+      if (i===hoverIdx) c.setAttribute('data-on',''); else c.removeAttribute('data-on');
+    });
+    var d=L.out[hoverIdx], x=hoverIdx*(colW+gap);
+    ring.style.transform='translate('+(x-3)+'px, -3px)';
+    ring.style.width=(colW+6)+'px';
+    ring.style.height=(d.top+6)+'px';
+
+    var item=data[hoverIdx];
+    var top2=item.vals.map(function(v,k){ return {v:v,k:k}; }).sort(function(a,b){return b.v-a.v;}).slice(0,2);
+    tip.innerHTML='<div class="stb-tip-head"><span>'+item.label+'</span><b>'+nf(L.totals[hoverIdx])+'</b></div>'+
+      top2.map(function(o){ return '<div class="stb-tip-row"><i style="--c:var(--stb-c'+(o.k+1)+')"></i><span>'+SERIES[o.k]+'</span><b>'+nf(o.v)+'</b></div>'; }).join('')+
+      '<div class="stb-tip-row" data-esc><i></i><span>Bounced</span><b>'+item.esc+'</b></div>';
+    var tipW=MM, px=x+colW+8;
+    if (px+tipW>W) px=x-tipW-8;
+    if (px<0) px=4;
+    var tipH=tip.offsetHeight||96;
+    var ty=Math.max(0, Math.min(U-8-tipH, d.top-tipH-8));
+    tip.style.transform='translate('+px+'px,'+ty+'px)';
+    tip.style.width=tipW+'px';
+  }
+
+  function indexAt(clientX){
+    var r=plot.getBoundingClientRect();
+    if (!r.width) return null;
+    var i=Math.floor((clientX-r.left)/r.width*L.n);
+    return Math.max(0, Math.min(L.n-1, i));
+  }
+
+  plot.addEventListener('pointerdown', function(e){
+    try{ plot.setPointerCapture(e.pointerId); }catch(err){}
+    hoverIdx=indexAt(e.clientX); paintHover();
+  });
+  plot.addEventListener('pointermove', function(e){
+    hoverIdx=indexAt(e.clientX); paintHover();
+  });
+  plot.addEventListener('pointerup', function(e){
+    try{ plot.releasePointerCapture(e.pointerId); }catch(err){}
+    if (e.pointerType!=='mouse'){ hoverIdx=null; paintHover(); }
+  });
+  plot.addEventListener('pointercancel', function(){ hoverIdx=null; paintHover(); });
+  plot.addEventListener('pointerleave', function(){ hoverIdx=null; paintHover(); });
+
+  document.querySelectorAll('.stb-tab').forEach(function(b){
+    b.addEventListener('click', function(){
+      var m=b.dataset.mode;
+      if (m===mode) return;
+      mode=m;
+      document.querySelectorAll('.stb-tab').forEach(function(x){
+        if (x.dataset.mode===m){ x.setAttribute('data-on',''); x.setAttribute('aria-selected','true'); }
+        else { x.removeAttribute('data-on'); x.setAttribute('aria-selected','false'); }
+      });
+      document.querySelector('.stb-seg-ctl').setAttribute('data-mode', m);
+      hoverIdx=null; render(true);
+    });
+  });
+
+  var barsInp=document.getElementById('bars'), barsVal=document.getElementById('barsVal');
+  barsInp.addEventListener('input', function(){ cfg.bars=+barsInp.value; barsVal.textContent=cfg.bars; hoverIdx=null; render(true); });
+  var gapInp=document.getElementById('gap'), gapVal=document.getElementById('gapVal');
+  gapInp.addEventListener('input', function(){ cfg.gap=+gapInp.value; gapVal.textContent=cfg.gap; hoverIdx=null; render(true); });
+
+  document.getElementById('colourSeg').addEventListener('click', function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    Array.prototype.forEach.call(this.querySelectorAll('button'), function(x){x.removeAttribute('data-on');});
+    b.setAttribute('data-on','');
+    cfg.colour=b.dataset.v;
+    root.setAttribute('data-colour', cfg.colour==='Colour'?'on':'off');
+  });
+
+  render(true);
+})();
+</script>
+</body>
+</html>

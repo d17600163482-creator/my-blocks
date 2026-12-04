@@ -185,6 +185,46 @@
       path:"blocks/signature.html",
       accent:"linear-gradient(135deg,#1f9d55,#91d2fa)",
       glyph:"✒"
+    },
+    {
+      id:"card-swap",
+      name:"Card swap",
+      desc:"3D 卡片堆：四张照片按 34/-26/-70 的深度阶梯叠成斜堆，拖拽前卡（tanh 160 阻尼）或甩出去（距离 <6 / >70 或甩速 >0.6 且 >24px）就把它送到队尾，其余卡片顺着 0.6s 曲线补位。",
+      category:"交互",
+      tags:["3D","卡片堆","拖拽","甩动"],
+      path:"blocks/card-swap.html",
+      accent:"linear-gradient(135deg,#c9d6e4,#8f9fb2)",
+      glyph:"▤"
+    },
+    {
+      id:"context-meter",
+      name:"Context meter",
+      desc:"上下文窗口用量表：堆叠条与 200 颗点阵两种形态，System/Tools/Files/Chat/Memory 五类配额；悬停点亮某一类并让大数字滚动，Compact 会把 Chat 从 108.6K 压到 30.4K，点阵按延迟逐颗生长 / 收缩重排。",
+      category:"交互",
+      tags:["数据可视化","点阵","堆叠条","数字滚动"],
+      path:"blocks/context-meter.html",
+      accent:"linear-gradient(135deg,#3d7bff,#d77bf2)",
+      glyph:"◱"
+    },
+    {
+      id:"stacked-bars",
+      name:"Stacked bars",
+      desc:"流量堆叠柱：Direct/Search/Social/Email 四段，Day / Week 两种粒度（种子随机生成与站点一致的数值）；悬停列时高亮圆环 + 浮层给出前两类与 Bounced，入场时柱子从 0 长到高度、逐列 14ms 错峰。",
+      category:"交互",
+      tags:["图表","堆叠柱","tooltip","入场动画"],
+      path:"blocks/stacked-bars.html",
+      accent:"linear-gradient(135deg,#3d7bff,#ff7a1a)",
+      glyph:"▥"
+    },
+    {
+      id:"huddle",
+      name:"Huddle",
+      desc:"语音房间：两个人已在场，Join 后你的蓝色头像弹入、其他人弹性补位，每 1.7s 随机换一个人在说话并播放声波动画；Mute 后头像变灰、轮到你说话时自动跳过，Leave 回到两人状态。",
+      category:"交互",
+      tags:["语音房","头像","声波","状态切换"],
+      path:"blocks/huddle.html",
+      accent:"linear-gradient(135deg,#34c759,#3d7bff)",
+      glyph:"◍"
     }
   ];
   /* ============ 注册表结束 ============ */
