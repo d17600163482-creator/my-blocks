@@ -104,7 +104,7 @@
   .tag{font-size:11.5px;color:var(--ink-3);background:rgba(var(--ink-rgb),.05);border-radius:8px;padding:4px 9px}
   .dstage{position:relative;border-radius:28px;background:rgba(var(--ink-rgb),var(--wash));overflow:hidden;
     display:grid;place-items:center;min-height:420px}
-  .dstage iframe{border:0;display:block;background:transparent}
+  .dstage iframe{border:0;display:block;background:transparent;pointer-events:auto;cursor:auto}
   .dfoot{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
   .dbtn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:999px;
     background:rgba(var(--ink-rgb),.06);font-size:13px;font-weight:500;color:var(--ink-2)}
@@ -157,7 +157,7 @@
 </footer>
 
 <script>
-  var BUILD = "20261204j";
+  var BUILD = "20261204k";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
