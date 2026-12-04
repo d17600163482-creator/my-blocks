@@ -279,6 +279,8 @@
 <script>
   if (typeof location !== 'undefined' && /[?&]embed=1/.test(location.search)) {
     document.body.classList.add('embed');
+    var embedZoom = (location.search.match(/[?&]z=([0-9.]+)/) || [])[1];
+    if (embedZoom) document.body.style.zoom = Math.max(0.2, Math.min(1.2, parseFloat(embedZoom)));
     document.documentElement.style.background = '#f7f7f5';
   }
 </script>
