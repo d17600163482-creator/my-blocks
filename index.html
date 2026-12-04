@@ -135,7 +135,7 @@
   var BLOCKS = [
     {
       id:"ascii-wake",
-      cw:400, ch:320,
+      cw:380, ch:270,
       name:"ASCII wake",
       desc:"立方体由墨点构成，指针扫过拖出字符尾迹，手下变粗、离开后冷却回小点；按压向外扩散涟漪。含 Classic / Blocks / Dots / Binary 四套字形。",
       category:"动效",
@@ -146,7 +146,7 @@
     },
     {
       id:"dot-loading",
-      cw:400, ch:260,
+      cw:345, ch:225,
       name:"点阵 Loading 编辑器",
       desc:"可交互点阵加载动画：基础呼吸、斜向扫波、中心扩散扫波三种动效，高斯波前平滑衰减；支持放大 / 吸引 / 排斥鼠标交互与多套配色，参数面板实时调节。",
       category:"动效",
@@ -157,7 +157,7 @@
     },
     {
       id:"rv-studio",
-      cw:1200, ch:700,
+      cw:1230, ch:950,
       name:"RV Studio · 房车 DIY 设计室",
       desc:"房车在线设计工具：B 型 / C 型 / 拖挂三款车型，车漆与内饰配色、软装主题、布局模板，家具可自由拖拽摆放；支持 2D 外观、2D 内饰与 Three.js 3D 视图切换。",
       category:"工具",
@@ -168,7 +168,7 @@
     },
     {
       id:"tilt",
-      cw:400, ch:400,
+      cw:290, ch:350,
       name:"Tilt card",
       desc:"卡片朝指针方向做 3D 倾斜，弹簧平滑；投影与两层柔光晕随手指位置移动，松手回正。可调倾斜上限、圆角与 shade 强度。",
       category:"交互",
@@ -179,7 +179,7 @@
     },
     {
       id:"like",
-      cw:300, ch:220,
+      cw:265, ch:165,
       name:"Like",
       desc:"点赞按钮：心形弹跳、数字逐位滚轮进位，点击撒出 Bloom（光环 + 7 条辐条双色小点）或 Firework（12 粒子扇形炸开）特效。",
       category:"交互",
@@ -190,7 +190,7 @@
     },
     {
       id:"image-compare",
-      cw:320, ch:430,
+      cw:295, ch:395,
       name:"Image compare",
       desc:"前后对比拖拽擦除：拖动白色接缝揭示下层图片，接缝移动时按速度弯曲；松手带甩动惯性，快速甩会直接飞到最近一侧。",
       category:"交互",
@@ -201,7 +201,7 @@
     },
     {
       id:"signature",
-      cw:360, ch:270,
+      cw:325, ch:215,
       name:"Signature",
       desc:"手写签名板：笔尖按书写速度变粗细、按 smooth 做贝塞尔平滑；停笔后墨迹变淡、缩小成 “Signed” 胶囊，Clear 时按笔画数做快退擦除。",
       category:"交互",
@@ -212,7 +212,7 @@
     },
     {
       id:"card-swap",
-      cw:420, ch:400,
+      cw:385, ch:380,
       name:"Card swap",
       desc:"3D 卡片堆：四张照片按 34/-26/-70 的深度阶梯叠成斜堆，拖拽前卡（tanh 160 阻尼）或甩出去（距离 <6 / >70 或甩速 >0.6 且 >24px）就把它送到队尾，其余卡片顺着 0.6s 曲线补位。",
       category:"交互",
@@ -223,7 +223,7 @@
     },
     {
       id:"context-meter",
-      cw:370, ch:470,
+      cw:335, ch:285,
       name:"Context meter",
       desc:"上下文窗口用量表：堆叠条与 200 颗点阵两种形态，System/Tools/Files/Chat/Memory 五类配额；悬停点亮某一类并让大数字滚动，Compact 会把 Chat 从 108.6K 压到 30.4K，点阵按延迟逐颗生长 / 收缩重排。",
       category:"交互",
@@ -234,7 +234,7 @@
     },
     {
       id:"stacked-bars",
-      cw:350, ch:370,
+      cw:325, ch:305,
       name:"Stacked bars",
       desc:"流量堆叠柱：Direct/Search/Social/Email 四段，Day / Week 两种粒度（种子随机生成与站点一致的数值）；悬停列时高亮圆环 + 浮层给出前两类与 Bounced，入场时柱子从 0 长到高度、逐列 14ms 错峰。",
       category:"交互",
@@ -245,7 +245,7 @@
     },
     {
       id:"huddle",
-      cw:350, ch:270,
+      cw:325, ch:235,
       name:"Huddle",
       desc:"语音房间：两个人已在场，Join 后你的蓝色头像弹入、其他人弹性补位，每 1.7s 随机换一个人在说话并播放声波动画；Mute 后头像变灰、轮到你说话时自动跳过，Leave 回到两人状态。",
       category:"交互",
@@ -257,7 +257,7 @@
   ];
   /* ============ 注册表结束 ============ */
 
-  var BUILD = "20261204d";
+  var BUILD = "20261204e";
   var state = { query:"", cat:"全部" };
   var main = document.getElementById("main");
   var searchInput = document.getElementById("searchInput");
