@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>AI Loading 点状动画编辑器</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0b0d12;
+    color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+  }
+  .panel {
+    width: 300px;
+    background: #12151c;
+    border-right: 1px solid #23272f;
+    padding: 20px;
+    overflow-y: auto;
+    z-index: 10;
+  }
+  .panel h2 { font-size: 18px; margin-bottom: 16px; color: #79c0ff; }
+  .control-group { margin-bottom: 14px; }
+  .control-group label {
+    display: flex; justify-content: space-between;
+    font-size: 13px; color: #adbac7; margin-bottom: 6px;
+  }
+  .control-group label span { color: #79c0ff; }
+  input[type="range"] { width: 100%; accent-color: #79c0ff; }
+  select, input[type="color"] {
+    width: 100%; height: 32px; border-radius: 6px;
+    border: 1px solid #23272f; background: #0b0d12; color: #e6edf3; padding: 0 6px;
+  }
+  button {
+    width: 100%; padding: 10px; margin-top: 4px;
+    border: none; border-radius: 6px; background: #238636;
+    color: white; font-size: 14px; cursor: pointer; transition: background 0.2s;
+  }
+  button:hover { background: #2ea043; }
+  .btn-secondary { background: #2b313a; margin-top: 6px; }
+  .btn-secondary:hover { background: #373e4b; }
+  .section-title {
+    font-size: 12px; color: #6e7681; text-transform: uppercase;
+    letter-spacing: 1px; margin: 18px 0 8px; padding-bottom: 4px;
+    border-bottom: 1px solid #23272f;
+  }
+  .canvas-wrap {
+    flex: 1; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  canvas { background: #0b0d12; display: block; width: 100%; height: 100%; }
+  .tip {
+    position: absolute; left: 20px; bottom: 20px;
+    font-size: 12px; color: #6e7681; pointer-events: none; user-select: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h2>点阵加载编辑器</h2>
+
+  <div class="control-group">
+    <label>动效列表</label>
+    <select id="effectList">
+      <option value="breath">基础呼吸</option>
+      <option value="sweep">斜向扫波</option>
+      <option value="radialSweep">中心扩散扫波</option>
+    </select>
+  </div>
+
+  <div class="section-title">点阵基础</div>
+  <div class="control-group">
+    <label>点阵列数 <span id="colsVal">40</span></label>
+    <input type="range" id="cols" min="10" max="80" value="40" />
+  </div>
+  <div class="control-group">
+    <label>点阵行数 <span id="rowsVal">24</span></label>
+    <input type="range" id="rows" min="10" max="60" value="24" />
+  </div>
+  <div class="control-group">
+    <label>基础点大小 <span id="baseSizeVal">2</span></label>
+    <input type="range" id="baseSize" min="0.5" max="6" step="0.1" value="2" />
+  </div>
+  <div class="control-group">
+    <label>最大放大尺寸 <span id="maxSizeVal">14</span></label>
+    <input type="range" id="maxSize" min="4" max="30" step="0.5" value="14" />
+  </div>
+
+  <div class="section-title">全局</div>
+  <div class="control-group">
+    <label>动画速度 <span id="speedVal">1</span></label>
+    <input type="range" id="speed" min="0.1" max="3" step="0.1" value="1" />
+  </div>
+  <div class="control-group">
+    <label>呼吸幅度 <span id="breatheVal">1.2</span></label>
+    <input type="range" id="breathe" min="0" max="3" step="0.1" value="1.2" />
+  </div>
+
+  <div class="section-title">斜向扫波</div>
+  <div class="control-group">
+    <label>扫描角度 <span id="sweepAngleVal">45°</span></label>
+    <input type="range" id="sweepAngle" min="0" max="360" value="45" />
+  </div>
+  <div class="control-group">
+    <label>扫描速度 <span id="sweepSpeedVal">1.2</span></label>
+    <input type="range" id="sweepSpeed" min="0.1" max="3" step="0.1" value="1.2" />
+  </div>
+  <div class="control-group">
+    <label>波前带宽 σ <span id="sweepSigmaVal">20</span></label>
+    <input type="range" id="sweepSigma" min="5" max="80" step="1" value="20" />
+  </div>
+  <div class="control-group">
+    <label>扫波强度 <span id="sweepStrengthVal">2.5</span></label>
+    <input type="range" id="sweepStrength" min="0.5" max="5" step="0.1" value="2.5" />
+  </div>
+  <div class="control-group">
+    <label>循环间隔 <span id="sweepIntervalVal">3</span></label>
+    <input type="range" id="sweepInterval" min="1" max="8" step="0.1" value="3" />
+  </div>
+
+  <div class="section-title">中心扩散扫波</div>
+  <div class="control-group">
+    <label>扩散速度 <span id="radialSpeedVal">1.2</span></label>
+    <input type="range" id="radialSpeed" min="0.1" max="3" step="0.1" value="1.2" />
+  </div>
+  <div class="control-group">
+    <label>圆环带宽 σ <span id="ringSigmaVal">25</span></label>
+    <input type="range" id="ringSigma" min="5" max="80" step="1" value="25" />
+  </div>
+  <div class="control-group">
+    <label>圆环强度 <span id="ringStrengthVal">2.8</span></label>
+    <input type="range" id="ringStrength" min="0.5" max="5" step="0.1" value="2.8" />
+  </div>
+  <div class="control-group">
+    <label>循环间隔 <span id="ringIntervalVal">2.8</span></label>
+    <input type="range" id="ringInterval" min="1" max="8" step="0.1" value="2.8" />
+  </div>
+
+  <div class="section-title">鼠标交互</div>
+  <div class="control-group">
+    <label>鼠标影响半径 <span id="radiusVal">120</span></label>
+    <input type="range" id="radius" min="40" max="300" value="120" />
+  </div>
+  <div class="control-group">
+    <label>交互模式</label>
+    <select id="interactMode">
+      <option value="expand">靠近放大</option>
+      <option value="attract">靠近吸引</option>
+      <option value="repel">靠近排斥</option>
+    </select>
+  </div>
+
+  <div class="section-title">颜色</div>
+  <div class="control-group">
+    <label>颜色模式</label>
+    <select id="colorMode">
+      <option value="mono">单色蓝</option>
+      <option value="ocean">青蓝渐变</option>
+      <option value="sunset">日落橙紫</option>
+      <option value="matrix">赛博绿</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <label>点颜色</label>
+    <input type="color" id="dotColor" value="#79c0ff" />
+  </div>
+  <div class="control-group">
+    <label>背景颜色</label>
+    <input type="color" id="bgColor" value="#0b0d12" />
+  </div>
+
+  <button id="resetBtn">重置点阵</button>
+  <button id="downloadBtn" class="btn-secondary">导出当前画面PNG</button>
+</div>
+
+<div class="canvas-wrap">
+  <canvas id="canvas"></canvas>
+  <div class="tip">鼠标滑入点阵，观察点的大小变化</div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+let width, height;
+let dots = [];
+let mouse = { x: null, y: null, active: false };
+let time = 0;
+
+const config = {
+  cols: 40, rows: 24,
+  baseSize: 2, maxSize: 14,
+  radius: 120, speed: 1, breathe: 1.2,
+  colorMode: 'mono', dotColor: '#79c0ff', bgColor: '#0b0d12',
+  interactMode: 'expand',
+  effect: 'breath',
+
+  sweepAngle: 45, sweepSpeed: 1.2, sweepSigma: 20,
+  sweepStrength: 2.5, sweepInterval: 3,
+
+  radialSpeed: 1.2, ringSigma: 25,
+  ringStrength: 2.8, ringInterval: 2.8
+};
+
+/* ---------- 画布 ---------- */
+function resize() {
+  const wrap = canvas.parentElement;
+  width = wrap.clientWidth;
+  height = wrap.clientHeight;
+  canvas.width = width;
+  canvas.height = height;
+  buildGrid();
+}
+
+function buildGrid() {
+  dots = [];
+  const stepX = width / (config.cols + 1);
+  const stepY = height / (config.rows + 1);
+  for (let y = 1; y <= config.rows; y++) {
+    for (let x = 1; x <= config.cols; x++) {
+      dots.push({
+        baseX: x * stepX, baseY: y * stepY,
+        x: x * stepX, y: y * stepY,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+}
+
+/* ---------- 颜色 ---------- */
+function getColor(size) {
+  const delta = config.maxSize - config.baseSize;
+  const t = delta <= 0 ? 0 : Math.min(1, (size - config.baseSize) / delta);
+  switch (config.colorMode) {
+    case 'ocean':
+      return `rgb(64, ${Math.floor(120 + 80 * t)}, ${Math.floor(220 - 60 * t)})`;
+    case 'sunset':
+      return `rgb(${Math.floor(220 - 60 * t)}, ${Math.floor(90 + 60 * t)}, ${Math.floor(180 + 40 * t)})`;
+    case 'matrix':
+      return `rgb(60, ${Math.floor(180 + 60 * t)}, 90)`;
+    default:
+      return config.dotColor;
+  }
+}
+
+/* ---------- 高斯脉冲：核心渐变函数 ----------
+   d = 点到波前中心的距离
+   sigma = 带宽（越大渐变越宽）
+   返回 0~1 的强度，中心=1，向两侧平滑衰减到0 */
+function gaussian(d, sigma) {
+  return Math.exp(-(d * d) / (2 * sigma * sigma));
+}
+
+/* ---------- 动效：基础呼吸 ---------- */
+function applyBreath(dot) {
+  return 1 + Math.sin(time * 2 + dot.phase) * config.breathe * 0.15;
+}
+
+/* ---------- 动效：斜向扫波（高斯脉冲带） ----------
+   波前是一条沿 angle 方向移动的直线，
+   点到这条直线的距离 d 决定强度：
+   - d=0（正好在波前上）→ 强度最大
+   - d 越大（前后两侧）→ 高斯衰减，平滑变小
+   这样波前附近的点都有变化，从大到小自然过渡 */
+function applySweep(dot) {
+  const rad = config.sweepAngle * Math.PI / 180;
+  const nx = Math.cos(rad);   // 扫描方向单位向量
+  const ny = Math.sin(rad);
+  const tx = -ny;             // 波前切线方向
+  const ty = nx;
+
+  // 整个点阵在扫描方向上的投影范围
+  const corners = [
+    [0, 0], [width, 0], [0, height], [width, height]
+  ];
+  let minP = Infinity, maxP = -Infinity;
+  for (const [cx, cy] of corners) {
+    const p = nx * cx + ny * cy;
+    if (p < minP) minP = p;
+    if (p > maxP) maxP = p;
+  }
+  const span = maxP - minP;
+
+  // 当前波前中心位置（沿扫描方向）
+  const cycle = ((time * config.sweepSpeed) % config.sweepInterval) / config.sweepInterval;
+  const frontPos = minP + cycle * (span + config.sweepSigma * 4) - config.sweepSigma * 2;
+
+  // 点到波前直线的距离
+  const dotProj = nx * dot.baseX + ny * dot.baseY;
+  const d = dotProj - frontPos;
+
+  // 高斯脉冲：波前中心最大，前后两侧平滑衰减
+  const pulse = gaussian(d, config.sweepSigma);
+  return 1 + pulse * config.sweepStrength;
+}
+
+/* ---------- 动效：中心扩散扫波（高斯圆环） ----------
+   圆环半径随时间从 0 扩散到最大，
+   点到圆环半径的距离 |dist - r| 决定强度：
+   - 正好在圆环上 → 最强
+   - 圆环内外两侧 → 高斯衰减 */
+function applyRadialSweep(dot) {
+  const cx = width / 2;
+  const cy = height / 2;
+  const dx = dot.baseX - cx;
+  const dy = dot.baseY - cy;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+
+  const maxR = Math.sqrt(width * width + height * height) / 2;
+  const cycle = ((time * config.radialSpeed) % config.ringInterval) / config.ringInterval;
+  const ringR = cycle * (maxR + config.ringSigma * 4);
+
+  const d = Math.abs(dist - ringR);
+  const pulse = gaussian(d, config.ringSigma);
+  return 1 + pulse * config.ringStrength;
+}
+
+/* ---------- 更新点 ---------- */
+function updateDots() {
+  for (const dot of dots) {
+    let effectScale = 1;
+    switch (config.effect) {
+      case 'sweep':       effectScale = applySweep(dot); break;
+      case 'radialSweep': effectScale = applyRadialSweep(dot); break;
+      default:            effectScale = applyBreath(dot);
+    }
+
+    let currentSize = config.baseSize * effectScale;
+
+    // 鼠标交互
+    if (mouse.active) {
+      const dx = mouse.x - dot.baseX;
+      const dy = mouse.y - dot.baseY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < config.radius) {
+        const inf = 1 - dist / config.radius;
+        if (config.interactMode === 'expand') {
+          currentSize += inf * (config.maxSize - config.baseSize);
+        } else if (config.interactMode === 'attract') {
+          dot.x = dot.baseX + dx * inf * 0.4;
+          dot.y = dot.baseY + dy * inf * 0.4;
+          currentSize += inf * (config.maxSize - config.baseSize) * 0.6;
+        } else if (config.interactMode === 'repel') {
+          dot.x = dot.baseX - dx * inf * 0.5;
+          dot.y = dot.baseY - dy * inf * 0.5;
+          currentSize += inf * (config.maxSize - config.baseSize) * 0.4;
+        }
+      }
+    }
+
+    // 缓动回弹
+    dot.x += (dot.baseX - dot.x) * 0.15;
+    dot.y += (dot.baseY - dot.y) * 0.15;
+    dot.displaySize = Math.max(0.3, currentSize);
+  }
+}
+
+/* ---------- 绘制 ---------- */
+function draw() {
+  ctx.fillStyle = config.bgColor;
+  ctx.fillRect(0, 0, width, height);
+  for (const dot of dots) {
+    ctx.beginPath();
+    ctx.arc(dot.x, dot.y, dot.displaySize, 0, Math.PI * 2);
+    ctx.fillStyle = getColor(dot.displaySize);
+    ctx.fill();
+  }
+}
+
+/* ---------- 循环 ---------- */
+function loop() {
+  time += 0.016 * config.speed;
+  updateDots();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- 鼠标 ---------- */
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  mouse.x = e.clientX - rect.left;
+  mouse.y = e.clientY - rect.top;
+  mouse.active = true;
+});
+canvas.addEventListener('mouseleave', () => { mouse.active = false; });
+
+/* ---------- 面板绑定 ---------- */
+function bindRange(id, key, valId, parser = parseFloat, suffix = '') {
+  const el = document.getElementById(id);
+  const val = document.getElementById(valId);
+  el.addEventListener('input', () => {
+    config[key] = parser(el.value);
+    val.textContent = el.value + suffix;
+  });
+}
+
+document.getElementById('effectList').addEventListener('change', e => config.effect = e.target.value);
+
+bindRange('cols', 'cols', 'colsVal', parseInt);
+bindRange('rows', 'rows', 'rowsVal', parseInt);
+bindRange('baseSize', 'baseSize', 'baseSizeVal');
+bindRange('maxSize', 'maxSize', 'maxSizeVal');
+bindRange('radius', 'radius', 'radiusVal', parseInt);
+bindRange('speed', 'speed', 'speedVal');
+bindRange('breathe', 'breathe', 'breatheVal');
+
+bindRange('sweepAngle', 'sweepAngle', 'sweepAngleVal', parseFloat, '°');
+bindRange('sweepSpeed', 'sweepSpeed', 'sweepSpeedVal');
+bindRange('sweepSigma', 'sweepSigma', 'sweepSigmaVal', parseFloat);
+bindRange('sweepStrength', 'sweepStrength', 'sweepStrengthVal');
+bindRange('sweepInterval', 'sweepInterval', 'sweepIntervalVal', parseFloat);
+
+bindRange('radialSpeed', 'radialSpeed', 'radialSpeedVal');
+bindRange('ringSigma', 'ringSigma', 'ringSigmaVal', parseFloat);
+bindRange('ringStrength', 'ringStrength', 'ringStrengthVal');
+bindRange('ringInterval', 'ringInterval', 'ringIntervalVal', parseFloat);
+
+document.getElementById('colorMode').addEventListener('change', e => config.colorMode = e.target.value);
+document.getElementById('dotColor').addEventListener('input', e => config.dotColor = e.target.value);
+document.getElementById('bgColor').addEventListener('input', e => config.bgColor = e.target.value);
+document.getElementById('interactMode').addEventListener('change', e => config.interactMode = e.target.value);
+document.getElementById('resetBtn').addEventListener('click', buildGrid);
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = 'dot-loading.png';
+  a.click();
+});
+
+window.addEventListener('resize', resize);
+resize();
+loop();
+</script>
+</body>
+</html>

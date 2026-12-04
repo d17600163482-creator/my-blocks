@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ASCII wake</title>
+<style>
+  :root{
+    --paper-2:#efefec;
+    --ink:#17181a;
+    --mute:rgba(23,24,26,.55);
+    --line:rgba(23,24,26,.14);
+    --signal:#2231dd;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:#f7f7f5;
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    padding:32px 20px;
+    min-height:100vh;
+  }
+  .head{text-align:center;max-width:520px}
+  .head h1{font-size:28px;font-weight:700;margin:0 0 8px;letter-spacing:-.02em}
+  .head p{margin:0;color:var(--mute);font-size:14px;line-height:1.6}
+
+  .stage{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:128px;
+    padding:34px 26px;
+    background:var(--paper-2);
+    border-radius:20px;
+    overflow:hidden;
+    position:relative;
+    box-shadow:0 1px 0 rgba(23,24,26,.06) inset, 0 18px 40px -22px rgba(23,24,26,.35);
+  }
+  .asc{
+    cursor:pointer;
+    touch-action:none;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;
+    user-select:none;
+    position:relative;
+    width:360px;
+    height:240px;
+    max-width:100%;
+  }
+  .asc-canvas{color:var(--ink);display:block;width:360px;height:240px;max-width:100%}
+
+  .panel{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap:18px 26px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px 22px;
+    max-width:620px;
+  }
+  .ctl{display:flex;flex-direction:column;gap:7px;min-width:128px}
+  .ctl label{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.01em}
+  .ctl .val{font-weight:600;color:var(--ink)}
+  .row{display:flex;align-items:center;gap:10px}
+  select{
+    font:inherit;font-size:13px;color:var(--ink);
+    border:1px solid var(--line);border-radius:9px;
+    padding:7px 10px;background:#fff;cursor:pointer;
+  }
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:128px;height:4px;border-radius:99px;
+    background:rgba(23,24,26,.15);outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+    background:var(--signal);border:2px solid #fff;box-shadow:0 1px 4px rgba(23,24,26,.3);cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:16px;height:16px;border-radius:50%;background:var(--signal);
+    border:2px solid #fff;box-shadow:0 1px 4px rgba(23,24,26,.3);cursor:pointer;
+  }
+  .hint{font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+
+  <div class="head">
+    <h1>ASCII wake</h1>
+    <p>A cube drawn in ink dots: drag the pointer to wake a trail of characters that thicken under the hand and cool back to dots behind. Press to send a ring out.</p>
+  </div>
+
+  <div class="stage">
+    <div class="asc" id="asc" role="img" aria-label="A cube of dots that a pointer drags a wake through">
+      <canvas class="asc-canvas" id="canvas" aria-hidden="true"></canvas>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ctl">
+      <label>Glyphs</label>
+      <select id="glyphs">
+        <option value="Classic">Classic</option>
+        <option value="Blocks">Blocks</option>
+        <option value="Dots">Dots</option>
+        <option value="Binary">Binary</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label>Reach <span class="val" id="reachVal">70</span></label>
+      <div class="row"><input type="range" id="reach" min="0" max="100" step="5" value="70"></div>
+    </div>
+    <div class="ctl">
+      <label>Trail <span class="val" id="trailVal">1.2s</span></label>
+      <div class="row"><input type="range" id="trail" min="0.2" max="4" step="0.2" value="1.2"></div>
+    </div>
+    <div class="ctl">
+      <label>Pull <span class="val" id="pullVal">40</span></label>
+      <div class="row"><input type="range" id="pull" min="0" max="100" step="5" value="40"></div>
+    </div>
+    <div class="ctl">
+      <label>Size <span class="val" id="sizeVal">10px</span></label>
+      <div class="row"><input type="range" id="size" min="8" max="20" step="1" value="10"></div>
+    </div>
+  </div>
+
+  <div class="hint">Move over the cube · click / tap for a ripple</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var W = 360, H = 240;
+  var U = 112;                 // cube half-size in mask coordinates
+  var P_THRESH = 0.04;         // heat below this renders as a cold dot
+  var RING_LIFE = 2.2;         // seconds a press ring lives
+  var FONT = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace';
+
+  var GLYPHS = {
+    Classic: [" ", ".", ":", "-", "=", "+", "*", "#", "%", "@"],
+    Blocks:  [" ", "·", "░", "▒", "▓", "█"],
+    Dots:    [" ", "·", "•", "●"],
+    Binary:  [" ", ".", ":", "0", "1"]
+  };
+
+  var params = { glyphs: "Classic", size: 10, reach: 70, trail: 1.2, pull: 40 };
+
+  var clamp = function(v, lo, hi){ return Math.min(hi, Math.max(lo, v)); };
+
+  // deterministic hash for the faint per-cell glyph flicker
+  function hash(seed, tick){
+    var n = (seed * 374761393 + tick * 668265263) | 0;
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  }
+
+  // ---- cube mask: returns 0 outside, else a shading factor 0..1 for the cell ----
+  function cubeMask(x, y, light){
+    var shade = function(e){ return 0.35 + 0.65 * clamp(light ? e : 1.09 - e, 0, 1); };
+    var a = Math.cos(Math.PI / 6) * U;
+    var o = U / 2;
+    var s = [0, -112], l = [a, -56], d = [0, U], f = [-a, o], p = [-a, -56];
+
+    var bary = function(A, B, C){
+      var bx = B[0]-A[0], by = B[1]-A[1];
+      var cx = C[0]-A[0], cy = C[1]-A[1];
+      var dx = x-A[0], dy = y-A[1];
+      var det = bx*cy - by*cx;
+      return [ (dx*cy - dy*cx)/det, (bx*dy - by*dx)/det ];
+    };
+    var inside = function(q){ return q[0]>=0 && q[0]<=1 && q[1]>=0 && q[1]<=1; };
+    var edge = function(e){ return +(e < 0.045); };
+
+    var top = bary(s, l, p);
+    if (inside(top)){
+      var e = top[0], t = top[1];
+      return edge(1-e) || edge(1-t) ? 1 : shade(0.96 - 0.1*(e+t)/2);
+    }
+    var left = bary(p, [0,0], f);
+    if (inside(left)){
+      var e2 = left[0], t2 = left[1];
+      return edge(e2) ? 1 : shade(0.56 - 0.12*t2);
+    }
+    var right = bary([0,0], l, d);
+    if (inside(right)){
+      var e3 = right[0], t3 = right[1];
+      return edge(e3) || edge(t3) ? 1 : shade(0.13 - 0.05*e3);
+    }
+    return 0;
+  }
+
+  var canvas = document.getElementById("canvas");
+  var wrap = document.getElementById("asc");
+  var ctx = canvas.getContext("2d");
+
+  var st = {
+    cols:0, rows:0, cw:0, ch:0, ox:0, oy:0, font:"",
+    heat:new Float32Array(0), mask:new Float32Array(0),
+    hx:-999, hy:-999, lx:NaN, ly:NaN,
+    near:0, inside:false, rings:[], deal:0, tick:0, raf:0, ratio:1
+  };
+
+  function buildGrid(){
+    var ratio = Math.min(2, window.devicePixelRatio || 1);
+    st.ratio = ratio;
+    canvas.width  = Math.round(W * ratio);
+    canvas.height = Math.round(H * ratio);
+
+    var color = getComputedStyle(canvas).color.match(/[\d.]+/g) || [0,0,0];
+    var lum = color[0]*0.299 + color[1]*0.587 + color[2]*0.114;
+    var light = lum > 128;
+
+    st.ch = params.size * 0.82;
+    st.cw = params.size * 0.62;
+    st.cols = Math.floor(W / st.cw - 0.5);
+    st.rows = Math.floor(H / st.ch);
+    st.font = "500 " + params.size + "px " + FONT;
+    st.heat = new Float32Array(st.cols * st.rows);
+    st.mask = new Float32Array(st.cols * st.rows);
+    st.ox = (W - st.cols * st.cw) / 2;
+    st.oy = (H - st.rows * st.ch) / 2;
+
+    for (var r=0; r<st.rows; r++){
+      for (var c=0; c<st.cols; c++){
+        var mx = st.ox + (c + 0.5 + (r & 1) * 0.5) * st.cw - W/2;
+        var my = st.oy + (r + 0.5) * st.ch - H/2;
+        st.mask[r*st.cols + c] = cubeMask(mx, my, light);
+      }
+    }
+  }
+
+  function reachRadius(){ return 12 + clamp(params.reach,0,100)/100 * 58; }
+
+  function stamp(x, y, rad, amt){
+    x -= st.ox; y -= st.oy;
+    var c0 = Math.max(0, Math.floor((x-rad)/st.cw));
+    var c1 = Math.min(st.cols-1, Math.ceil((x+rad)/st.cw));
+    var r0 = Math.max(0, Math.floor((y-rad)/st.ch));
+    var r1 = Math.min(st.rows-1, Math.ceil((y+rad)/st.ch));
+    var r2 = rad*rad;
+    for (var r=r0; r<=r1; r++){
+      var sy = (r+0.5)*st.ch - y;
+      for (var c=c0; c<=c1; c++){
+        var sx = (c+0.5)*st.cw - x;
+        var q = (sx*sx + sy*sy)/r2;
+        if (q >= 1) continue;
+        q = 1 - q;
+        var idx = r*st.cols + c;
+        st.heat[idx] = Math.min(1, st.heat[idx] + amt*q*q);
+      }
+    }
+  }
+
+  function render(){
+    if (!ctx || !st.cols) return;
+    ctx.setTransform(st.ratio, 0, 0, st.ratio, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = getComputedStyle(canvas).color;
+
+    var dotR = Math.min(st.cw, st.ch) * 0.44;
+    ctx.font = st.font;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    var glyphArr = GLYPHS[params.glyphs] || GLYPHS.Classic;
+    var gmax = glyphArr.length - 1;
+    var pull = clamp(params.pull,0,100)/100 * st.near;
+
+    var rad = reachRadius();
+    var f = rad*2, h = f*f, b = rad*rad;
+
+    var rings = st.rings.map(function(e){
+      var t = e.t / RING_LIFE;
+      var n = 1 - Math.pow(1-t, 3);
+      return { x:e.x, y:e.y, R:8 + n*260, amp:0.6*(1-t)*(1-t)*Math.min(1, t*6) };
+    });
+
+    for (var r=0; r<st.rows; r++){
+      for (var c=0; c<st.cols; c++){
+        var idx = r*st.cols + c;
+        var d = st.mask[idx];
+        if (d <= 0) continue;
+
+        var px = st.ox + (c + 0.5 + (r & 1) * 0.5) * st.cw;
+        var py = st.oy + (r + 0.5) * st.ch;
+        var m = st.heat[idx];
+
+        // proximity glow toward the live pointer
+        if (st.near > 0.002){
+          var q = ((px-st.hx)*(px-st.hx) + (py-st.hy)*(py-st.hy)) / b;
+          if (q < 1) m = Math.max(m, 0.95*st.near*(1-q)*(1-q));
+        }
+        // press rings
+        for (var k=0; k<rings.length; k++){
+          var ring = rings[k];
+          var t = (Math.hypot(px-ring.x, py-ring.y) - ring.R) / 24;
+          if (t > -2.5 && t < 2.5) m += ring.amp * Math.exp(-t*t);
+        }
+
+        m *= 0.55 + 0.45*d;
+
+        var level = Math.min(1, m) * gmax + 0.5;
+        if (m > P_THRESH){
+          level += (hash(idx, st.deal) - 0.5) * 1.6 * Math.min(1, m*2);
+        }
+        var v = clamp(Math.floor(level), 1, gmax);
+
+        var dx = st.hx - px, dy = st.hy - py;
+        var outX = px, outY = py;
+        if (pull > 0.002){
+          var rr = dx*dx + dy*dy;
+          if (rr < h){
+            var e = 1 - rr/h;
+            var dist = Math.sqrt(rr) || 1;
+            var off = Math.min(dist*0.6, 14*pull*e*e);
+            outX += dx/dist*off;
+            outY += dy/dist*off;
+          }
+        }
+
+        if (m <= P_THRESH || v === 1){
+          ctx.globalAlpha = 1;
+          ctx.beginPath();
+          ctx.arc(outX, outY, Math.max(0.45, dotR*Math.sqrt(d)), 0, Math.PI*2);
+          ctx.fill();
+          continue;
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillText(glyphArr[v], outX, outY);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function loop(){
+    if (st.raf) return;
+    var last = performance.now();
+    function frame(now){
+      var dt = Math.min(0.05, (now - last)/1000);
+      last = now;
+
+      var cool = Math.exp(-dt * 3 / Math.max(0.1, params.trail));
+      var maxHeat = 0;
+      for (var i=0; i<st.heat.length; i++){
+        var n = st.heat[i] * cool;
+        st.heat[i] = n < 0.003 ? 0 : n;
+        if (n > maxHeat) maxHeat = n;
+      }
+
+      st.rings = st.rings.filter(function(e){ e.t += dt; return e.t < RING_LIFE; });
+      st.near += ((+!!st.inside) - st.near) * (1 - Math.pow(0.004, dt));
+      st.tick += dt;
+      if (st.tick > 0.07){ st.tick = 0; st.deal++; }
+
+      render();
+
+      var settled = maxHeat === 0 && !st.rings.length && Math.abs((+!!st.inside) - st.near) < 0.004;
+      st.raf = settled ? 0 : requestAnimationFrame(frame);
+    }
+    st.raf = requestAnimationFrame(frame);
+  }
+
+  function toLocal(e){
+    var rect = wrap.getBoundingClientRect();
+    var scale = rect.width / W;
+    return { x:(e.clientX - rect.left)/scale, y:(e.clientY - rect.top)/scale };
+  }
+
+  function onMove(e){
+    var p = toLocal(e);
+    var rad = reachRadius();
+    if (isNaN(st.lx)){ st.lx = p.x; st.ly = p.y; }
+    var dist = Math.hypot(p.x - st.lx, p.y - st.ly);
+    var steps = Math.max(1, Math.ceil(dist / (rad/3)));
+    for (var i=1; i<=steps; i++){
+      var a = i/steps;
+      stamp(st.lx + (p.x-st.lx)*a, st.ly + (p.y-st.ly)*a, rad, 0.5);
+    }
+    st.lx = p.x; st.ly = p.y;
+    st.hx = p.x; st.hy = p.y;
+    st.inside = true;
+    loop();
+  }
+
+  wrap.addEventListener("pointerenter", function(e){ st.lx = NaN; onMove(e); });
+  wrap.addEventListener("pointermove", onMove);
+  wrap.addEventListener("pointerleave", function(){ st.inside = false; st.lx = NaN; loop(); });
+  wrap.addEventListener("pointerdown", function(e){
+    var p = toLocal(e);
+    st.rings.push({ x:p.x, y:p.y, t:0 });
+    loop();
+  });
+
+  // ---- controls ----
+  var $ = function(id){ return document.getElementById(id); };
+
+  $("glyphs").addEventListener("change", function(e){
+    params.glyphs = e.target.value; render();
+  });
+  $("reach").addEventListener("input", function(e){
+    params.reach = +e.target.value; $("reachVal").textContent = params.reach;
+  });
+  $("trail").addEventListener("input", function(e){
+    params.trail = +e.target.value; $("trailVal").textContent = params.trail.toFixed(1)+"s";
+  });
+  $("pull").addEventListener("input", function(e){
+    params.pull = +e.target.value; $("pullVal").textContent = params.pull;
+  });
+  $("size").addEventListener("input", function(e){
+    params.size = +e.target.value;
+    $("sizeVal").textContent = params.size+"px";
+    buildGrid(); render();
+  });
+
+  buildGrid();
+  render();
+
+  window.addEventListener("resize", function(){ buildGrid(); render(); });
+})();
+</script>
+</body>
+</html>

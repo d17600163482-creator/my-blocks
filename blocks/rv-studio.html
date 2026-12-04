@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RV Studio · 房车 DIY 设计室</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<script src="https://fastly.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://fastly.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  :root{
+    --bg:#14161a; --panel:#1e2128; --panel-2:#262a33; --line:#343945;
+    --text:#eceef2; --muted:#9aa1ad; --accent:#ff7a45; --accent-2:#2f9e6e;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5;
+  }
+  /* ===== 顶部导航 ===== */
+  header{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; gap:18px;
+    padding:14px 26px; background:rgba(20,22,26,.92); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+  .logo .mark{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center;font-size:16px}
+  .logo small{color:var(--muted);font-weight:400;font-size:12px}
+  .steps{display:flex;gap:6px;margin-left:12px}
+  .steps span{font-size:13px;color:var(--muted);padding:6px 12px;border-radius:20px}
+  .steps span.on{color:var(--text);background:var(--panel-2)}
+
+  /* ===== 布局 ===== */
+  .wrap{display:grid;grid-template-columns:320px 1fr 300px;gap:18px;padding:18px 26px;max-width:1500px;margin:0 auto}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .col-title{font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
+
+  .sec{margin-bottom:24px}
+  .sec:last-child{margin-bottom:0}
+  .sec h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .sec h3::before{content:"";width:6px;height:14px;border-radius:3px;background:var(--accent)}
+
+  /* 车型卡片 */
+  .model-card{border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px;cursor:pointer;transition:.15s;background:var(--panel-2)}
+  .model-card:hover{border-color:#4a5160}
+  .model-card.on{border-color:var(--accent);background:#2a2622}
+  .model-card .name{font-weight:600;font-size:15px}
+  .model-card .desc{font-size:12px;color:var(--muted);margin:3px 0 8px}
+  .model-card .meta{display:flex;gap:12px;font-size:12px;color:var(--muted)}
+  .model-card .meta b{color:var(--text);font-weight:500}
+
+  /* 色板 / 选项 */
+  .swatches{display:flex;flex-wrap:wrap;gap:10px}
+  .swatch{width:44px;height:44px;border-radius:12px;border:2px solid transparent;cursor:pointer;position:relative;transition:.15s}
+  .swatch.on{border-color:var(--text)}
+  .swatch .tip{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap;opacity:0}
+  .swatch:hover .tip{opacity:1}
+  .opt-row{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);font-size:13px;cursor:pointer;transition:.15s}
+  .chip.on{border-color:var(--accent);color:var(--accent)}
+
+  /* 家具库 */
+  .furn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .furn-item{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel-2);cursor:pointer;transition:.15s}
+  .furn-item:hover{border-color:var(--accent)}
+  .furn-item .fn{font-size:13px;font-weight:500}
+  .furn-item .fs{font-size:11px;color:var(--muted)}
+
+  /* 中栏预览 */
+  .stage{display:flex;flex-direction:column;gap:14px;min-height:560px}
+  .view-tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px;width:max-content}
+  .view-tabs button{border:0;background:transparent;color:var(--muted);padding:8px 18px;border-radius:9px;font-size:14px;cursor:pointer;font-family:inherit}
+  .view-tabs button.on{background:var(--panel-2);color:var(--text)}
+  .canvas{flex:1;background:linear-gradient(180deg,#1c2027 0%,#14161a 100%);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .canvas .hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;color:var(--muted)}
+  svg{width:100%;max-width:760px;height:auto}
+  #canvas canvas{display:block;margin:0 auto;border-radius:12px}
+
+  /* 内饰俯视 DIY */
+  .floor-wrap{width:100%;max-width:760px}
+  .floor{border:3px solid #3a3f4a;border-radius:16px;padding:14px;position:relative;transition:background .3s}
+  .floor-grid{position:relative;border-radius:10px;min-height:320px;margin-top:8px;touch-action:none}
+  .furn-block{position:absolute;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;justify-content:center;cursor:grab;border:1.5px dashed rgba(255,255,255,.25);transition:border-color .12s, box-shadow .12s;overflow:hidden;user-select:none}
+  .furn-block:active{cursor:grabbing}
+  .furn-block.sel{border-style:solid;border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+  .furn-block .b-name{font-size:12px;font-weight:600;color:#1b1d21}
+  .furn-block .b-sub{font-size:10px;color:rgba(27,29,33,.7)}
+  .furn-block .b-del{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:12px;line-height:18px;text-align:center;cursor:pointer;display:none}
+  .furn-block.sel .b-del{display:block}
+  .floor-label{position:absolute;top:-11px;left:18px;background:var(--bg);padding:0 10px;font-size:12px;color:var(--muted)}
+
+  /* 右栏清单 */
+  .summary-list{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+  .sum-row{display:flex;justify-content:space-between;font-size:13px;gap:10px}
+  .sum-row .k{color:var(--muted)}
+  .sum-row .v{text-align:right}
+  .divider{height:1px;background:var(--line);margin:14px 0}
+  .sum-furn{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .sum-furn:last-child{border-bottom:0}
+  .sum-furn .fs{color:var(--muted);font-size:12px}
+  .btn{width:100%;margin-top:14px;padding:13px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+  .btn.ghost{background:var(--panel-2);color:var(--muted);border:1px solid var(--line);margin-top:10px}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:20px 0}
+
+  @media (max-width:1100px){
+    .wrap{grid-template-columns:1fr}
+    .stage{min-height:420px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="mark">🚐</span><span>RV Studio <small>房车 DIY 设计室</small></span></div>
+  <div class="steps">
+    <span class="on">1 选车型</span><span>2 外观配色</span><span>3 内饰布置</span><span>4 软装方案</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ===== 左栏：配置面板 ===== -->
+  <aside class="panel">
+    <div class="sec">
+      <h3>选择车型</h3>
+      <div id="modelList"></div>
+    </div>
+
+    <div class="sec">
+      <h3>车身车漆</h3>
+      <div class="swatches" id="paintList"></div>
+    </div>
+
+    <div class="sec">
+      <h3>内饰木色</h3>
+      <div class="opt-row" id="woodList"></div>
+    </div>
+
+    <div class="sec">
+      <h3>软装主题</h3>
+      <div class="opt-row" id="themeList"></div>
+    </div>
+
+    <div class="sec">
+      <h3>内饰布局模板</h3>
+      <div class="opt-row" id="layoutList"></div>
+    </div>
+
+    <div class="sec">
+      <h3>添加家具 / 设备</h3>
+      <div class="furn-grid" id="furnLib"></div>
+    </div>
+  </aside>
+
+  <!-- ===== 中栏：预览 ===== -->
+  <section class="stage">
+    <div class="view-tabs">
+      <button id="tabExt" class="on" onclick="switchView('ext')">2D 外观</button>
+      <button id="tabInt" onclick="switchView('int')">2D 内饰</button>
+      <button id="tab3d" onclick="switchView('3d')">3D 视图</button>
+    </div>
+    <div class="canvas" id="canvas"></div>
+  </section>
+
+  <!-- ===== 右栏：方案清单 ===== -->
+  <aside class="panel">
+    <div class="col-title">当前方案</div>
+    <div class="summary-list" id="summary"></div>
+    <button class="btn" onclick="savePlan()">生成方案单</button>
+    <button class="btn ghost" onclick="resetAll()">重置方案</button>
+  </aside>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+const MODELS = {
+  b:{ name:'B型 · 大通 V80', desc:'厢式一体，灵活好停', len:'5.99m', width:'2.00m', height:'2.65m', body:'van' },
+  c:{ name:'C型 · 骏驰双拓', desc:'额头大床，空间宽敞', len:'5.99m', width:'2.30m', height:'3.10m', body:'coach' },
+  t:{ name:'拖挂 · 公路六号', desc:'牵引独立，旅居居家', len:'6.00m', width:'2.30m', height:'2.90m', body:'trailer' },
+};
+const PAINTS = {
+  white:{name:'珍珠白', c:'#e8e6e1'}, black:{name:'曜石黑', c:'#2b2d31'},
+  gray:{name:'荒漠灰', c:'#8d8578'}, green:{name:'旷野绿', c:'#5f7355'},
+  orange:{name:'砂金橙', c:'#c9763f'}, blue:{name:'星空蓝', c:'#3f5d78'},
+};
+const WOODS = {
+  oak:{name:'浅橡木', c:'#c9a876'}, walnut:{name:'胡桃木', c:'#7a5230'}, cherry:{name:'樱桃木', c:'#a8664a'},
+};
+const THEMES = {
+  natural:{name:'原木自然', wall:'#e9dfcf', fabric:'#b9c4a4'},
+  urban:{name:'都市灰', wall:'#d7d9dc', fabric:'#9aa0a8'},
+  outdoor:{name:'暖橙户外', wall:'#f0e2d2', fabric:'#d98a5a'},
+  glacier:{name:'冰川蓝', wall:'#dfe9ee', fabric:'#8fb6c4'},
+};
+const FURN = {
+  bed_double:{name:'双人床', sub:'1.40 × 2.00m', w:46, h:34, tone:'fabric'},
+  bed_single:{name:'单人床', sub:'0.80 × 1.90m', w:24, h:34, tone:'fabric'},
+  sofa:{name:'卡座沙发', sub:'三人位', w:34, h:22, tone:'fabric'},
+  dinette:{name:'对坐餐桌', sub:'四人位', w:34, h:26, tone:'fabric'},
+  kitchen:{name:'厨房操作台', sub:'水槽 + 灶台', w:34, h:20, tone:'stone'},
+  fridge:{name:'车载冰箱', sub:'80L 冷藏冷冻', w:16, h:16, tone:'metal'},
+  toilet:{name:'独立卫生间', sub:'淋浴一体', w:24, h:26, tone:'tile'},
+  locker:{name:'储物吊柜', sub:'通长收纳', w:28, h:14, tone:'wood'},
+};
+const LAYOUTS = {
+  a:{name:'纵置大床版', items:['bed_double','kitchen','toilet','fridge','locker']},
+  b:{name:'横床卡座版', items:['bed_double','sofa','dinette','kitchen','toilet']},
+  c:{name:'双人对坐版', items:['dinette','sofa','locker','fridge','kitchen']},
+};
+
+/* ================= 状态 ================= */
+const state = {
+  view:'ext', model:'b', paint:'white', wood:'oak', theme:'natural',
+  layout:'a', furn:[], sel:null,
+};
+/* furn 元素: { k, x, y }，x/y 为车厢内百分比坐标 */
+function gridFurn(items){
+  return items.map((k,i)=>{
+    const meta=FURN[k];
+    const col=i%2, row=Math.floor(i/2);
+    return { k, x:Math.min(6+col*48, 100-meta.w), y:Math.min(6+row*30, 100-meta.h) };
+  });
+}
+state.furn = gridFurn(LAYOUTS.a.items);
+
+/* ================= 工具 ================= */
+const $ = id => document.getElementById(id);
+const clamp = (v,min,max)=>Math.max(min,Math.min(max,v));
+function shade(hex, p){
+  const n = parseInt(hex.slice(1),16);
+  let r=(n>>16)+p, g=((n>>8)&255)+p, b=(n&255)+p;
+  r=Math.max(0,Math.min(255,r)); g=Math.max(0,Math.min(255,g)); b=Math.max(0,Math.min(255,b));
+  return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');
+}
+
+/* ================= 左栏渲染 ================= */
+function renderModels(){
+  $('modelList').innerHTML = Object.entries(MODELS).map(([k,m])=>`
+    <div class="model-card ${state.model===k?'on':''}" onclick="setModel('${k}')">
+      <div class="name">${m.name}</div>
+      <div class="desc">${m.desc}</div>
+      <div class="meta">
+        <span>长 <b>${m.len}</b></span><span>宽 <b>${m.width}</b></span><span>高 <b>${m.height}</b></span>
+      </div>
+    </div>`).join('');
+}
+function renderPaints(){
+  $('paintList').innerHTML = Object.entries(PAINTS).map(([k,p])=>`
+    <div class="swatch ${state.paint===k?'on':''}" style="background:${p.c}" onclick="setPaint('${k}')">
+      <span class="tip">${p.name}</span>
+    </div>`).join('');
+}
+function renderChips(){
+  $('woodList').innerHTML = Object.entries(WOODS).map(([k,w])=>
+    `<div class="chip ${state.wood===k?'on':''}" onclick="setWood('${k}')">${w.name}</div>`).join('');
+  $('themeList').innerHTML = Object.entries(THEMES).map(([k,t])=>
+    `<div class="chip ${state.theme===k?'on':''}" onclick="setTheme('${k}')">${t.name}</div>`).join('');
+  $('layoutList').innerHTML = Object.entries(LAYOUTS).map(([k,l])=>
+    `<div class="chip ${state.layout===k?'on':''}" onclick="setLayout('${k}')">${l.name}</div>`).join('');
+}
+function renderFurnLib(){
+  $('furnLib').innerHTML = Object.entries(FURN).map(([k,f])=>`
+    <div class="furn-item" onclick="addFurn('${k}')">
+      <div class="fn">${f.name}</div>
+      <div class="fs">${f.sub}</div>
+    </div>`).join('');
+}
+
+/* ================= 交互 ================= */
+function setModel(k){ state.model=k; refresh(); }
+function setPaint(k){ state.paint=k; refresh(); }
+function setWood(k){ state.wood=k; refresh(); }
+function setTheme(k){ state.theme=k; refresh(); }
+function setLayout(k){ state.layout=k; state.furn=gridFurn(LAYOUTS[k].items); state.sel=null; refresh(); }
+function addFurn(k){
+  const meta=FURN[k], idx=state.furn.length;
+  const col=idx%2, row=Math.floor(idx/2);
+  state.furn.push({ k, x:Math.min(6+col*48,100-meta.w), y:Math.min(6+row*30,100-meta.h) });
+  refresh();
+}
+function removeFurn(i){ state.furn.splice(i,1); state.sel=null; refresh(); }
+function selectFurn(i){
+  state.sel=i;
+  document.querySelectorAll('.furn-block').forEach((b,idx)=>b.classList.toggle('sel',idx===i));
+}
+function switchView(v){
+  state.view=v;
+  $('tabExt').classList.toggle('on',v==='ext');
+  $('tabInt').classList.toggle('on',v==='int');
+  $('tab3d').classList.toggle('on',v==='3d');
+  renderCanvas();
+}
+function resetAll(){
+  state.model='b'; state.paint='white'; state.wood='oak'; state.theme='natural';
+  state.layout='a'; state.furn=gridFurn(LAYOUTS.a.items); state.sel=null; refresh();
+}
+function savePlan(){ alert('方案单已生成（原型演示）：\n' + summaryText()); }
+
+/* ================= 外观 SVG ================= */
+function exteriorSVG(){
+  const m = MODELS[state.model];
+  const c = PAINTS[state.paint].c, dark = shade(c,-38), win='#2b3440';
+  let body='';
+  if(m.body==='van'){
+    body = `
+      <path d="M150 210 L150 110 Q150 92 170 92 L520 92 Q545 92 552 115 L560 160 L560 210 Z" fill="${c}"/>
+      <path d="M150 210 L150 110 Q150 92 170 92 L200 92 L188 210 Z" fill="${dark}" opacity=".35"/>
+      <path d="M196 108 L250 108 L244 150 L190 150 Z" fill="${win}"/>
+      <rect x="280" y="108" width="70" height="40" rx="6" fill="${win}"/>
+      <rect x="370" y="108" width="70" height="40" rx="6" fill="${win}"/>
+      <rect x="460" y="108" width="60" height="40" rx="6" fill="${win}"/>`;
+  } else if(m.body==='coach'){
+    body = `
+      <path d="M170 210 L170 120 L520 120 Q545 120 552 142 L560 180 L560 210 Z" fill="${c}"/>
+      <path d="M150 120 Q160 78 210 78 L260 78 Q285 78 290 120 Z" fill="${c}"/>
+      <path d="M150 120 Q160 78 210 78 L230 78 L222 120 Z" fill="${dark}" opacity=".3"/>
+      <path d="M172 92 L236 92 L232 116 L168 116 Z" fill="${win}"/>
+      <rect x="300" y="132" width="70" height="38" rx="6" fill="${win}"/>
+      <rect x="390" y="132" width="70" height="38" rx="6" fill="${win}"/>`;
+  } else {
+    body = `
+      <path d="M80 196 L150 176" stroke="#5a606c" stroke-width="8" stroke-linecap="round"/>
+      <rect x="150" y="96" width="380" height="114" rx="16" fill="${c}"/>
+      <rect x="150" y="96" width="380" height="114" rx="16" fill="${dark}" opacity=".18"/>
+      <rect x="180" y="112" width="70" height="38" rx="6" fill="${win}"/>
+      <rect x="270" y="112" width="70" height="38" rx="6" fill="${win}"/>
+      <rect x="360" y="112" width="70" height="38" rx="6" fill="${win}"/>`;
+  }
+  const wheels = m.body==='trailer'
+    ? `<circle cx="280" cy="212" r="24" fill="#1c1e22"/><circle cx="350" cy="212" r="24" fill="#1c1e22"/><circle cx="280" cy="212" r="10" fill="#6b7280"/><circle cx="350" cy="212" r="10" fill="#6b7280"/>`
+    : `<circle cx="210" cy="212" r="26" fill="#1c1e22"/><circle cx="470" cy="212" r="26" fill="#1c1e22"/><circle cx="210" cy="212" r="11" fill="#6b7280"/><circle cx="470" cy="212" r="11" fill="#6b7280"/>`;
+  return `
+  <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+    <line x1="40" y1="228" x2="600" y2="228" stroke="#343945" stroke-width="2" stroke-dasharray="8 8"/>
+    ${body}
+    ${wheels}
+    <text x="320" y="40" text-anchor="middle" fill="#eceef2" font-size="18" font-weight="600">${m.name}</text>
+    <text x="320" y="62" text-anchor="middle" fill="#9aa1ad" font-size="13">${m.len} × ${m.width} × ${m.height} · ${PAINTS[state.paint].name}</text>
+  </svg>`;
+}
+
+/* ================= 内饰俯视 DIY ================= */
+function furnColor(tone){
+  const th = THEMES[state.theme], wd = WOODS[state.wood].c;
+  if(tone==='fabric') return th.fabric;
+  if(tone==='wood') return wd;
+  if(tone==='stone') return '#c9ccd1';
+  if(tone==='tile') return '#a9c2c9';
+  return '#e6e8ea';
+}
+function interiorHTML(){
+  const th = THEMES[state.theme], wd = WOODS[state.wood].c;
+  return `
+  <div class="floor-wrap">
+    <div class="floor" style="background:${th.wall}">
+      <span class="floor-label">车厢俯视 · ${MODELS[state.model].len} × ${MODELS[state.model].width}m</span>
+      <div class="floor-grid" id="floorGrid" style="background:${wd}">
+        ${state.furn.length===0 ? '<div class="empty" style="position:absolute;inset:0;display:grid;place-items:center">车内暂无布置，从左侧添加家具 / 设备</div>' : ''}
+      </div>
+    </div>
+    <div class="hint" style="position:static;margin-top:12px">拖动家具自由摆放；点击选中后点 × 删除</div>
+  </div>`;
+}
+function renderBlocks(){
+  const grid = $('floorGrid');
+  if(!grid) return;
+  grid.querySelectorAll('.furn-block').forEach(b=>b.remove());
+  state.furn.forEach((f,i)=>{
+    const meta=FURN[f.k];
+    const el=document.createElement('div');
+    el.className='furn-block'+(state.sel===i?' sel':'');
+    el.style.left=f.x+'%'; el.style.top=f.y+'%';
+    el.style.width=meta.w+'%'; el.style.height=meta.h+'%';
+    el.style.background=furnColor(meta.tone);
+    el.innerHTML=`<span class="b-name">${meta.name}</span><span class="b-sub">${meta.sub}</span><span class="b-del" onclick="event.stopPropagation();removeFurn(${i})">×</span>`;
+    el.addEventListener('pointerdown', e=>onBlockDown(e,i,el,grid));
+    el.addEventListener('click', ()=>selectFurn(i));
+    grid.appendChild(el);
+  });
+}
+let drag=null;
+function onBlockDown(e,i,el,grid){
+  if(e.target.classList.contains('b-del')) return;
+  e.preventDefault();
+  selectFurn(i);
+  const rect=grid.getBoundingClientRect();
+  const f=state.furn[i], meta=FURN[f.k];
+  drag={ i, el, rect, offX:e.clientX-rect.left, offY:e.clientY-rect.top };
+  el.setPointerCapture(e.pointerId);
+  el.addEventListener('pointermove', onBlockMove);
+  el.addEventListener('pointerup', onBlockUp);
+  el.addEventListener('pointercancel', onBlockUp);
+}
+function onBlockMove(e){
+  if(!drag) return;
+  const f=state.furn[drag.i], meta=FURN[state.furn[drag.i].k], rect=drag.rect;
+  const px=(e.clientX-rect.left)/rect.width*100;
+  const py=(e.clientY-rect.top)/rect.height*100;
+  f.x=clamp(px-meta.w/2, 0, 100-meta.w);
+  f.y=clamp(py-meta.h/2, 0, 100-meta.h);
+  drag.el.style.left=f.x+'%'; drag.el.style.top=f.y+'%';
+}
+function onBlockUp(){
+  if(!drag) return;
+  drag.el.removeEventListener('pointermove', onBlockMove);
+  drag.el.removeEventListener('pointerup', onBlockUp);
+  drag.el.removeEventListener('pointercancel', onBlockUp);
+  drag=null;
+}
+
+/* ================= 3D 视图（Three.js） ================= */
+const three = { renderer:null, scene:null, camera:null, controls:null, car:null, inited:false, container:null };
+function dims(){
+  const m = MODELS[state.model];
+  return { L:parseFloat(m.len), W:parseFloat(m.width), H:parseFloat(m.height), body:m.body };
+}
+function disposeGroup(obj){ obj.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); }
+function initThree(){
+  const box = $('canvas');
+  if(typeof THREE==='undefined'){
+    box.innerHTML = '<div class="empty">3D 引擎加载失败，请检查网络后刷新页面</div>';
+    return false;
+  }
+  const w=box.clientWidth, h=box.clientHeight||480;
+  three.scene=new THREE.Scene();
+  three.scene.background=new THREE.Color(0x1c2027);
+  three.camera=new THREE.PerspectiveCamera(45,w/h,0.1,100);
+  three.camera.position.set(7,4.5,7);
+  three.renderer=new THREE.WebGLRenderer({antialias:true});
+  three.renderer.setSize(w,h);
+  three.renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  box.appendChild(three.renderer.domElement);
+  three.scene.add(new THREE.AmbientLight(0xffffff,0.55));
+  const dir=new THREE.DirectionalLight(0xffffff,0.9); dir.position.set(6,10,6); three.scene.add(dir);
+  const dir2=new THREE.DirectionalLight(0xffffff,0.35); dir2.position.set(-6,6,-6); three.scene.add(dir2);
+  three.scene.add(new THREE.GridHelper(14,14,0x3a3f4a,0x262a33));
+  three.controls=new THREE.OrbitControls(three.camera,three.renderer.domElement);
+  three.controls.enableDamping=true;
+  three.controls.maxPolarAngle=Math.PI/2.1;
+  three.controls.autoRotate=true;
+  three.controls.autoRotateSpeed=1.2;
+  three.inited=true; three.container=box;
+  buildCar(); animateThree();
+  window.addEventListener('resize', onResizeThree);
+  return true;
+}
+function buildCar(){
+  if(!three.inited) return;
+  if(three.car){ three.scene.remove(three.car); disposeGroup(three.car); }
+  const g=new THREE.Group();
+  const {L,W,H,body}=dims();
+  const bodyMat=new THREE.MeshStandardMaterial({color:new THREE.Color(PAINTS[state.paint].c),roughness:.55,metalness:.15});
+  const glassMat=new THREE.MeshStandardMaterial({color:0x2b3440,roughness:.2,metalness:.4});
+  const tireMat=new THREE.MeshStandardMaterial({color:0x1c1e22,roughness:.9});
+  const hubMat=new THREE.MeshStandardMaterial({color:0x6b7280,roughness:.4,metalness:.5});
+  const cabH=H*0.72;
+  const bodyBox=new THREE.Mesh(new THREE.BoxGeometry(L,cabH,W),bodyMat);
+  bodyBox.position.y=cabH/2+0.35; g.add(bodyBox);
+  if(body==='coach'){
+    const brow=new THREE.Mesh(new THREE.BoxGeometry(L*0.32,Math.max(H-cabH,0.3),W*0.9),bodyMat);
+    brow.position.set(-L*0.34,cabH+0.35+(H-cabH)/2,0); g.add(brow);
+  }
+  const winGeo=new THREE.BoxGeometry(L*0.16,H*0.18,0.05);
+  [-1,1].forEach(side=>{
+    for(let i=0;i<3;i++){
+      const win=new THREE.Mesh(winGeo,glassMat);
+      win.position.set(-L*0.28+i*L*0.24,cabH*0.62+0.35,side*(W/2+0.02)); g.add(win);
+    }
+  });
+  const shield=new THREE.Mesh(new THREE.BoxGeometry(0.05,H*0.2,W*0.7),glassMat);
+  shield.position.set(-L/2-0.02,cabH*0.6+0.35,0); g.add(shield);
+  const wheelGeo=new THREE.CylinderGeometry(0.35,0.35,0.3,20); wheelGeo.rotateX(Math.PI/2);
+  const hubGeo=new THREE.CylinderGeometry(0.16,0.16,0.32,16); hubGeo.rotateX(Math.PI/2);
+  const wheelX=body==='trailer'?[-L*0.18,L*0.18]:[-L*0.32,L*0.32];
+  wheelX.forEach(x=>{
+    [-1,1].forEach(side=>{
+      const tire=new THREE.Mesh(wheelGeo,tireMat); tire.position.set(x,0.35,side*(W/2-0.05)); g.add(tire);
+      const hub=new THREE.Mesh(hubGeo,hubMat); hub.position.copy(tire.position); g.add(hub);
+    });
+  });
+  if(body==='trailer'){
+    const tow=new THREE.Mesh(new THREE.BoxGeometry(L*0.28,0.08,0.08),new THREE.MeshStandardMaterial({color:0x5a606c}));
+    tow.position.set(-L/2-L*0.14,0.5,0); g.add(tow);
+  }
+  three.car=g; three.scene.add(g);
+}
+function animateThree(){
+  requestAnimationFrame(animateThree);
+  if(!three.renderer) return;
+  three.controls&&three.controls.update();
+  three.renderer.render(three.scene,three.camera);
+}
+function onResizeThree(){
+  if(!three.inited) return;
+  const box=three.container,w=box.clientWidth,h=box.clientHeight||480;
+  three.camera.aspect=w/h; three.camera.updateProjectionMatrix();
+  three.renderer.setSize(w,h);
+}
+function disposeThree(){
+  if(three.car){ three.scene.remove(three.car); disposeGroup(three.car); three.car=null; }
+  if(three.renderer){ three.renderer.dispose(); three.renderer.domElement.remove(); three.renderer=null; }
+  three.scene=null; three.camera=null; three.controls=null; three.inited=false;
+}
+
+/* ================= 预览 / 清单 ================= */
+function renderCanvas(){
+  if(state.view==='3d'){
+    if(!three.inited){ if(!initThree()) return; }
+    buildCar(); onResizeThree(); return;
+  }
+  if(three.inited) disposeThree();
+  $('canvas').innerHTML = state.view==='ext' ? exteriorSVG() : interiorHTML();
+  if(state.view==='int') renderBlocks();
+}
+function summaryText(){
+  const m=MODELS[state.model];
+  let s=`${m.name}（${m.len}×${m.width}×${m.height}）\n车漆：${PAINTS[state.paint].name}｜木色：${WOODS[state.wood].name}｜软装：${THEMES[state.theme].name}\n家具：`;
+  s+=state.furn.map(f=>FURN[f.k].name).join('、')||'无';
+  return s;
+}
+function renderSummary(){
+  const m=MODELS[state.model];
+  const furnRows=state.furn.map((f,i)=>{
+    const meta=FURN[f.k];
+    return `<div class="sum-furn"><span>${meta.name} <span class="fs">${meta.sub}</span></span></div>`;
+  }).join('');
+  $('summary').innerHTML=`
+    <div class="sum-row"><span class="k">车型</span><span class="v">${m.name}</span></div>
+    <div class="sum-row"><span class="k">尺寸</span><span class="v">${m.len} × ${m.width} × ${m.height}</span></div>
+    <div class="sum-row"><span class="k">车漆</span><span class="v">${PAINTS[state.paint].name}</span></div>
+    <div class="sum-row"><span class="k">内饰木色</span><span class="v">${WOODS[state.wood].name}</span></div>
+    <div class="sum-row"><span class="k">软装主题</span><span class="v">${THEMES[state.theme].name}</span></div>
+    <div class="divider"></div>
+    ${furnRows || '<div class="empty">未添加家具</div>'}`;
+}
+function refresh(){
+  renderModels(); renderPaints(); renderChips(); renderFurnLib();
+  renderCanvas(); renderSummary();
+}
+refresh();
+</script>
+</body>
+</html>
