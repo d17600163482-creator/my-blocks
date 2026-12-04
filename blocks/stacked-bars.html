@@ -166,6 +166,7 @@
   var data=[], P=1, FMAX=1;
 
   function compute(){
+    if (plot && plot.clientWidth > 40) W = plot.clientWidth;
     var n=Math.max(2,Math.round(cfg.bars));
     data=series(mode,n);
     var gap=Math.max(1,Math.min(cfg.gap,(W-3*n)/(n-1)));
@@ -332,6 +333,9 @@
   });
 
   render(true);
+  var rzT=null;
+  window.addEventListener('resize', function(){ clearTimeout(rzT); rzT=setTimeout(function(){ hoverIdx=null; render(true); }, 120); });
+  setTimeout(function(){ hoverIdx=null; render(true); }, 200);
 })();
 </script>
 <style>
