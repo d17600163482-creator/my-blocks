@@ -1,4 +1,4 @@
-# 杜东岳的组件库 · Blocks
+# 东岳 · Blocks
 
 个人前端交互组件库，每个组件都是一个独立可运行的单文件 HTML 页面，托管在 GitHub Pages。
 

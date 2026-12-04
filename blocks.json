@@ -1,5 +1,5 @@
 {
-  "name": "Blocks · 杜东岳的组件库",
+  "name": "Blocks · 东岳",
   "description": "个人前端交互组件库。每个组件是一个单文件 HTML 页面，可直接作为页面使用，也可拆出其中的渲染逻辑嵌入现有项目。",
   "site": "https://d17600163482-creator.github.io/my-blocks/",
   "repo": "https://github.com/d17600163482-creator/my-blocks",
