@@ -9,8 +9,8 @@
 ## 组件
 
 ### ascii-wake
-墨点立方体 + 指针拖尾。Canvas 2D，无依赖，360×240，浅底墨点。
-参数：glyphs（Classic/Blocks/Dots/Binary）、reach 70、trail 1.2s、pull 40、size 10px。
+点阵自定义形状 + 指针拖尾：扫过加热成 ASCII 字符，冷却回点阵，按压涟漪。形状支持 cube/text/image（SVG/PNG 按 alpha 采样）。Canvas 2D，无依赖，360×240，浅底墨点。
+参数：shape（cube/text/image）、word、shapeUrl、glyphs（Classic/Blocks/Dots/Binary）、reach 70、trail 1.2s、pull 40、size 10px。URL query 可覆盖；详情页可复制参数 JSON 与嵌入 iframe 代码。
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/ascii-wake.html
 
 ### dot-loading

@@ -18,10 +18,13 @@
         "ripple",
         "web-component-ready"
       ],
-      "desc": "墨点立方体 + 指针拖尾：指针扫过时按高斯衰减给网格加热，热格用 ASCII 字符（. : - = + * # % @）呈现，热格随 trail 指数冷却回小点；pull 让字符朝指针偏移；按压向外扩散涟漪圆环。基于 Canvas 2D，无依赖。",
+      "desc": "点阵按自定义形状排布：指针扫过按高斯衰减加热网格，热格用 ASCII 字符呈现、随 trail 指数冷却回点阵；pull 让字符朝指针偏移；按压扩散涟漪圆环。形状支持内置立方体、文字，或上传 / 外链 SVG、PNG（按像素 alpha 采样成掩膜）。Canvas 2D，无依赖。",
       "page": "blocks/ascii-wake.html",
       "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/ascii-wake.html",
       "params": {
+        "shape": "cube | text | image，点阵形状，默认 cube",
+        "word": "shape=text 时的文字，默认 BEND",
+        "shapeUrl": "shape=image 时的 SVG/PNG 外链地址（同域或允许 CORS）；也可在面板本地上传",
         "glyphs": [
           "Classic",
           "Blocks",
@@ -33,7 +36,7 @@
         "pull": "0-100，字符向指针偏移强度，默认 40",
         "size": "8-20px，字符尺寸，默认 10"
       },
-      "integration": "核心是一个 360×240 的 canvas 加三张表（mask 遮罩、heat 热度、rings 涟漪）。要嵌进别的页面：保留 buildGrid / stamp / render / loop 四个函数，把外层 controls 去掉，把 canvas 尺寸改成容器尺寸即可。",
+      "integration": "URL query 即可被 AI 调用：?embed=1&shape=image&shapeUrl=<svg/png 地址>&glyphs=Blocks&reach=70&trail=1.2&pull=40&size=10；详情页提供「复制参数 JSON」「复制嵌入 iframe 代码」。核心是 360×240 canvas + 三张表（mask/heat/rings）；自定义形状先栅格化到离屏 canvas 再按 alpha 采样生成 mask。要嵌进别的页面：保留 rasterize* / buildGrid / stamp / render / loop，去掉外层控件，canvas 尺寸改成容器尺寸即可。",
       "size_hint": "360×240，浅色底 + 墨色点"
     },
     {
@@ -350,8 +353,15 @@
       "page": "blocks/particles.html",
       "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/particles.html",
       "params": {
-        "shape": ["Circle", "Square", "Flower"],
-        "grain": ["Fine", "Coarse"],
+        "shape": [
+          "Circle",
+          "Square",
+          "Flower"
+        ],
+        "grain": [
+          "Fine",
+          "Coarse"
+        ],
         "reach": "30-160px，指针推动半径，默认 80",
         "force": "0-100，排斥力度，默认 60",
         "volume": "40-130%，点径倍率，默认 100"
@@ -379,8 +389,17 @@
       "page": "blocks/heat-word.html",
       "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/heat-word.html",
       "params": {
-        "shape": ["Dots", "Asterisk", "Word"],
-        "colors": ["Neon", "Fire", "Sea", "Pop"],
+        "shape": [
+          "Dots",
+          "Asterisk",
+          "Word"
+        ],
+        "colors": [
+          "Neon",
+          "Fire",
+          "Sea",
+          "Pop"
+        ],
         "heat": "0-100，融化强度，默认 60",
         "area": "0-100，手下斑块大小，默认 50",
         "soft": "0-100，笔画模糊扩散，默认 40",
