@@ -4,7 +4,7 @@
   "site": "https://d17600163482-creator.github.io/my-blocks/",
   "repo": "https://github.com/d17600163482-creator/my-blocks",
   "license": "MIT",
-  "updated": "2026-12-04",
+  "updated": "2026-12-08",
   "blocks": [
     {
       "id": "ascii-wake",
@@ -307,6 +307,36 @@
         "license": "MIT",
         "note": "Ported 1:1 from the free Bencho block with the same geometry, data, easing and parameters."
       }
+    },
+    {
+      "id": "fan-curve",
+      "name": "Fan curve",
+      "category": "交互",
+      "tags": [
+        "chart",
+        "fan",
+        "thermal",
+        "tooltip",
+        "device"
+      ],
+      "desc": "稳态温度 → 风扇转速：30–85 °C 每 5 °C 一列，柱高为总转速，深色为基础转速、浅色为温控补偿量堆叠；悬停列高亮并给出转速构成、PWM 占空比与噪音 dBA；静音 / 性能两种调速策略，起转温度、曲线陡度、满速上限可调。",
+      "page": "blocks/fan-curve.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/fan-curve.html",
+      "params": {
+        "mode": [
+          "quiet",
+          "perf"
+        ],
+        "ramp": "40-75 °C，静音策略起转温度，默认 58",
+        "steep": "10-100，曲线陡度，默认 50",
+        "cap": "2200-4200 rpm，满速上限，默认 3400",
+        "colour": [
+          "Colour",
+          "Mono"
+        ]
+      },
+      "integration": "URL query 直接可调：?embed=1&mode=perf&ramp=58&steep=50&cap=3400&colour=off。转速模型是 base + span/(1+e^(-(T-ramp)/k))，把 curve() 换成实测采样表即可接真实温控曲线。",
+      "size_hint": "460×395，白底卡片"
     },
     {
       "id": "huddle",

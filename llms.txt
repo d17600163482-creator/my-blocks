@@ -13,6 +13,11 @@
 参数：shape（cube/text/image）、word、shapeUrl、glyphs（Classic/Blocks/Dots/Binary）、reach 70、trail 1.2s、pull 40、size 10px。URL query 可覆盖；详情页可复制参数 JSON 与嵌入 iframe 代码。
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/ascii-wake.html
 
+### fan-curve
+稳态温度 → 风扇转速：30–85 °C 每 5 °C 一列，柱高为总转速（基础转速 + 温控补偿堆叠），悬停给出转速构成 / PWM 占空比 / 噪音；静音·性能两种策略。HTML + CSS 柱，无依赖，460×395。
+参数：mode（quiet/perf）、ramp 58、steep 50、cap 3400rpm、colour（Colour/Mono）；URL query 可覆盖。
+源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/fan-curve.html
+
 ### dot-loading
 可交互点阵 loading：呼吸 / 斜向扫波 / 中心扩散扫波，高斯波前，鼠标放大·吸引·排斥，四套配色。
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/dot-loading.html
