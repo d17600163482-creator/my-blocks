@@ -23,8 +23,19 @@
     --fcu-grid:rgba(23,24,26,.08);--fcu-w6:rgba(23,24,26,.06);--fcu-w12:rgba(23,24,26,.12);
     box-sizing:border-box;background:var(--card);color:var(--ink);-webkit-user-select:none;user-select:none;
     border-radius:20px;flex-direction:column;gap:14px;padding:18px;font-size:13px;display:flex;position:relative;
-    box-shadow:0 0 0 1px var(--pane-edge);width:460px;max-width:100%}
+    box-shadow:0 0 0 1px var(--pane-edge);width:460px;height:395px;min-width:360px;min-height:340px;
+    max-width:100%;max-height:88vh;overflow:hidden}
   .fcu[data-colour=on]{--fcu-c1:#2f6bff;--fcu-c2:#ffab3d}
+
+  /* 尺寸手柄：右下角同时调宽高，右侧边缘只调宽 */
+  .fcu-grip{position:absolute;right:7px;bottom:7px;width:13px;height:13px;cursor:nwse-resize;z-index:6;
+    background-image:radial-gradient(circle,rgba(23,24,26,.42) 1px,transparent 1.3px);
+    background-size:5px 5px;background-position:1px 1px;opacity:.85;transition:opacity .16s}
+  .fcu-grip:hover{opacity:1}
+  .fcu-gripx{position:absolute;right:0;top:56px;bottom:56px;width:8px;cursor:ew-resize;z-index:6}
+  .fcu-gripx::after{content:"";position:absolute;right:3px;top:50%;transform:translateY(-50%);width:2px;height:26px;
+    border-radius:2px;background:rgba(23,24,26,.18);opacity:0;transition:opacity .16s}
+  .fcu-gripx:hover::after{opacity:1}
 
   .fcu-head{align-items:center;gap:12px;display:flex}
   .fcu-titles{flex:1;min-width:0}
@@ -44,11 +55,11 @@
   .fcu-unit{color:var(--fcu-mute);font-size:13px}
   .fcu-at{color:var(--fcu-mute);font-size:12px;margin-left:auto;align-self:center;font-variant-numeric:tabular-nums}
 
-  .fcu-body{display:flex;gap:8px}
-  .fcu-yax{width:30px;height:190px;flex:none;position:relative;color:var(--fcu-faint);
+  .fcu-body{display:flex;gap:8px;flex:1;min-height:150px}
+  .fcu-yax{width:30px;height:100%;flex:none;position:relative;color:var(--fcu-faint);
     font-size:10.5px;line-height:12px;font-variant-numeric:tabular-nums}
   .fcu-yax span{position:absolute;right:0;transform:translateY(-50%)}
-  .fcu-plot{touch-action:none;cursor:crosshair;flex:1;height:190px;position:relative;min-width:0}
+  .fcu-plot{touch-action:none;cursor:crosshair;flex:1;height:100%;position:relative;min-width:0}
   .fcu-grid{position:absolute;left:0;right:0;height:1px;background:var(--fcu-grid)}
   .fcu-base{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--fcu-w12)}
   .fcu-col{position:absolute;bottom:0;top:0}
@@ -128,6 +139,8 @@
         <span><i style="background:var(--fcu-c1)"></i>基础转速</span>
         <span><i style="background:var(--fcu-c2)"></i>温控补偿</span>
       </div>
+      <div class="fcu-gripx" id="gripX" title="拖动调整宽度"></div>
+      <div class="fcu-grip" id="grip" title="拖动调整宽高 · 双击复位"></div>
     </div>
   </div>
 
@@ -143,7 +156,7 @@
 (function(){
   "use strict";
   var TEMPS=[30,35,40,45,50,55,60,65,70,75,80,85];
-  var PH=190;                 // 绘图高度
+  var PH=190;                 // 绘图高度（每次渲染按卡片实际高度测量）
   var GAP=6, MM=158;          // 列间距 / 浮层宽度
   var cfg={ mode:'quiet', colour:'Colour', ramp:58, steep:50, cap:3400 };
   var STRATEGY={
@@ -177,6 +190,7 @@
 
   function compute(){
     var data=curve();
+    PH=Math.max(96,plot.clientHeight||190);
     var W=plot.clientWidth||380;
     var n=data.length;
     var gap=Math.max(2,Math.min(GAP,(W-4*n)/(n-1)));
@@ -190,7 +204,7 @@
       var hb=Math.max(2,d.base*scale), ha=d.add>0?Math.max(2,d.add*scale):0;
       return {hb:hb, ha:ha, top:hb+ha, total:d.total};
     });
-    return {data:data, n:n, gap:gap, colW:colW, W:W, out:out, scale:scale, maxRpm:maxRpm};
+    return {data:data, n:n, gap:gap, colW:colW, W:W, out:out, scale:scale, maxRpm:maxRpm, ph:PH};
   }
 
   function drawAxis(){
@@ -198,7 +212,7 @@
     plot.querySelectorAll('.fcu-grid').forEach(function(g){ g.remove(); });
     var top=Math.max(1000,L.maxRpm*1.06);
     for (var v=0; v<=top; v+=500){
-      var y=PH-v*L.scale;
+      var y=v*L.scale;
       if (v%1000===0){
         var s=document.createElement('span');
         s.style.bottom=y+'px'; s.textContent=v===0?'0':(v/1000)+'k';
@@ -296,7 +310,7 @@
     if (px+MM>L.W) px=x-MM-8;
     if (px<0) px=4;
     var tipH=tip.offsetHeight||104;
-    var ty=Math.max(0,Math.min(PH-tipH-6, o.top-tipH+10));
+    var ty=Math.max(0,Math.min(L.ph-tipH-6, o.top-tipH+10));
     tip.style.transform='translate('+px+'px,'+(-ty)+'px)';
     tip.style.width=MM+'px';
     paintFigure(hoverIdx);
@@ -375,6 +389,51 @@
     });
   }
 
+  /* ---- 手动缩放：拖动右下角同时改宽高，拖右边只改宽 ---- */
+  var DEF={w:460,h:395};
+  function bindGrip(el,mode){
+    el.addEventListener('pointerdown',function(e){
+      if (e.button!==undefined&&e.button!==0) return;
+      e.preventDefault(); e.stopPropagation();
+      var r=root.getBoundingClientRect();
+      var sx=e.clientX, sy=e.clientY, sw=r.width, sh=r.height;
+      try{ el.setPointerCapture(e.pointerId); }catch(err){}
+      function mv(ev){
+        var maxW=Math.max(360,(root.parentElement?root.parentElement.clientWidth:sw));
+        var w=Math.max(360,Math.min(maxW,sw+(ev.clientX-sx)));
+        root.style.width=Math.round(w)+'px';
+        if (mode==='both'){
+          var maxH=Math.max(340,Math.min(window.innerHeight*0.9,860));
+          var h=Math.max(340,Math.min(maxH,sh+(ev.clientY-sy)));
+          root.style.height=Math.round(h)+'px';
+        }
+      }
+      function up(){
+        el.removeEventListener('pointermove',mv);
+        el.removeEventListener('pointerup',up);
+        el.removeEventListener('pointercancel',up);
+        hoverIdx=null; render(true);
+      }
+      el.addEventListener('pointermove',mv);
+      el.addEventListener('pointerup',up);
+      el.addEventListener('pointercancel',up);
+    });
+  }
+  bindGrip(document.getElementById('grip'),'both');
+  bindGrip(document.getElementById('gripX'),'w');
+  document.getElementById('grip').addEventListener('dblclick',function(){
+    root.style.width=DEF.w+'px'; root.style.height=DEF.h+'px'; hoverIdx=null; render(true);
+  });
+
+  /* 任何容器尺寸变化（缩放、自适应父级）都重排一次 */
+  var roT=0;
+  if (window.ResizeObserver){
+    new ResizeObserver(function(){
+      cancelAnimationFrame(roT);
+      roT=requestAnimationFrame(function(){ render(true); });
+    }).observe(root);
+  }
+
   render(true);
   var rzT=null;
   window.addEventListener('resize',function(){ clearTimeout(rzT); rzT=setTimeout(function(){ hoverIdx=null; render(true); },120); });
@@ -389,6 +448,7 @@
   body.embed.panel-on{padding:20px 20px 24px!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:18px!important;align-items:center!important;justify-content:flex-start!important;overflow:visible}
   body.embed.panel-on .stage,body.embed.panel-on .stage-wrap{margin:0 auto!important}
   body.embed .stage,body.embed .stage-wrap{box-shadow:none!important;background:transparent!important;padding:0!important}
+  body.embed .fcu-grip,body.embed .fcu-gripx{display:none!important}
 </style>
 <script>
   if (typeof location !== 'undefined' && /[?&]embed=1/.test(location.search)) {
