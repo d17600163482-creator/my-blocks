@@ -159,7 +159,7 @@
 </footer>
 
 <script>
-  var BUILD = "20261208b";
+  var BUILD = "20261209a";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
@@ -172,6 +172,9 @@
     { id:"fan-curve", name:"Fan curve", category:"交互", nw:460, nh:395, path:"blocks/fan-curve.html",
       desc:"稳态温度 → 风扇转速：30–85 °C 每 5 °C 一列，柱高是总转速，深色基础转速 + 浅色温控补偿堆叠；悬停列高亮并给出转速构成、PWM 占空比与噪音，静音 / 性能两种调速策略可切换，右下角可拖拽缩放。",
       tags:["图表","温控","风扇曲线","tooltip"] },
+    { id:"voice-input", name:"Voice input", category:"交互", nw:420, nh:580, path:"blocks/voice-input.html",
+      desc:"深色玻璃语音输入卡：点麦克风逐词浮出识别文字，旧词偏暗、最新几词高亮，中间多层正弦波随音量起伏；点 × 收起成胶囊。",
+      tags:["语音","玻璃拟态","波形","canvas"] },
     { id:"ascii-wake", name:"ASCII wake", category:"动效", nw:360, nh:240, path:"blocks/ascii-wake.html",
       desc:"立方体由墨点构成，指针扫过拖出字符尾迹，手下变粗、离开后冷却回小点；按压向外扩散涟漪。含 Classic / Blocks / Dots / Binary 四套字形。",
       tags:["hover","canvas","ASCII","指针交互","涟漪"] },

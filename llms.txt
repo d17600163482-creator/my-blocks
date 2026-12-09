@@ -18,6 +18,11 @@
 参数：mode（quiet/perf）、ramp 58、steep 50、cap 3400rpm、colour（Colour/Mono）；URL query 可覆盖。
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/fan-curve.html
 
+### voice-input
+深色玻璃语音输入卡：点麦克风逐词浮出识别文字（旧词偏暗、最新 5 词高亮），中间多层正弦波随音量起伏，× 收起成胶囊。Canvas + CSS，无依赖，420×580。
+参数：layers 3、gain 60、speed 4.2、text 文案、auto 自动开始；URL query 可覆盖。
+源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/voice-input.html
+
 ### dot-loading
 可交互点阵 loading：呼吸 / 斜向扫波 / 中心扩散扫波，高斯波前，鼠标放大·吸引·排斥，四套配色。
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/dot-loading.html

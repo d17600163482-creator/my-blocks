@@ -4,7 +4,7 @@
   "site": "https://d17600163482-creator.github.io/my-blocks/",
   "repo": "https://github.com/d17600163482-creator/my-blocks",
   "license": "MIT",
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "blocks": [
     {
       "id": "ascii-wake",
@@ -338,6 +338,33 @@
       },
       "integration": "URL query 直接可调：?embed=1&mode=perf&ramp=58&steep=50&cap=3400&colour=off。尺寸自适应：卡片宽度/高度由容器或用户拖拽决定，compute() 每次都用 plot.clientWidth / clientHeight 重算比例，ResizeObserver 触发重绘；要嵌进业务页面，把 .fcu 的 width/height 交给父容器（100%）即可，最小 360×340。转速模型是 base + span/(1+e^(-(T-ramp)/k))，把 curve() 换成实测采样表就能接真实温控曲线。",
       "size_hint": "默认 460×395，可手动缩放到 360×340 ~ 容器宽"
+    },
+    {
+      "id": "voice-input",
+      "name": "Voice input",
+      "category": "交互",
+      "tags": [
+        "voice",
+        "glassmorphism",
+        "waveform",
+        "canvas",
+        "dark"
+      ],
+      "desc": "深色玻璃语音输入卡：点麦克风开始识别，文字逐词浮出——已识别的旧词压低到灰蓝、最新 5 个词纯白高亮，末尾跟省略号；中间 3~5 层叠加的正弦波按音量包络起伏（宽辉光 + 细亮线，两端衰减），说完变平缓。点 × 收起成胶囊，点胶囊展开。",
+      "page": "blocks/voice-input.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/voice-input.html",
+      "params": {
+        "layers": "2-5，波形层数，默认 3",
+        "gain": "20-100，振幅，默认 60",
+        "speed": "1.5-9 词/秒，文字浮出速度，默认 4.2",
+        "text": "识别文案，可用 ?text= 覆盖",
+        "auto": [
+          "0",
+          "1"
+        ]
+      },
+      "integration": "URL query 直接可用：?embed=1&auto=1&text=<文案>&layers=3&gain=60&speed=4.2。文字用 span 逐词显隐，paintWords() 控制「已识别偏暗 / 最新高亮」；波形是纯 Canvas 正弦叠加，把 level 换成麦克风 AnalyserNode 的 RMS 就能接真实音量。",
+      "size_hint": "420×580，深色场景 + 玻璃卡片"
     },
     {
       "id": "huddle",

@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Voice input</title>
+<style>
+  :root{--ink:#17181a;--mute:rgba(23,24,26,.55);--line:rgba(23,24,26,.14);--signal:#2231dd;}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:22px;padding:28px 20px;background:#F1F1F2;color:var(--ink);
+    font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+  .head{text-align:center;max-width:460px}
+  .head h1{font-size:24px;font-weight:700;margin:0 0 8px;letter-spacing:-.02em}
+  .head p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.6}
+
+  /* ---------- 舞台：深色玻璃场景 ---------- */
+  .stage{position:relative;width:420px;max-width:100%;height:580px;border-radius:26px;overflow:hidden;
+    background:radial-gradient(120% 80% at 50% 108%,#0b2a63 0%,#061530 42%,#040b1a 72%,#03070f 100%);
+    box-shadow:0 30px 70px -30px rgba(4,10,24,.7),0 0 0 1px rgba(120,170,255,.08)}
+  .arc{position:absolute;border-radius:50%;border:1.5px solid rgba(120,185,255,.5);pointer-events:none;
+    box-shadow:0 0 46px rgba(70,140,255,.85),inset 0 0 46px rgba(70,140,255,.6);filter:blur(.4px)}
+  .arc.a{width:520px;height:520px;left:-190px;bottom:-330px}
+  .arc.b{width:560px;height:560px;right:-210px;bottom:-350px;border-color:rgba(160,205,255,.75)}
+  .arc.c{width:300px;height:300px;left:50%;transform:translateX(-50%);bottom:-248px;border-color:rgba(90,150,255,.35)}
+  .haze{position:absolute;left:50%;bottom:-160px;width:520px;height:380px;transform:translateX(-50%);pointer-events:none;
+    background:radial-gradient(closest-side,rgba(56,124,255,.7),rgba(30,70,190,.24) 55%,transparent 78%);filter:blur(22px)}
+
+  /* ---------- 卡片 ---------- */
+  .vin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;max-width:86%;
+    display:flex;flex-direction:column;align-items:stretch}
+  .vin-card{position:relative;display:flex;flex-direction:column;height:440px;padding:22px 24px 22px;
+    border-radius:26px;border:1px solid rgba(130,175,255,.34);
+    background:linear-gradient(180deg,rgba(28,52,102,.55),rgba(9,18,42,.62));
+    -webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1);
+    box-shadow:inset 0 1px 0 rgba(190,215,255,.22),inset 0 -1px 0 rgba(120,170,255,.12),
+      0 24px 60px -26px rgba(0,0,0,.8),0 0 50px -10px rgba(58,118,255,.35);
+    transition:opacity .3s ease,transform .35s cubic-bezier(.22,1,.36,1)}
+  .vin-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+    background:radial-gradient(120% 62% at 50% 114%,rgba(66,130,255,.34),rgba(40,90,220,.08) 58%,transparent 74%)}
+  .vin-card > *{position:relative;z-index:1}
+  .vin[data-collapsed="1"] .vin-card{opacity:0;transform:scale(.94);pointer-events:none}
+  .vin[data-collapsed="1"] .vin-open{opacity:1;pointer-events:auto}
+
+  .vin-close{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(150,190,255,.22);
+    background:rgba(12,24,50,.55);color:rgba(210,225,255,.75);cursor:pointer;display:grid;place-items:center;
+    font:inherit;font-size:14px;line-height:1;transition:background .16s,color .16s,scale .16s}
+  .vin-close:hover{background:rgba(30,55,110,.7);color:#fff}
+  .vin-close:active{scale:.94}
+
+  /* 识别文字：旧词偏暗、最新几个词白 */
+      .vin-text{margin:2px 34px 0 2px;font-size:22px;line-height:1.4;font-weight:500;letter-spacing:-.01em;
+    color:#8ba2c6;height:126px;overflow:hidden;transition:color .2s;
+    -webkit-mask-image:linear-gradient(180deg,#000 94%,transparent 100%);mask-image:linear-gradient(180deg,#000 94%,transparent 100%)}
+  .vin-text .w{opacity:.62;transition:color .28s ease,opacity .28s ease}
+  .vin-text .w.on{opacity:1}
+  .vin-text .w.cur{color:#fff;opacity:1;text-shadow:0 0 18px rgba(160,200,255,.45)}
+  .vin-text .dot{color:#fff;opacity:.9}
+
+  /* 波形 */
+  .vin-wave{display:block;width:100%;height:150px;margin-top:4px}
+
+  /* 麦克风 */
+  .vin-mic{position:relative;align-self:center;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;
+    background:#fff;color:#0b1a38;display:grid;place-items:center;margin-top:auto;
+    box-shadow:0 10px 26px -8px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.5),0 0 34px rgba(120,170,255,.35);
+    transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .25s}
+  .vin-mic:hover{transform:translateY(-1px) scale(1.03)}
+  .vin-mic:active{transform:scale(.96)}
+  .vin-mic svg{width:26px;height:26px}
+  .vin-mic::before,.vin-mic::after{content:"";position:absolute;inset:-6px;border-radius:50%;
+    border:1px solid rgba(160,200,255,.55);opacity:0;pointer-events:none}
+  .vin[data-state="listening"] .vin-mic::before{animation:halo 2.1s ease-out infinite}
+  .vin[data-state="listening"] .vin-mic::after{animation:halo 2.1s ease-out .7s infinite}
+  .vin[data-state="listening"] .vin-mic{box-shadow:0 10px 30px -6px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.6),0 0 46px rgba(120,170,255,.75)}
+  @keyframes halo{0%{opacity:.55;transform:scale(.94)}70%{opacity:0;transform:scale(1.75)}100%{opacity:0;transform:scale(1.75)}}
+
+  /* collapsed 状态的小胶囊 */
+  .vin-open{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;pointer-events:none;
+    display:flex;align-items:center;gap:9px;padding:13px 20px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px;
+    color:#e7f0ff;border:1px solid rgba(130,175,255,.35);background:rgba(20,38,74,.62);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:opacity .3s ease,background .16s}
+  .vin-open:hover{background:rgba(34,60,116,.75)}
+  .vin-open svg{width:17px;height:17px}
+
+  /* ---------- panel ---------- */
+  .panel{display:flex;flex-wrap:wrap;gap:14px 22px;justify-content:center;background:#fff;
+    border:1px solid var(--line);border-radius:16px;padding:15px 20px;max-width:640px}
+  .ctl{display:flex;flex-direction:column;gap:7px;min-width:120px}
+  .ctl label{font-size:12px;font-weight:600;color:var(--mute)}
+  .ctl label span{color:var(--ink)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:120px;height:4px;border-radius:99px;
+    background:rgba(23,24,26,.15);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+    background:var(--signal);border:2px solid #fff;box-shadow:0 1px 4px rgba(23,24,26,.3);cursor:pointer}
+  .ctl.wide{min-width:280px}
+  .ctl input[type=text]{font:inherit;font-size:12.5px;color:var(--ink);border:1px solid var(--line);
+    border-radius:9px;padding:7px 10px;background:#fff;outline:none;width:100%}
+  .ctl input[type=text]:focus{border-color:rgba(34,49,221,.5)}
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>Voice input</h1>
+    <p>深色玻璃语音输入卡：点麦克风开始识别，文字逐词浮出（旧词偏暗、最新几词高亮），中间波形随音量起伏；点 × 收起成胶囊。</p>
+  </div>
+
+  <div class="stage">
+    <div class="haze"></div>
+    <div class="arc a"></div>
+    <div class="arc b"></div>
+    <div class="arc c"></div>
+
+    <div class="vin" id="vin" data-state="idle" data-collapsed="0">
+      <div class="vin-card">
+        <button class="vin-close" id="close" aria-label="收起">✕</button>
+        <p class="vin-text" id="text" aria-live="polite"></p>
+        <canvas class="vin-wave" id="wave" aria-hidden="true"></canvas>
+        <button class="vin-mic" id="mic" aria-label="开始语音输入">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+            <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"></path>
+          </svg>
+        </button>
+      </div>
+      <button class="vin-open" id="open">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"></path>
+        </svg>语音输入
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ctl"><label>波形层数 <span id="layersVal">3</span></label><input id="layers" type="range" min="2" max="5" step="1" value="3"></div>
+    <div class="ctl"><label>振幅 <span id="gainVal">60</span></label><input id="gain" type="range" min="20" max="100" step="5" value="60"></div>
+    <div class="ctl"><label>语速 <span id="speedVal">4.2</span> 词/秒</label><input id="speed" type="range" min="1.5" max="9" step="0.1" value="4.2"></div>
+    <div class="ctl wide"><label>文案</label><input id="copy" type="text" value="Hey, GPT, I need your help with a new voice project about building better conversation flows"></div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  var DEFAULT_TEXT="Hey, GPT, I need your help with a new voice project about building better conversation flows";
+  var cfg={layers:3,gain:60,speed:4.2,text:DEFAULT_TEXT};
+
+  var root=document.getElementById('vin'), textEl=document.getElementById('text'),
+      canvas=document.getElementById('wave'), micBtn=document.getElementById('mic'),
+      closeBtn=document.getElementById('close'), openBtn=document.getElementById('open'),
+      copyInp=document.getElementById('copy');
+
+  var words=[], revealed=0, listening=false, revealT=0, level=0.14, levelT=0.14,
+      t0=performance.now(), raf=0, ctx=canvas.getContext('2d'), dpr=1;
+
+  /* ---------- 文字 ---------- */
+  function splitWords(s){
+    return s.replace(/\s+/g,' ').trim().split(' ').filter(Boolean);
+  }
+  function buildText(){
+    words=splitWords(cfg.text);
+    textEl.innerHTML='';
+    words.forEach(function(w,i){
+      var s=document.createElement('span');
+      s.className='w';
+      s.textContent = w + (i<words.length-1 ? ' ' : '');
+      textEl.appendChild(s);
+    });
+    var dot=document.createElement('span');
+    dot.className='dot'; dot.textContent=' …';
+    textEl.appendChild(dot);
+  }
+
+  // bright = 最新 5 个词，其余降低透明度
+  function paintWords(){
+    var spans=textEl.querySelectorAll('.w');
+    var upto=listening?revealed:spans.length;
+    for (var i=0;i<spans.length;i++){
+      var on=i<upto, cur=on && i>=upto-5;
+      spans[i].classList.toggle('on',on);
+      spans[i].classList.toggle('cur',cur);
+      spans[i].style.display = on? '' : 'none';
+    }
+    var dot=textEl.querySelector('.dot');
+    if (dot) dot.style.display = '';
+  }
+
+  /* ---------- 波形 ---------- */
+  function resize(){
+    var r=canvas.getBoundingClientRect();
+    dpr=Math.min(2,window.devicePixelRatio||1);
+    canvas.width=Math.max(1,Math.round(r.width*dpr));
+    canvas.height=Math.max(1,Math.round(r.height*dpr));
+  }
+
+  function drawWave(now){
+    var w=canvas.width/dpr, h=canvas.height/dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    var cy=h*0.52, t=now/1000;
+
+    // 音量包络：说话时抬到 1，静默回落
+    var target=listening?1:0.55;
+    levelT+=(target-levelT)*0.06;
+    var jitter=0.06*Math.sin(t*7.3)+0.04*Math.sin(t*13.7+1.3);
+    level+=(levelT*(1+jitter)-level)*0.16;
+
+    var gain=cfg.gain/100;
+    ctx.globalCompositeOperation='lighter';
+
+    var bloom=ctx.createRadialGradient(w*0.5,cy,0,w*0.5,cy,w*0.42);
+    bloom.addColorStop(0,'rgba(70,135,255,'+(0.11+0.13*level)+')');
+    bloom.addColorStop(0.55,'rgba(50,110,240,'+(0.04+0.05*level)+')');
+    bloom.addColorStop(1,'rgba(40,90,220,0)');
+    ctx.fillStyle=bloom;
+    ctx.fillRect(0,0,w,h);
+
+    for (var i=0;i<cfg.layers;i++){
+      var amp=h*0.46*gain*(0.6+0.4*level)*(1+0.26*i);
+      var freq=1.05+i*0.55, ph=t*(0.5+i*0.2)+i*1.9;
+      var grad=ctx.createLinearGradient(0,0,w,0);
+      grad.addColorStop(0,'rgba(90,150,255,0)');
+      grad.addColorStop(0.28,'rgba(110,170,255,'+(0.5-0.06*i)+')');
+      grad.addColorStop(0.5,'rgba(220,236,255,'+(0.9-0.1*i)+')');
+      grad.addColorStop(0.72,'rgba(110,170,255,'+(0.5-0.06*i)+')');
+      grad.addColorStop(1,'rgba(90,150,255,0)');
+      ctx.beginPath();
+      for (var x=0;x<=w;x+=1.6){
+        var u=x/w*2-1;
+        var env=Math.exp(-u*u*2.4);
+        var y=cy
+          + Math.sin(u*Math.PI*freq+ph)*amp*env
+          + Math.sin(u*Math.PI*freq*2.35-ph*1.4)*amp*0.2*env
+          + Math.sin(u*Math.PI*freq*0.6+ph*0.7)*amp*0.12*env;
+        if (x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      // 一道宽而淡的辉光 + 一道细亮线
+      ctx.strokeStyle=grad;
+      ctx.lineWidth=6-i*0.5; ctx.globalAlpha=0.16;
+      ctx.shadowColor='rgba(80,140,255,1)'; ctx.shadowBlur=26;
+      ctx.stroke();
+      ctx.globalAlpha=1;
+      ctx.lineWidth=2-(i*0.18);
+      ctx.shadowColor='rgba(150,195,255,.95)'; ctx.shadowBlur=14;
+      ctx.stroke();
+    }
+
+    // 中心高光细线
+    ctx.shadowBlur=10; ctx.shadowColor='rgba(200,225,255,.9)';
+    ctx.strokeStyle='rgba(235,245,255,'+(0.55+0.35*level)+')';
+    ctx.lineWidth=1.6;
+    ctx.beginPath();
+    for (var x2=0;x2<=w;x2+=1.4){
+      var u2=x2/w*2-1, env2=Math.exp(-u2*u2*2.2);
+      var y2=cy+Math.sin(u2*Math.PI*1.7+t*0.9)*h*0.14*gain*(0.5+0.5*level)*env2;
+      if (x2===0) ctx.moveTo(x2,y2); else ctx.lineTo(x2,y2);
+    }
+    ctx.stroke();
+    ctx.shadowBlur=0;
+    ctx.globalCompositeOperation='source-over';
+  }
+
+  function frame(now){
+    drawWave(now);
+    if (listening){
+      var step=160/cfg.speed;                     // ms / 词
+      if (now-revealT>step){
+        revealT=now;
+        if (revealed<words.length){ revealed++; paintWords(); }
+      }
+    }
+    levelT+=0;
+    raf=requestAnimationFrame(frame);
+  }
+
+  /* ---------- 交互 ---------- */
+  function start(){
+    listening=true;
+    root.setAttribute('data-state','listening');
+    micBtn.setAttribute('aria-label','停止语音输入');
+    revealed=0; revealT=performance.now();
+    buildText(); paintWords();
+    if (!raf) raf=requestAnimationFrame(frame);
+  }
+  function stop(){
+    listening=false;
+    root.setAttribute('data-state','idle');
+    micBtn.setAttribute('aria-label','开始语音输入');
+    revealed=words.length; paintWords();
+  }
+
+  micBtn.addEventListener('click',function(){ listening?stop():start(); });
+  closeBtn.addEventListener('click',function(){
+    if (listening) stop();
+    root.setAttribute('data-collapsed','1');
+  });
+  openBtn.addEventListener('click',function(){ root.setAttribute('data-collapsed','0'); });
+
+  var lInp=document.getElementById('layers'), lVal=document.getElementById('layersVal');
+  lInp.addEventListener('input',function(){ cfg.layers=+lInp.value; lVal.textContent=cfg.layers; });
+  var gInp=document.getElementById('gain'), gVal=document.getElementById('gainVal');
+  gInp.addEventListener('input',function(){ cfg.gain=+gInp.value; gVal.textContent=cfg.gain; });
+  var sInp=document.getElementById('speed'), sVal=document.getElementById('speedVal');
+  sInp.addEventListener('input',function(){ cfg.speed=+sInp.value; sVal.textContent=cfg.speed.toFixed(1); });
+  copyInp.addEventListener('input',function(){ cfg.text=copyInp.value||DEFAULT_TEXT; buildText(); if(!listening){revealed=words.length;paintWords();} });
+
+  /* URL 参数（AI 可拼链接调用） */
+  var q=new URLSearchParams(location.search);
+  if (q.get('text'))   { cfg.text=q.get('text'); copyInp.value=cfg.text; }
+  if (q.get('layers')) { cfg.layers=Math.max(2,Math.min(5,+q.get('layers'))); lInp.value=cfg.layers; lVal.textContent=cfg.layers; }
+  if (q.get('gain'))   { cfg.gain=Math.max(20,Math.min(100,+q.get('gain'))); gInp.value=cfg.gain; gVal.textContent=cfg.gain; }
+  if (q.get('speed'))  { cfg.speed=Math.max(1.5,Math.min(9,+q.get('speed'))); sInp.value=cfg.speed; sVal.textContent=cfg.speed.toFixed(1); }
+
+  root.setAttribute('data-state','idle');
+  buildText(); revealed=words.length; paintWords();
+  resize();
+  raf=requestAnimationFrame(frame);
+  if (q.get('auto')==='1') setTimeout(start,420);
+
+  var rzT=null;
+  window.addEventListener('resize',function(){ clearTimeout(rzT); rzT=setTimeout(resize,120); });
+})();
+</script>
+<style>
+  /* embed mode: used by the gallery's inline preview iframes */
+  body.embed{padding:0!important;min-height:100vh!important;background:transparent!important;display:flex;align-items:center;
+    justify-content:center;gap:0!important;overflow:hidden}
+  body.embed:not(.panel-on) .panel,body.embed .head,body.embed .note,body.embed footer{display:none!important}
+  body.embed.panel-on{padding:20px 20px 24px!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:18px!important;align-items:center!important;justify-content:flex-start!important;overflow:visible}
+  body.embed .stage,body.embed .stage-wrap{box-shadow:none!important}
+</style>
+<script>
+  if (typeof location !== 'undefined' && /[?&]embed=1/.test(location.search)) {
+    document.body.classList.add('embed');
+    if (/[?&]panel=1/.test(location.search)) document.body.classList.add('panel-on');
+    var embedZoom = (location.search.match(/[?&]z=([0-9.]+)/) || [])[1];
+    if (embedZoom) document.body.style.zoom = Math.max(0.2, Math.min(1.2, parseFloat(embedZoom)));
+    document.documentElement.style.background = 'transparent';
+  }
+</script>
+</body>
+</html>
