@@ -7,6 +7,28 @@
   "updated": "2026-12-09",
   "blocks": [
     {
+      "id": "activity-log",
+      "name": "Activity log",
+      "category": "交互",
+      "tags": [
+        "log",
+        "list",
+        "detail",
+        "filter",
+        "b端",
+        "web-component-ready"
+      ],
+      "desc": "操作日志面板：竖排图标栏 + 记录列表（头像、操作人、动作·目标、摘要、时间、状态色点），右侧详情给出状态、变更前后对照、来源 IP、请求 ID 与耗时，含撤销 / 原始请求按钮；支持按状态筛选、紧凑密度、隐藏详情栏，示例数据可用 JSON 覆盖。",
+      "page": "blocks/activity-log.html",
+      "params": {
+        "filter": "all|ok|fail|wait，默认 all",
+        "dense": "1 紧凑行",
+        "detail": "0 隐藏详情栏",
+        "data": "encodeURIComponent(JSON 数组)，覆盖示例记录"
+      },
+      "size_hint": "820×620"
+    },
+    {
       "id": "ascii-wake",
       "name": "ASCII wake",
       "category": "动效",

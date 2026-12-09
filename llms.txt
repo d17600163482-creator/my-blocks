@@ -18,6 +18,11 @@
 参数：mode（quiet/perf）、ramp 58、steep 50、cap 3400rpm、colour（Colour/Mono）；URL query 可覆盖。
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/fan-curve.html
 
+### activity-log
+操作日志面板（浅色 B 端版式）：竖排图标栏 + 记录列表（头像 / 操作人 / 动作·目标 / 摘要 / 时间 / 状态色点），右侧详情含状态标、变更前后对照（旧值删除线 → 新值）、来源 IP、请求 ID、耗时，底部「撤销 / 原始请求」；支持状态筛选、紧凑密度、隐藏详情栏，示例数据可用 JSON 覆盖。纯 CSS + 原生 JS，无依赖，820×600。
+参数：filter=all|ok|fail|wait、dense=1、detail=0、data=encodeURIComponent(JSON 数组)；URL query 直接可用。
+源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/activity-log.html
+
 ### voice-input
 深色玻璃语音输入卡：点麦克风逐词浮出识别文字（旧词偏暗、最新 5 词高亮），中间多层正弦波随音量起伏，× 收起成胶囊。Canvas + CSS，无依赖，420×580。
 参数：layers 3、gain 60、speed 4.2、text 文案、auto 自动开始；URL query 可覆盖。

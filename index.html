@@ -159,7 +159,7 @@
 </footer>
 
 <script>
-  var BUILD = "20261209b";
+  var BUILD = "20261209c";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
@@ -172,6 +172,9 @@
     { id:"fan-curve", name:"Fan curve", category:"交互", nw:460, nh:395, path:"blocks/fan-curve.html",
       desc:"稳态温度 → 风扇转速：30–85 °C 每 5 °C 一列，柱高是总转速，深色基础转速 + 浅色温控补偿堆叠；悬停列高亮并给出转速构成、PWM 占空比与噪音，静音 / 性能两种调速策略可切换，右下角可拖拽缩放。",
       tags:["图表","温控","风扇曲线","tooltip"] },
+    { id:"activity-log", name:"Activity log", category:"交互", nw:820, nh:620, path:"blocks/activity-log.html",
+      desc:"操作日志面板（邮件客户端式版式）：左侧竖排图标栏 + 标题栏记录总数，记录列表每行是头像、操作人、动作·目标、摘要与时间，点任意一条在右侧看详情——状态标、变更前后对照、来源 IP、请求 ID、耗时，底部撤销 / 原始请求；可按成功 / 失败 / 待审筛选、切紧凑密度、隐藏详情栏，数据可用 JSON 覆盖。",
+      tags:["日志","列表","详情","筛选","b端"] },
     { id:"voice-input", name:"Voice input", category:"交互", nw:420, nh:580, path:"blocks/voice-input.html",
       desc:"深色玻璃语音输入卡：点麦克风逐词浮出识别文字，旧词偏暗、最新几词高亮，中间多层正弦波随音量起伏；点 × 收起成胶囊。",
       tags:["语音","玻璃拟态","波形","canvas"] },
