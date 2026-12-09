@@ -11,7 +11,7 @@
   body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:20px;padding:26px 20px;background:#F1F1F2;color:var(--ink);
     font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-  .head{text-align:center;max-width:520px}
+  .head{text-align:center;max-width:540px}
   .head h1{font-size:23px;font-weight:700;margin:0 0 7px;letter-spacing:-.02em}
   .head p{margin:0;color:rgba(23,24,26,.55);font-size:13px;line-height:1.6}
 
@@ -66,11 +66,27 @@
 
   /* ---------- 日志列表 ---------- */
   .list{flex:1;min-width:0;border:1px solid var(--line);border-radius:13px;display:flex;flex-direction:column;overflow:hidden;background:#fff}
-  .list-head{height:42px;flex:none;display:flex;align-items:center;gap:9px;padding:0 13px;border-bottom:1px solid var(--line2);color:#3d4148}
+  .list-head{height:42px;flex:none;display:flex;align-items:center;gap:9px;padding:0 13px;border-bottom:1px solid var(--line2);
+    color:#3d4148;position:relative}
   .cb{width:14px;height:14px;border-radius:4px;border:1px solid #d6d8dc;flex:none}
-  .list-head span{font-size:13px;color:#3d4148}
-  .list-head .m{margin-left:auto;color:#8f949c;display:grid;place-items:center;cursor:pointer}
+  .roomBtn{display:flex;align-items:center;gap:5px;border:0;background:transparent;font:inherit;font-size:13px;color:#3d4148;
+    cursor:pointer;padding:3px 6px;margin-left:-6px;border-radius:7px;transition:background .15s}
+  .roomBtn:hover{background:#f5f5f6}
+  .roomBtn svg{width:13px;height:13px;color:#8f949c}
+  .roomBtn b{font-weight:600}
+  .list-head .cnt{margin-left:auto;font-size:11.5px;color:var(--mute2)}
+  .list-head .m{color:#8f949c;display:grid;place-items:center;cursor:pointer;margin-left:8px}
   .list-head .m svg{width:16px;height:16px}
+  .menu{position:absolute;left:10px;top:38px;z-index:9;min-width:152px;background:#fff;border:1px solid #e6e7ea;
+    border-radius:10px;padding:5px;box-shadow:0 14px 32px -12px rgba(16,18,24,.28);display:none}
+  .menu.show{display:block}
+  .menu button{display:flex;width:100%;align-items:center;gap:7px;border:0;background:transparent;font:inherit;font-size:12.5px;
+    color:#3d4148;padding:7px 8px;border-radius:7px;cursor:pointer;text-align:left}
+  .menu button:hover{background:#f5f5f6}
+  .menu button.on{color:var(--ink);font-weight:600}
+  .menu button .tick{opacity:0;color:#17181a;font-size:11px;margin-left:auto}
+  .menu button.on .tick{opacity:1}
+
   .rows{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;
     -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent 100%);
     mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent 100%)}
@@ -89,9 +105,13 @@
   .row .txt{flex:1;min-width:0}
   .r1{display:flex;align-items:baseline;gap:6px}
   .r1 .who{font-size:13.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .r1 .act{font-size:12.5px;color:#5f646c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .r1 .t{margin-left:auto;font-size:11.5px;color:var(--mute2);flex:none;padding-left:8px}
-  .r2{margin-top:1px;font-size:11.5px;color:#8a8f98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .r2{margin-top:2px;font-size:11.5px;color:#8a8f98;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
+  .tag{display:inline-block;padding:1px 5px;border-radius:4px;background:#f1f1f2;color:#5f646c;font-size:10.5px;line-height:1.45;
+    flex:none;font-weight:500}
+  .r2 .rm{color:#5f646c;flex:none}
+  .r2 .ar{color:#c9ccd2;flex:none}
+  .r2 .act{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .r3{margin-top:3px;font-size:12px;color:#41464d;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;
     -webkit-box-orient:vertical;overflow:hidden}
 
@@ -113,14 +133,16 @@
 
   .d-title{font-size:15px;font-weight:600;line-height:1.4;letter-spacing:-.015em;margin:0}
   .d-title em{font-style:normal;color:#5f646c;font-weight:500}
-  .d-desc{margin:0;font-size:12px;line-height:1.6;color:#5f646c}
+  .d-desc{margin:0;font-size:12px;line-height:1.6;color:#5f646c;display:flex;gap:6px;align-items:flex-start}
+  .d-desc svg{width:13px;height:13px;flex:none;margin-top:2px;color:#a9adb5}
+  .d-desc b{color:#3d4148;font-weight:600}
 
   .chg{border:1px solid var(--line);border-radius:10px;overflow:hidden}
   .chg-h{height:26px;display:flex;align-items:center;padding:0 10px;background:#fafafa;border-bottom:1px solid var(--line2);
     font-size:10.5px;font-weight:600;color:#6b7079;letter-spacing:.04em}
   .chg-r{display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:11.5px;border-bottom:1px solid var(--line2)}
   .chg-r:last-child{border-bottom:0}
-  .chg-r .k{color:#6b7079;width:56px;flex:none}
+  .chg-r .k{color:#6b7079;width:58px;flex:none}
   .chg-r .a{color:#a3a7ae;text-decoration:line-through;text-decoration-color:#d8dade}
   .chg-r .ar{color:#c9ccd2;font-size:10px}
   .chg-r .b{color:var(--ink);font-weight:600}
@@ -145,16 +167,18 @@
   /* ---------- 控制面板 ---------- */
   .panel{width:820px;max-width:100%;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;
     padding:14px 16px;border:1px solid #e4e4e7;border-radius:14px;background:#fff}
-  .ctl{display:flex;flex-direction:column;gap:7px;font-size:12px;color:#5f646c;min-width:150px}
+  .ctl{display:flex;flex-direction:column;gap:7px;font-size:12px;color:#5f646c;min-width:140px}
   .ctl.wide{flex:1;min-width:280px}
   .ctl label{display:flex;justify-content:space-between;gap:10px}
   .ctl label b{color:#17181a;font-weight:600}
   .seg{display:inline-flex;padding:2px;background:#f3f3f4;border-radius:9px;gap:2px}
   .seg button{border:0;background:transparent;font:inherit;font-size:12px;color:#5f646c;padding:5px 11px;border-radius:7px;cursor:pointer}
   .seg button.on{background:#fff;color:#17181a;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-  input[type=text],textarea{font:inherit;font-size:12px;color:#17181a;border:1px solid #e2e3e6;border-radius:8px;
-    padding:8px 10px;background:#fff;width:100%;resize:vertical}
-  textarea{min-height:64px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.5}
+  input[type=text],textarea,select{font:inherit;font-size:12px;color:#17181a;border:1px solid #e2e3e6;border-radius:8px;
+    padding:8px 10px;background:#fff;width:100%}
+  select{appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,#8a8f98 50%),linear-gradient(135deg,#8a8f98 50%,transparent 50%);
+    background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px}
+  textarea{resize:vertical;min-height:64px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.5}
   .panel .act{display:flex;gap:8px;align-items:center}
   .panel .act button{font:inherit;font-size:12px;height:32px;padding:0 14px;border-radius:9px;cursor:pointer;
     border:1px solid #e2e3e6;background:#fff;color:#3d4148}
@@ -166,30 +190,37 @@
 
 <div class="head">
   <h1>Activity log</h1>
-  <p>操作日志面板：左侧筛选 + 记录列表，点任意一条在右侧看详情（变更前后、来源 IP、请求 ID），状态与密度可调。</p>
+  <p>会议室设备控制日志：按会议室和状态筛选，点任意一条看右侧详情——谁在哪个房间动了哪台设备、参数从多少改到多少、走的是面板 / App / 语音还是中控定时。</p>
 </div>
 
 <div class="stage" id="stage">
   <div class="rail">
     <div class="rail-logo">東</div>
+    <button title="总览">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/>
+        <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>
+    </button>
+    <button title="灯光">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9.5 17.5h5M10.5 20.5h3"/><path d="M12 3.5a5.8 5.8 0 0 0-3.4 10.5c.5.4.8 1 .8 1.6v1.9h5.2v-1.9c0-.6.3-1.2.8-1.6A5.8 5.8 0 0 0 12 3.5Z"/></svg>
+    </button>
+    <button title="空调">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4.5" width="18" height="8" rx="2.5"/><path d="M6.5 9.5h11"/>
+        <path d="M7 17c1.3-1 2.4 1 3.7 0s2.4 1 3.7 0 2 0 2.6.4"/></svg>
+    </button>
+    <button title="门禁">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5.5 20V5.5A1.5 1.5 0 0 1 7 4h9.5a1 1 0 0 1 1 1v15"/><path d="M3.5 20h17"/>
+        <circle cx="14.6" cy="12.6" r=".95" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <div class="sep"></div>
     <button class="on" title="操作日志">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
     </button>
-    <button title="密钥">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="8.5" cy="12" r="3.5"/><path d="M12 12h8M17 12v3M20 12v2"/></svg>
-    </button>
-    <button title="权限">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="8" r="3.4"/><path d="M5.5 19.5c.6-3.4 3.3-5.3 6.5-5.3s5.9 1.9 6.5 5.3"/></svg>
-    </button>
-    <button title="配置">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/></svg>
-    </button>
-    <div class="sep"></div>
-    <button title="数据">
+    <button title="设备台账">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v11c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-11M5 12c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8"/></svg>
     </button>
@@ -199,11 +230,11 @@
     <div class="topbar">
       <svg class="doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M3.5 9.5h17"/></svg>
-      <h2>操作日志</h2>
+      <h2>会议室控制日志</h2>
       <span class="dotsep"></span>
-      <span class="count" id="count">1,248 条记录</span>
+      <span class="count" id="count">1,248 条操作</span>
       <span class="spacer"></span>
-      <span class="powered"><span class="pulse"></span>实时同步 · <b>审计中心</b></span>
+      <span class="powered"><span class="pulse"></span>实时同步 · <b>中控网关</b></span>
     </div>
 
     <div class="toolbar">
@@ -225,11 +256,16 @@
       <div class="list">
         <div class="list-head">
           <span class="cb"></span>
-          <span id="listTitle">全部操作</span>
+          <button class="roomBtn" id="roomBtn">
+            <span id="roomLabel"><b>全部会议室</b></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg>
+          </button>
+          <span class="cnt" id="listCnt"></span>
           <span class="m" id="denseBtn" title="切换密度">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 7h16M6.5 12h11M9 17h6"/></svg>
           </span>
+          <div class="menu" id="roomMenu"></div>
         </div>
         <div class="rows" id="rows"></div>
       </div>
@@ -240,13 +276,17 @@
 
 <div class="panel">
   <div class="ctl">
-    <label>筛选</label>
+    <label>状态</label>
     <div class="seg" id="segFilter">
       <button data-f="all" class="on">全部</button>
       <button data-f="ok">成功</button>
       <button data-f="fail">失败</button>
       <button data-f="wait">待审</button>
     </div>
+  </div>
+  <div class="ctl">
+    <label>会议室</label>
+    <select id="roomSel"></select>
   </div>
   <div class="ctl">
     <label>密度</label>
@@ -264,7 +304,7 @@
   </div>
   <div class="ctl wide">
     <label>数据 JSON（覆盖示例，留空恢复）</label>
-    <textarea id="jsonInp" placeholder='[{"name":"张明","action":"部署","target":"orders-api","status":"ok","time":"刚刚","summary":"…"}]'></textarea>
+    <textarea id="jsonInp" placeholder='[{"name":"张明","device":"灯光","action":"调暗了","target":"筒灯组","room":"3F-洽谈室","status":"ok","time":"刚刚","summary":"…"}]'></textarea>
   </div>
   <div class="act">
     <button class="primary" id="applyBtn">应用数据</button>
@@ -278,74 +318,82 @@
   var STATUS={ok:{t:'成功',c:'ok'},fail:{t:'失败',c:'fail'},wait:{t:'待审',c:'wait'}};
 
   var DEMO=[
-    { id:'a1', name:'张明', init:'ZM', hue:214, action:'部署', target:'orders-api',
-      summary:'把订单查询服务从 v1.8.2 部署到 v1.8.3，副本数 2 → 4，健康检查改为 /healthz 5s',
-      status:'ok', time:'刚刚', at:'2026-12-09 16:02:14', ip:'10.24.8.31', req:'req_9f2c41ab', cost:'42.6 s',
-      changes:[{k:'镜像版本',a:'v1.8.2',b:'v1.8.3'},{k:'副本数',a:'2',b:'4'},{k:'健康检查',a:'/ping 10s',b:'/healthz 5s'}] },
-    { id:'a2', name:'李珊', init:'LS', hue:268, action:'修改了权限', target:'财务组',
-      summary:'给财务组 6 名成员开放「账单导出」权限，有效期设为 30 天',
-      status:'ok', time:'3 分钟前', at:'2026-12-09 15:59:02', ip:'10.24.3.77', req:'req_2b81ce40', cost:'0.8 s',
-      changes:[{k:'成员',a:'5 人',b:'6 人'},{k:'权限',a:'只读',b:'可导出'}] },
-    { id:'a3', name:'Rico O.', init:'RO', hue:198, action:'撤销了', target:'价格表 v12',
-      summary:'检测到东南亚区折扣系数异常，已自动撤销发布并回到 v11',
-      status:'fail', time:'12 分钟前', at:'2026-12-09 15:50:41', ip:'10.24.11.9', req:'req_77aa6132', cost:'3.2 s',
-      changes:[{k:'价格表',a:'v12',b:'v11'},{k:'影响区',a:'SEA',b:'—'}] },
-    { id:'a4', name:'王倩', init:'WQ', hue:20, action:'轮换了密钥', target:'stripe-live',
-      summary:'按季度合规要求轮换生产环境支付密钥，旧密钥将在 24 小时后失效',
-      status:'wait', time:'26 分钟前', at:'2026-12-09 15:36:08', ip:'10.24.6.2', req:'req_51de90c7', cost:'—',
-      changes:[{k:'密钥',a:'sk_live_…a91',b:'sk_live_…7f4'},{k:'失效',a:'立即',b:'24 小时后'}] },
-    { id:'a5', name:'陈嘉', init:'CJ', hue:150, action:'导出', target:'用户行为明细',
-      summary:'导出 10 月–11 月用户行为明细共 128 万行，已脱敏手机号与设备号',
-      status:'ok', time:'1 小时前', at:'2026-12-09 14:58:33', ip:'10.24.2.15', req:'req_9c0f2d11', cost:'1 m 12 s',
-      changes:[{k:'行数',a:'—',b:'1,284,930'},{k:'脱敏',a:'关',b:'开'}] },
-    { id:'a6', name:'赵一鸣', init:'ZY', hue:330, action:'修改了配置', target:'feature-flags',
-      summary:'把 new-checkout 灰度从 10% 提到 50%，仅对 iOS 生效',
-      status:'ok', time:'昨天', at:'2026-12-08 21:14:50', ip:'10.24.9.44', req:'req_13ac58e9', cost:'0.4 s',
-      changes:[{k:'灰度',a:'10%',b:'50%'},{k:'平台',a:'全部',b:'iOS'}] },
-    { id:'a7', name:'孙可', init:'SK', hue:245, action:'回滚了', target:'web-app',
-      summary:'线上 5xx 比例升到 3.1%，自动回滚到上一个稳定版本',
-      status:'fail', time:'昨天', at:'2026-12-08 18:03:27', ip:'10.24.5.61', req:'req_64bb1a05', cost:'58.4 s',
-      changes:[{k:'版本',a:'2026.12.08',b:'2026.12.06'},{k:'5xx',a:'3.1%',b:'0.2%'}] },
-    { id:'a8', name:'周敏', init:'ZM', hue:96, action:'新增了', target:'SLO 规则',
-      summary:'为支付链路新增 P99 < 400ms 的告警规则，连续 3 个窗口触发',
-      status:'ok', time:'12-07', at:'2026-12-07 10:22:06', ip:'10.24.7.18', req:'req_0d9e4472', cost:'1.1 s',
-      changes:[{k:'指标',a:'—',b:'P99'},{k:'阈值',a:'—',b:'400ms'}] }
+    { name:'张明', init:'ZM', hue:214, actor:'user', device:'场景', action:'切换到', target:'投影模式', room:'B2-大会议室',
+      summary:'一键场景：主灯降到 30%、遮光帘闭合 70%、幕布降下、投影开机',
+      status:'ok', time:'刚刚', at:'2026-12-09 16:02:14', src:'墙面面板', gw:'gw-b2-01', req:'cmd_9f2c41ab', cost:'1.4 s',
+      changes:[{k:'主灯亮度',a:'100%',b:'30%'},{k:'遮光帘',a:'0%',b:'70%'},{k:'幕布',a:'收起',b:'降下'},{k:'投影机',a:'关',b:'开'}] },
+    { name:'李珊', init:'LS', hue:268, actor:'user', device:'灯光', action:'调暗了', target:'筒灯组', room:'3F-洽谈室',
+      summary:'4 盏筒灯亮度下调，色温从 4000K 转到 3000K 暖白',
+      status:'ok', time:'3 分钟前', at:'2026-12-09 15:59:02', src:'手机 App', gw:'gw-3f-02', req:'cmd_2b81ce40', cost:'0.6 s',
+      changes:[{k:'亮度',a:'80%',b:'45%'},{k:'色温',a:'4000K',b:'3000K'}] },
+    { name:'系统', init:'SY', hue:220, actor:'system', device:'空调', action:'自动关闭了', target:'多联机 A 区', room:'B2-大会议室',
+      summary:'无人 30 分钟触发节能策略，回风温度 24.6 °C，已停机',
+      status:'ok', time:'12 分钟前', at:'2026-12-09 15:50:41', src:'中控定时', gw:'gw-b2-01', req:'cmd_77aa6132', cost:'0.9 s',
+      changes:[{k:'运行',a:'制冷 24°C',b:'关闭'},{k:'风速',a:'中',b:'—'}] },
+    { name:'Rico O.', init:'RO', hue:198, actor:'user', device:'投影', action:'尝试开启了', target:'激光投影 P2', room:'3F-洽谈室',
+      summary:'HDMI 矩阵无响应，投影未上线，自动重试 2 次后仍失败',
+      status:'fail', time:'26 分钟前', at:'2026-12-09 15:36:08', src:'墙面面板', gw:'gw-3f-02', req:'cmd_51de90c7', cost:'8.0 s',
+      changes:[{k:'电源',a:'关',b:'关'},{k:'信号源',a:'HDMI-2',b:'HDMI-2'}] },
+    { name:'王倩', init:'WQ', hue:20, actor:'user', device:'灯光', action:'关闭了', target:'全部回路', room:'5F-培训室',
+      summary:'会议结束一键关灯，含 4 组回路与灯带，共 26 盏',
+      status:'ok', time:'1 小时前', at:'2026-12-09 14:58:33', src:'语音', gw:'gw-5f-01', req:'cmd_9c0f2d11', cost:'1.1 s',
+      changes:[{k:'主灯',a:'开 60%',b:'关'},{k:'灯带',a:'开 40%',b:'关'}] },
+    { name:'陈嘉', init:'CJ', hue:150, actor:'user', device:'窗帘', action:'调整了', target:'北侧遮光帘', room:'B2-大会议室',
+      summary:'投影前遮光，帘幕从全开拉到 70% 闭合，西侧纱帘保持不动',
+      status:'ok', time:'昨天', at:'2026-12-08 21:14:50', src:'手机 App', gw:'gw-b2-01', req:'cmd_13ac58e9', cost:'2.3 s',
+      changes:[{k:'开合度',a:'0%',b:'70%'},{k:'纱帘',a:'30%',b:'30%'}] },
+    { name:'赵一鸣', init:'ZY', hue:330, actor:'user', device:'门禁', action:'申请了', target:'临时开门权限', room:'4F-独立办公室',
+      summary:'访客时段 19:00–20:00，等待管理员审批后下发到门禁读头',
+      status:'wait', time:'昨天', at:'2026-12-08 18:03:27', src:'手机 App', gw:'gw-4f-01', req:'cmd_64bb1a05', cost:'—',
+      changes:[{k:'权限',a:'无',b:'临时'},{k:'时段',a:'—',b:'19:00–20:00'}] },
+    { name:'周敏', init:'ZM', hue:96, actor:'user', device:'投影', action:'切换了', target:'信号源', room:'5F-培训室',
+      summary:'从无线投屏切到 HDMI-1，分辨率自适应为 1920×1080',
+      status:'ok', time:'12-07', at:'2026-12-07 10:22:06', src:'墙面面板', gw:'gw-5f-01', req:'cmd_0d9e4472', cost:'0.4 s',
+      changes:[{k:'信号源',a:'无线投屏',b:'HDMI-1'},{k:'分辨率',a:'1280×720',b:'1920×1080'}] }
   ];
 
   var DEMO_COUNTS={all:1248,ok:1193,fail:36,wait:19};
-  var state={data:DEMO.slice(),filter:'all',dense:false,detail:true,sel:0,custom:false};
+  var state={data:DEMO.slice(),filter:'all',room:'',dense:false,detail:true,sel:0,custom:false};
 
   var rowsEl=document.getElementById('rows'), detailEl=document.getElementById('detail'),
-      countEl=document.getElementById('count'), listTitle=document.getElementById('listTitle'),
+      countEl=document.getElementById('count'), listCnt=document.getElementById('listCnt'),
       jsonInp=document.getElementById('jsonInp'), tip=document.getElementById('tip'),
-      stage=document.getElementById('stage');
+      stage=document.getElementById('stage'), roomMenu=document.getElementById('roomMenu'),
+      roomLabel=document.getElementById('roomLabel'), roomSel=document.getElementById('roomSel');
 
-  function ava(name,init,hue,size){
-    return '<span class="av" style="background:linear-gradient(140deg,hsl('+hue+' 52% 58%),hsl('+(hue+28)+' 46% 47%))">'+init+'</span>';
+  function rooms(){
+    var seen={}, out=[];
+    state.data.forEach(function(d){ if(d.room&&!seen[d.room]){seen[d.room]=1;out.push(d.room);} });
+    return out;
+  }
+  function avaColor(hue){ return 'linear-gradient(140deg,hsl('+hue+' 52% 58%),hsl('+(hue+28)+' 46% 47%))'; }
+  function avaStyle(d){
+    return d.actor==='system' ? 'linear-gradient(140deg,#8b919b,#4b5058)' : avaColor(d.hue);
   }
   function statusDot(s){ return s==='ok'?'#17a673':s==='fail'?'#e5484d':'#e0a325'; }
 
   function visible(){
-    return state.filter==='all'?state.data:state.data.filter(function(d){return d.status===state.filter;});
+    var out=state.data.filter(function(d){ return state.filter==='all'||d.status===state.filter; });
+    if(state.room) out=out.filter(function(d){ return d.room===state.room; });
+    return out;
   }
 
   function renderList(){
     var list=visible();
     rowsEl.innerHTML=list.map(function(d,i){
       return '<div class="row'+(i===state.sel?' on':'')+'" data-i="'+i+'">'
-        + '<span class="av" style="background:linear-gradient(140deg,hsl('+d.hue+' 52% 58%),hsl('+(d.hue+28)+' 46% 47%))">'+d.init
+        + '<span class="av" style="background:'+avaStyle(d)+'">'+d.init
         + '<i style="background:'+statusDot(d.status)+'"></i></span>'
         + '<div class="txt"><div class="r1"><span class="who">'+d.name+'</span><span class="t">'+d.time+'</span></div>'
-        + '<div class="r2">'+d.action+' · '+d.target+'</div>'
+        + '<div class="r2"><span class="tag">'+d.device+'</span><span class="rm">'+d.room+'</span>'
+        + '<span class="ar">·</span><span class="act">'+d.action+' '+d.target+'</span></div>'
         + '<div class="r3">'+d.summary+'</div></div></div>';
-    }).join('') || '<div class="empty">没有符合条件的记录</div>';
+    }).join('') || '<div class="empty">这个筛选下没有操作记录</div>';
 
     Array.prototype.forEach.call(rowsEl.querySelectorAll('.row'),function(el){
-      el.addEventListener('click',function(){
-        state.sel=+el.dataset.i; renderList(); renderDetail();
-      });
+      el.addEventListener('click',function(){ state.sel=+el.dataset.i; renderList(); renderDetail(); });
     });
-    listTitle.textContent=(state.filter==='all'?'全部操作':STATUS[state.filter].t+'记录')+' · '+list.length;
+    listCnt.textContent=list.length+' 条';
     updateCounts();
   }
 
@@ -359,34 +407,54 @@
         var n=t.querySelector('.n'); if(n) n.textContent=fmt(c[t.dataset.f]||0);
       });
     }else{ c=DEMO_COUNTS; }
-    countEl.textContent=fmt(c[state.filter]||0)+' 条记录';
+    countEl.textContent=fmt(c[state.filter]||0)+' 条操作';
   }
 
   function renderDetail(){
-    if(!state.detail){ detailEl.style.display='none'; document.querySelector('.list').style.flex='1'; return; }
-    detailEl.style.display=''; document.querySelector('.list').style.flex='';
+    if(!state.detail){ detailEl.style.display='none'; return; }
+    detailEl.style.display='';
     var list=visible(), d=list[state.sel];
     if(!d){ detailEl.innerHTML='<div class="empty">选择左侧一条记录</div>'; return; }
     var st=STATUS[d.status];
     detailEl.innerHTML=
       '<div class="d-top"><span class="pill '+st.c+'"><i></i>'+st.t+'</span><span class="tm">'+d.at+'</span></div>'
-      +'<div class="d-who"><span class="av" style="background:linear-gradient(140deg,hsl('+d.hue+' 52% 58%),hsl('+(d.hue+28)+' 46% 47%))">'+d.init+'</span>'
-      + '<div><div class="nm">'+d.name+'</div><div class="hd">'+d.ip+' · '+d.cost+'</div></div></div>'
+      +'<div class="d-who"><span class="av" style="background:'+avaStyle(d)+'">'+d.init+'</span>'
+      + '<div><div class="nm">'+d.name+'</div><div class="hd">'+d.src+' · '+d.gw+'</div></div></div>'
       +'<p class="d-title">'+d.action+' <em>'+d.target+'</em></p>'
-      +'<p class="d-desc">'+d.summary+'</p>'
-      +(d.changes&&d.changes.length?('<div class="chg"><div class="chg-h">变更</div>'+d.changes.map(function(c){
+      +'<p class="d-desc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+      + '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>'
+      + '<span><b>'+d.room+'</b> · '+d.summary+'</span></p>'
+      +(d.changes&&d.changes.length?('<div class="chg"><div class="chg-h">设备状态变更</div>'+d.changes.map(function(c){
           return '<div class="chg-r"><span class="k">'+c.k+'</span><span class="a">'+c.a+'</span><span class="ar">→</span><span class="b">'+c.b+'</span></div>';
         }).join('')+'</div>'):'')
-      +'<div class="meta"><div><span class="k">请求 ID</span><span class="v"><code>'+d.req+'</code></span></div>'
-      +'<div><span class="k">来源 IP</span><span class="v">'+d.ip+'</span></div>'
+      +'<div class="meta"><div><span class="k">控制来源</span><span class="v">'+d.src+'</span></div>'
+      +'<div><span class="k">指令 ID</span><span class="v"><code>'+d.req+'</code></span></div>'
+      +'<div><span class="k">网关</span><span class="v">'+d.gw+'</span></div>'
       +'<div><span class="k">耗时</span><span class="v">'+d.cost+'</span></div></div>'
-      +'<div class="d-actions"><button class="ghost" data-x="undo">撤销</button><button class="solid" data-x="raw">原始请求</button></div>';
+      +'<div class="d-actions"><button class="ghost" data-x="undo">回滚</button><button class="solid" data-x="raw">原始指令</button></div>';
     detailEl.querySelectorAll('[data-x]').forEach(function(b){
       b.addEventListener('click',function(){
-        b.textContent=b.dataset.x==='undo'?'已提交撤销':'已复制';
-        setTimeout(function(){ b.textContent=b.dataset.x==='undo'?'撤销':'原始请求'; },1400);
+        b.textContent=b.dataset.x==='undo'?'已提交回滚':'已复制';
+        setTimeout(function(){ b.textContent=b.dataset.x==='undo'?'回滚':'原始指令'; },1400);
       });
     });
+  }
+
+  function renderRooms(){
+    var rs=rooms();
+    if(state.room && rs.indexOf(state.room)<0) state.room='';
+    roomMenu.innerHTML='<button data-r="" class="'+(state.room===''?'on':'')+'">全部会议室<span class="tick">✓</span></button>'
+      + rs.map(function(r){ return '<button data-r="'+r+'" class="'+(state.room===r?'on':'')+'">'+r+'<span class="tick">✓</span></button>'; }).join('');
+    Array.prototype.forEach.call(roomMenu.querySelectorAll('button'),function(b){
+      b.addEventListener('click',function(e){
+        e.stopPropagation();
+        state.room=b.dataset.r; state.sel=0; roomMenu.classList.remove('show');
+        renderRooms(); renderAll();
+      });
+    });
+    roomLabel.innerHTML='<b>'+(state.room||'全部会议室')+'</b>';
+    roomSel.innerHTML='<option value="">全部会议室</option>'+rs.map(function(r){
+      return '<option value="'+r+'"'+(state.room===r?' selected':'')+'>'+r+'</option>'; }).join('');
   }
 
   function renderAll(){ renderList(); renderDetail(); syncTabs(); }
@@ -417,35 +485,46 @@
     });
   });
   document.getElementById('denseBtn').addEventListener('click',function(){
-    var b=document.querySelector('#segDense button[data-d="0"]');
-    var next=state.dense?'0':'1';
-    document.querySelector('#segDense button[data-d="'+next+'"]').click();
+    document.querySelector('#segDense button[data-d="'+(state.dense?'0':'1')+'"]').click();
   });
+  document.getElementById('roomBtn').addEventListener('click',function(e){
+    e.stopPropagation(); roomMenu.classList.toggle('show');
+  });
+  document.addEventListener('click',function(){ roomMenu.classList.remove('show'); });
+  roomSel.addEventListener('change',function(){ state.room=roomSel.value; state.sel=0; renderRooms(); renderAll(); });
   document.getElementById('exportBtn').addEventListener('click',function(){
     var b=this, old=b.innerHTML;
     b.innerHTML='已导出 '+state.data.length+' 条';
     setTimeout(function(){ b.innerHTML=old; },1500);
   });
 
+  function normalize(arr){
+    return arr.map(function(d,i){
+      return { name:d.name||'匿名', init:(d.init||(d.name||'AA').slice(0,2)).toUpperCase(),
+        hue:d.hue==null?(i*47)%360:d.hue, actor:d.actor==='system'?'system':'user',
+        device:d.device||'设备', action:d.action||'操作了', target:d.target||'', room:d.room||'未分配会议室',
+        summary:d.summary||'', status:STATUS[d.status]?d.status:'ok', time:d.time||'', at:d.at||'',
+        src:d.src||'墙面面板', gw:d.gw||'gw-00', req:d.req||('cmd_'+Math.random().toString(16).slice(2,10)),
+        cost:d.cost||'—', changes:d.changes||[] };
+    });
+  }
+
   document.getElementById('applyBtn').addEventListener('click',function(){
     var raw=jsonInp.value.trim();
-    if(!raw){ state.data=DEMO.slice(); state.custom=false; tip.textContent='已恢复示例数据'; state.sel=0; renderAll(); return; }
+    if(!raw){ state.data=DEMO.slice(); state.custom=false; state.room=''; state.sel=0;
+      tip.textContent='已恢复示例数据'; renderRooms(); renderAll(); return; }
     try{
       var arr=JSON.parse(raw);
       if(!Array.isArray(arr)||!arr.length) throw new Error('需要非空数组');
-      state.data=arr.map(function(d,i){
-        return { id:d.id||('x'+i), name:d.name||'匿名', init:(d.init||(d.name||'AA').slice(0,2)).toUpperCase(),
-          hue:d.hue==null?(i*47)%360:d.hue, action:d.action||'操作', target:d.target||'', summary:d.summary||'',
-          status:STATUS[d.status]?d.status:'ok', time:d.time||'', at:d.at||'', ip:d.ip||'—',
-          req:d.req||('req_'+Math.random().toString(16).slice(2,10)), cost:d.cost||'—', changes:d.changes||[] };
-      });
-      state.custom=true; state.sel=0; tip.textContent='已应用 '+state.data.length+' 条'; renderAll();
+      state.data=normalize(arr); state.custom=true; state.room=''; state.sel=0;
+      tip.textContent='已应用 '+state.data.length+' 条'; renderRooms(); renderAll();
     }catch(e){ tip.textContent='JSON 解析失败：'+e.message; }
   });
 
   document.getElementById('copyBtn').addEventListener('click',function(){
     var p=new URLSearchParams();
     if(state.filter!=='all') p.set('filter',state.filter);
+    if(state.room) p.set('room',state.room);
     if(state.dense) p.set('dense','1');
     if(!state.detail) p.set('detail','0');
     var url=location.origin+location.pathname+(p.toString()?'?'+p.toString():'');
@@ -455,27 +534,22 @@
     setTimeout(function(){ tip.textContent=''; },2400);
   });
 
-  /* URL 参数：?filter=ok|fail|wait  ?dense=1  ?detail=0  ?data=<encodeURIComponent(JSON)> */
+  /* URL 参数：?filter=ok|fail|wait  ?room=B2-大会议室  ?dense=1  ?detail=0  ?data=<encodeURIComponent(JSON)> */
   var q=new URLSearchParams(location.search);
   if(q.get('filter')&&STATUS[q.get('filter')]) state.filter=q.get('filter');
+  if(q.get('room')) state.room=q.get('room');
   if(q.get('dense')==='1') state.dense=true;
   if(q.get('detail')==='0') state.detail=false;
   if(q.get('data')){
     try{
       var arr=JSON.parse(q.get('data'));
-      if(Array.isArray(arr)&&arr.length){
-        state.data=arr.map(function(d,i){
-          return { name:d.name||'匿名', init:(d.init||(d.name||'AA').slice(0,2)).toUpperCase(), hue:d.hue==null?(i*47)%360:d.hue,
-            action:d.action||'操作', target:d.target||'', summary:d.summary||'', status:STATUS[d.status]?d.status:'ok',
-            time:d.time||'', at:d.at||'', ip:d.ip||'—', req:d.req||('req_'+i), cost:d.cost||'—', changes:d.changes||[] };
-        });
-        jsonInp.value=q.get('data'); state.custom=true;
-      }
+      if(Array.isArray(arr)&&arr.length){ state.data=normalize(arr); state.custom=true; jsonInp.value=q.get('data'); }
     }catch(e){}
   }
   document.querySelectorAll('#segDense button').forEach(function(b){ b.classList.toggle('on',(b.dataset.d==='1')===state.dense); });
   document.querySelectorAll('#segDetail button').forEach(function(b){ b.classList.toggle('on',(b.dataset.v==='1')===state.detail); });
 
+  renderRooms();
   renderAll();
 })();
 </script>

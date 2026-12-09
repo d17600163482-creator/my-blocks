@@ -12,16 +12,19 @@
       "category": "交互",
       "tags": [
         "log",
+        "meeting-room",
+        "device-control",
         "list",
         "detail",
         "filter",
         "b端",
         "web-component-ready"
       ],
-      "desc": "操作日志面板：竖排图标栏 + 记录列表（头像、操作人、动作·目标、摘要、时间、状态色点），右侧详情给出状态、变更前后对照、来源 IP、请求 ID 与耗时，含撤销 / 原始请求按钮；支持按状态筛选、紧凑密度、隐藏详情栏，示例数据可用 JSON 覆盖。",
+      "desc": "会议室设备控制日志（邮件客户端式版式）：竖排图标栏 + 标题栏记录总数，列表每行是操作人头像（系统操作变灰）、设备类型标签、会议室、动作与摘要、状态色点；点任意一条在右侧看详情——状态标、谁在哪个房间动了什么、设备状态变更（旧值删除线 → 新值）、控制来源（面板 / App / 语音 / 中控定时）、网关、指令 ID 与耗时，底部回滚 / 原始指令。可按状态和会议室筛选、切紧凑密度、隐藏详情栏，数据可用 JSON 覆盖。",
       "page": "blocks/activity-log.html",
       "params": {
         "filter": "all|ok|fail|wait，默认 all",
+        "room": "会议室名，如 3F-洽谈室",
         "dense": "1 紧凑行",
         "detail": "0 隐藏详情栏",
         "data": "encodeURIComponent(JSON 数组)，覆盖示例记录"

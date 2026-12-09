@@ -19,8 +19,8 @@
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/fan-curve.html
 
 ### activity-log
-操作日志面板（浅色 B 端版式）：竖排图标栏 + 记录列表（头像 / 操作人 / 动作·目标 / 摘要 / 时间 / 状态色点），右侧详情含状态标、变更前后对照（旧值删除线 → 新值）、来源 IP、请求 ID、耗时，底部「撤销 / 原始请求」；支持状态筛选、紧凑密度、隐藏详情栏，示例数据可用 JSON 覆盖。纯 CSS + 原生 JS，无依赖，820×600。
-参数：filter=all|ok|fail|wait、dense=1、detail=0、data=encodeURIComponent(JSON 数组)；URL query 直接可用。
+会议室设备控制日志（浅色 B 端版式）：竖排图标栏 + 记录列表（操作人头像 / 设备类型标签 / 会议室 / 动作目标 / 摘要 / 状态色点），右侧详情含状态标、房间与设备、设备状态变更（旧值删除线 → 新值）、控制来源（墙面面板 / 手机 App / 语音 / 中控定时）、网关、指令 ID、耗时，底部「回滚 / 原始指令」；可按状态与会议室筛选、紧凑密度、隐藏详情栏，示例数据可用 JSON 覆盖。纯 CSS + 原生 JS，无依赖，820×620。
+参数：filter=all|ok|fail|wait、room=会议室名、dense=1、detail=0、data=encodeURIComponent(JSON 数组)；URL query 直接可用。
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/activity-log.html
 
 ### voice-input
