@@ -216,8 +216,11 @@
     ctx.fillRect(0,0,w,h);
 
     for (var i=0;i<cfg.layers;i++){
-      var amp=h*0.46*gain*(0.6+0.4*level)*(1+0.26*i);
-      var freq=1.05+i*0.55, ph=t*(0.5+i*0.2)+i*1.9;
+      var amp=h*0.52*gain*(0.6+0.4*level)*(1+0.22*i);
+      // 峰值留边：波峰不被画布上下边界切平
+      var room=Math.min(cy,h-cy)*0.92/1.26;
+      amp=Math.min(amp,room);
+      var freq=1.0+i*0.46, ph=t*(0.5+i*0.2)+i*1.9;
       var grad=ctx.createLinearGradient(0,0,w,0);
       grad.addColorStop(0,'rgba(90,150,255,0)');
       grad.addColorStop(0.28,'rgba(110,170,255,'+(0.5-0.06*i)+')');
@@ -227,16 +230,16 @@
       ctx.beginPath();
       for (var x=0;x<=w;x+=1.6){
         var u=x/w*2-1;
-        var env=Math.exp(-u*u*2.4);
+        var env=Math.exp(-u*u*1.35);
         var y=cy
           + Math.sin(u*Math.PI*freq+ph)*amp*env
-          + Math.sin(u*Math.PI*freq*2.35-ph*1.4)*amp*0.2*env
-          + Math.sin(u*Math.PI*freq*0.6+ph*0.7)*amp*0.12*env;
+          + Math.sin(u*Math.PI*freq*2.0-ph*1.2)*amp*0.16*env
+          + Math.sin(u*Math.PI*freq*0.55+ph*0.7)*amp*0.1*env;
         if (x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
       }
       // 一道宽而淡的辉光 + 一道细亮线
       ctx.strokeStyle=grad;
-      ctx.lineWidth=6-i*0.5; ctx.globalAlpha=0.16;
+      ctx.lineWidth=7-i*0.5; ctx.globalAlpha=0.2;
       ctx.shadowColor='rgba(80,140,255,1)'; ctx.shadowBlur=26;
       ctx.stroke();
       ctx.globalAlpha=1;
@@ -251,12 +254,28 @@
     ctx.lineWidth=1.6;
     ctx.beginPath();
     for (var x2=0;x2<=w;x2+=1.4){
-      var u2=x2/w*2-1, env2=Math.exp(-u2*u2*2.2);
+      var u2=x2/w*2-1, env2=Math.exp(-u2*u2*1.3);
       var y2=cy+Math.sin(u2*Math.PI*1.7+t*0.9)*h*0.14*gain*(0.5+0.5*level)*env2;
       if (x2===0) ctx.moveTo(x2,y2); else ctx.lineTo(x2,y2);
     }
     ctx.stroke();
     ctx.shadowBlur=0;
+
+    // 边界柔化：把贴边像素擦成透明，避免露出画布矩形硬边和被切平的波峰
+    ctx.globalCompositeOperation='destination-out';
+    var gx=ctx.createLinearGradient(0,0,w,0);
+    gx.addColorStop(0,'rgba(0,0,0,1)');
+    gx.addColorStop(0.055,'rgba(0,0,0,0)');
+    gx.addColorStop(0.945,'rgba(0,0,0,0)');
+    gx.addColorStop(1,'rgba(0,0,0,1)');
+    ctx.fillStyle=gx; ctx.fillRect(0,0,w,h);
+    var gy=ctx.createLinearGradient(0,0,0,h);
+    gy.addColorStop(0,'rgba(0,0,0,1)');
+    gy.addColorStop(0.14,'rgba(0,0,0,0)');
+    gy.addColorStop(0.86,'rgba(0,0,0,0)');
+    gy.addColorStop(1,'rgba(0,0,0,1)');
+    ctx.fillStyle=gy; ctx.fillRect(0,0,w,h);
+
     ctx.globalCompositeOperation='source-over';
   }
 
