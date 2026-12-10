@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Testimonial wall</title>
+<style>
+  :root{
+    --ink:#16161a; --ink2:#3a3a40; --mute:#83837f; --line:#e9e6de;
+    --paper:#f6f5f1; --card:#ffffff; --black:#0b0b0c; --accent:#1f9d6b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--black);color:var(--ink);overflow:hidden;
+    font-family:"Plus Jakarta Sans","Inter",-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center}
+  .stage{width:1600px;height:900px;flex:none;position:relative;display:flex;align-items:center;justify-content:center;
+    transform-origin:center center}
+
+  /* 纸面 */
+  .panel{position:absolute;inset:52px;background:var(--paper);border-radius:16px;overflow:hidden;
+    box-shadow:0 60px 140px -60px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.06);
+    display:flex;flex-direction:column}
+  .panel::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(rgba(22,22,24,.075) 1px,transparent 1px);
+    background-size:14px 14px;
+    -webkit-mask-image:radial-gradient(120% 90% at 50% 0%,#000 8%,transparent 62%);
+    mask-image:radial-gradient(120% 90% at 50% 0%,#000 8%,transparent 62%)}
+
+  /* 顶栏 */
+  .head{position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:26px 34px 20px}
+  .mark{width:26px;height:26px;border-radius:8px;background:#111;display:grid;place-items:center;flex:none}
+  .mark svg{width:15px;height:15px;color:#9dc3ff}
+  .brand{font-size:11.5px;letter-spacing:.18em;font-weight:700}
+  .brand i{font-style:normal;display:block;font-size:9.5px;letter-spacing:.1em;color:var(--mute);margin-top:2px;font-weight:500}
+  .head .tag{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+  .head .tag b{font-weight:600;color:var(--ink2)}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(31,157,107,.14)}
+
+  .intro{position:relative;z-index:2;padding:0 34px 18px;display:flex;align-items:flex-end;gap:18px}
+  .intro h1{margin:0;font-size:30px;line-height:1.14;letter-spacing:-.02em;font-weight:600}
+  .intro h1 em{font-style:normal;color:var(--mute)}
+  .intro p{margin:0 0 4px auto;font-size:12.5px;color:var(--mute);max-width:340px;line-height:1.55;text-align:right}
+
+  /* 卡片滚动区 */
+  .wall{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:26px 0 8px;
+    perspective:1150px;perspective-origin:50% 42%;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
+  .row{overflow:hidden;transform-style:preserve-3d}
+  .row .track{display:flex;gap:18px;width:max-content;will-change:transform}
+  .row.a{transform:rotateX(11deg) translateZ(0)}
+  .row.b{transform:rotateX(-9deg) translateZ(-30px)}
+
+  .card{width:346px;flex:none;background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:22px 22px 18px;display:flex;flex-direction:column;gap:14px;
+    box-shadow:0 18px 36px -30px rgba(20,20,24,.5);transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s}
+  .card:hover{transform:translateY(-4px);box-shadow:0 26px 48px -30px rgba(20,20,24,.55)}
+  .q{font-size:15px;line-height:1.68;color:var(--ink2);letter-spacing:.005em;min-height:56px;margin:0}
+  .q::before{content:"“";color:var(--mute);margin-right:1px}
+  .q::after{content:"”";color:var(--mute);margin-left:1px}
+  .who{margin-top:auto;display:flex;align-items:center;gap:10px;padding-top:13px;border-top:1px solid #f0eee7}
+  .ava{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;
+    font-size:12.5px;font-weight:600;letter-spacing:0}
+  .who b{display:block;font-size:12.5px;font-weight:600;letter-spacing:.01em}
+  .who span{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+
+  .row.c{transform:none;margin-top:2px}
+  .names{display:flex;gap:0;width:max-content;will-change:transform}
+  .names span{font-size:12px;letter-spacing:.12em;color:#a5a49d;padding:0 22px;white-space:nowrap;
+    display:flex;align-items:center;gap:8px}
+  .names span::before{content:"";width:4px;height:4px;border-radius:50%;background:#cfcdc4}
+
+  .foot{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:16px 34px 26px;color:var(--mute);font-size:11.5px}
+  .foot .ln{flex:1;height:1px;background:var(--line)}
+  .hint{display:flex;align-items:center;gap:6px}
+  .hint svg{width:13px;height:13px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="panel" id="panel">
+    <div class="head">
+      <span class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="12" cy="12" r="3.1"/>
+          <path d="M12 2.6v4M12 17.4v4M2.6 12h4M17.4 12h4M5.4 5.4l2.8 2.8M15.8 15.8l2.8 2.8M18.6 5.4l-2.8 2.8M8.2 15.8l-2.8 2.8"/>
+        </svg>
+      </span>
+      <span class="brand">BINGE TECH<i>2.0</i></span>
+      <span class="tag"><span class="dot"></span><b>1,284</b> 个空间在运行</span>
+    </div>
+
+    <div class="intro">
+      <h1>他们把整栋楼的设备<br>交给了一张图 <em>/ 客户原话</em></h1>
+      <p>以下评价来自 2025 年交付的 46 个项目，设施、行政与物业团队的真实反馈。</p>
+    </div>
+
+    <div class="wall" id="wall">
+      <div class="row a"><div class="track" data-track></div></div>
+      <div class="row b"><div class="track" data-track></div></div>
+      <div class="row c"><div class="names" data-names></div></div>
+    </div>
+
+    <div class="foot">
+      <span>滚动滚轮可加速 · 拖动可手动拨动</span>
+      <span class="ln"></span>
+      <span class="hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+        自动循环
+      </span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var DATA = [
+    {q:'上线两个月，会议室的灯光、空调和屏幕终于不用三个 App 来回切了。',n:'王琳',r:'金源大厦 B 座 · 设施经理',c:'#2f6bff'},
+    {q:'以前查一间会议室被谁占用要打电话，现在点开楼层图就看见了。',n:'李振宇',r:'中航科技园 · 行政负责人',c:'#1f9d6b'},
+    {q:'17 台设备、1 个网关，故障十分钟内能定位到具体房间。',n:'陈嘉',r:'蓝湾产业园 · 物业运营总监',c:'#8a5cf6'},
+    {q:'员工不用培训，扫一眼楼层图就知道哪间空着。',n:'周敏',r:'星河中心 · 前台主管',c:'#e8863c'},
+    {q:'能耗终于能按楼层分项算，月底对账省了整整两天。',n:'赵鹏',r:'汇智广场 · 能源管理员',c:'#0f9bb0'},
+    {q:'语音控制比面板好用，手上抱着文件也能把灯关了。',n:'孙倩',r:'恒隆商务楼 · 行政专员',c:'#d94f7a'},
+    {q:'权限按楼层下发，外包保洁只看得到自己负责的区域。',n:'吴磊',r:'国际创投大厦 · IT 主管',c:'#4a5568'},
+    {q:'告警直接推到企业微信，值班手机上点一下就处理了。',n:'林静',r:'城开中心 · 弱电工程师',c:'#0d6efd'}
+  ];
+
+  function card(d){
+    var el=document.createElement('article');
+    el.className='card';
+    el.innerHTML=
+      '<p class="q">'+d.q+'</p>'+
+      '<div class="who">'+
+        '<span class="ava" style="background:'+d.c+'">'+d.n.slice(0,1)+'</span>'+
+        '<span><b>'+d.n+'</b><span>'+d.r+'</span></span>'+
+      '</div>';
+    return el;
+  }
+
+  var Q = new URLSearchParams(location.search);
+  var SPEED = parseFloat(Q.get('speed')) || 1;       // 全局速度倍率
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rows=[];
+
+  document.querySelectorAll('[data-track]').forEach(function(track,idx){
+    // 两行错开起始条目，避免看起来像复制；铺两遍保证首尾相接
+    var seq = idx===0 ? DATA.slice() : DATA.slice(4).concat(DATA.slice(0,4));
+    for(var pass=0;pass<2;pass++) seq.forEach(function(d){ track.appendChild(card(d)); });
+    rows.push({
+      el:track, dir: idx===0?-1:1, base: (idx===0?26:34)*SPEED, x:0, half:0,
+      boost:0, hover:false
+    });
+  });
+
+  var NAMES=['中航科技园','金源大厦 B 座','蓝湾产业园','星河中心','汇智广场','恒隆商务楼','国际创投大厦','城开中心','望京 SOHO','国贸三期','中关村软件园','亦庄经开区'];
+  var nameTrack=document.querySelector('[data-names]');
+  for(var pass2=0;pass2<2;pass2++){
+    NAMES.forEach(function(n){ var sp=document.createElement('span'); sp.textContent=n; nameTrack.appendChild(sp); });
+  }
+  rows.push({el:nameTrack, dir:1, base:17*SPEED, x:0, half:0, boost:0, hover:false});
+
+  function measure(){
+    rows.forEach(function(r){
+      r.half = r.el.scrollWidth/2 + 9;   // + gap/2，让接缝与卡片间距一致
+      if(r.dir>0) r.x = -r.half;   // 反向的一行从左侧接缝开始
+    });
+  }
+  measure();
+  window.addEventListener('resize',measure);
+
+  var wall=document.getElementById('wall'), panel=document.getElementById('panel');
+  if(Q.get('embed')==='1') panel.style.boxShadow='0 0 0 1px rgba(255,255,255,.06)';
+
+  // 滚轮：给两行加速度
+  panel.addEventListener('wheel',function(e){
+    e.preventDefault();
+    var d=Math.max(-260,Math.min(260,e.deltaY));
+    rows.forEach(function(r){ r.boost = Math.max(-900, Math.min(900, r.boost + d*0.55)); });
+  },{passive:false});
+
+  // 悬停减速
+  wall.addEventListener('pointerenter',function(){ rows.forEach(function(r){r.hover=true;}); });
+  wall.addEventListener('pointerleave',function(){ rows.forEach(function(r){r.hover=false;}); });
+
+  // 拖动拨动
+  var drag=null;
+  wall.addEventListener('pointerdown',function(e){
+    drag={x:e.clientX};
+    wall.setPointerCapture(e.pointerId);
+    wall.style.cursor='grabbing';
+  });
+  wall.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    var dx=e.clientX-drag.x; drag.x=e.clientX;
+    rows.forEach(function(r){ r.x += dx; r.boost = Math.max(-900, Math.min(900, r.boost + dx*6)); });
+  });
+  wall.addEventListener('pointerup',function(){ drag=null; wall.style.cursor='grab'; });
+  wall.addEventListener('pointercancel',function(){ drag=null; wall.style.cursor='grab'; });
+  wall.style.cursor='grab';
+
+  var last=performance.now();
+  function frame(now){
+    var dt=Math.min(0.05,(now-last)/1000); last=now;
+    rows.forEach(function(r){
+      r.boost *= Math.exp(-dt*2.2);
+      var v = r.dir*(r.base*(r.hover?0.35:1)) - r.boost;
+      if(reduced) v=0;
+      r.x += v*dt;
+      if(r.half){
+        if(r.x <= -r.half) r.x += r.half;
+        if(r.x >= 0) r.x -= r.half;
+      }
+      r.el.style.transform='translate3d('+r.x.toFixed(2)+'px,0,0)';
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // 16:9 自适应
+  var stage=document.getElementById('stage');
+  function fit(){
+    var s=Math.min(window.innerWidth/1600, window.innerHeight/900);
+    stage.style.transform='scale('+s+')';
+  }
+  window.addEventListener('resize',fit); fit();
+})();
+</script>
+</body>
+</html>

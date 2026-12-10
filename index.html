@@ -159,10 +159,13 @@
 </footer>
 
 <script>
-  var BUILD = "20261210b";
+  var BUILD = "20261210c";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
+    { id:"testimonial-wall", name:"Testimonial wall", category:"动效", nw:1600, nh:900, path:"blocks/testimonial-wall.html",
+      desc:"客户评价滚动墙（16:9 视频版式）：黑底上一张米白圆角纸面，顶部 BINGE TECH 标与运行中空间数、左侧大标题「他们把整栋楼的设备交给了一张图 / 客户原话」；中间两排评价卡反向无缝循环——上排向左、下排向右，整排带轻微 3D 倾斜（上排前倾、下排后倾并后退）形成纵深，两端遮罩淡出；每张卡为引号包裹的客户原话 + 首字母色块头像 + 姓名 + 公司职位。滚轮加速（阻尼回落）、悬停减速、按住可拨动。",
+      tags:["评价墙","无缝滚动","3D","16:9"] },
     { id:"space-3d", name:"Space 3D", category:"数据可视化", nw:1600, nh:900, path:"blocks/space-3d.html",
       desc:"BINGETECH 智能空间控制台（还原版）：左侧 BINGE TECH 2.0 导航、标题与楼宇筛选、右侧 Space Management / Energy / Equipment 三卡、底部告警条与三张折线卡；中间平面图改为铺满全区的 Three.js 立体楼层，右侧统计卡与底部告警/折线卡浮在地图之上；F6 / F3 / F2 三层玻璃楼板堆叠，选中层展开房间、玻璃隔断、会议桌椅、设备图标与脉冲光环，可拖拽旋转、右键平移、滚轮缩放、双击复位、点楼层切层。16:9 舞台（1600×900 设计，等比缩放到窗口）。",
       tags:["3D","Three.js","楼层","控制台","b端"] },

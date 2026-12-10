@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BINGETECH · 智能空间的交付、运营与持续服务</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#ffffff;
+  --card:#F1F1F2;
+  --ink:#17181a;
+  --ink-2:#3c3b37;
+  --ink-3:#5c5b56;
+  --ink2:#3c3b37;
+  --mute:#5c5b56;
+  --line:rgba(23,24,26,.14);
+  --soft:#F1F1F2;
+  --soft2:#fafafa;
+  --shot:#F1F1F2;
+  --radius:28px;
+  --shadow:0 10px 30px rgba(20,22,26,.08);
+  --font-ui:"Inter","Helvetica Neue",Helvetica,Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  --font-head:"Plus Jakarta Sans","Inter","Helvetica Neue",Helvetica,Arial,"PingFang SC",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#eceef0;font-family:var(--font-ui);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
+
+/* ---------- stage ---------- */
+.viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.stage{position:relative;flex:none;width:1920px;height:1080px;transform-origin:center center;background:var(--bg);border-radius:6px;overflow:hidden;box-shadow:0 30px 80px rgba(20,22,26,.18)}
+.slide{position:absolute;inset:0;padding:72px 88px 76px;display:none;flex-direction:column}
+.slide.active{display:flex}
+
+/* ---------- shared ---------- */
+.kicker{font-size:16px;font-weight:600;letter-spacing:.14em;color:var(--mute);margin-bottom:16px}
+.title{font-family:var(--font-head);font-size:44px;font-weight:700;letter-spacing:-.01em;line-height:1.18}
+.lead{font-size:17px;color:var(--mute);line-height:1.7;margin-top:16px;max-width:960px}
+.footer{position:absolute;left:88px;right:88px;bottom:26px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);letter-spacing:.04em}
+.footer .brand{font-weight:700;color:var(--ink);letter-spacing:.12em}
+.topline{position:absolute;top:0;left:0;right:0;height:3px;background:var(--ink)}
+
+.card{border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:26px 28px;transition:box-shadow .3s ease,border-color .3s ease;will-change:transform}
+.card:hover{box-shadow:var(--shadow);border-color:#d8dade}
+.card h3{font-family:var(--font-head);font-size:21px;font-weight:700;margin-bottom:12px}
+.card p{font-size:15px;color:var(--mute);line-height:1.7}
+.card .tag{display:inline-block;font-size:12px;color:var(--mute);margin-bottom:8px;letter-spacing:.08em}
+
+.grid{display:grid;gap:20px;margin-top:28px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g5{grid-template-columns:repeat(5,1fr)}
+
+/* placeholder screenshot / video frame */
+.shot{position:relative;border:1px dashed #d3d5d9;border-radius:12px;background:var(--shot);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.shot .st-kind{position:absolute;top:12px;left:14px;font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.06em}
+.shot .st-tag{position:absolute;top:12px;right:14px;font-size:11px;color:#9aa0a6;border:1px solid var(--line);border-radius:20px;padding:2px 10px;background:#fff}
+.shot .st-cap{text-align:center;color:#9aa0a6;font-size:14px;line-height:1.6}
+.shot .st-cap .dot{display:inline-flex;width:38px;height:38px;border:1.5px solid #c9ccd1;border-radius:10px;align-items:center;justify-content:center;margin-bottom:10px;color:#9aa0a6}
+.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);transform:translateX(-100%);transition:transform .9s ease}
+.shot:hover::after{transform:translateX(100%)}
+
+/* ---------- entrance animation ---------- */
+.anim{opacity:0;transform:translateY(22px);transition:opacity .6s cubic-bezier(.22,.61,.36,1),transform .6s cubic-bezier(.22,.61,.36,1)}
+.slide.active .anim{opacity:1;transform:none}
+
+/* ---------- live component embed ---------- */
+.embed-frame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:0;pointer-events:none}
+.layout-cover .brand-big,.layout-cover .brand-sub,.layout-cover .brand-line,.layout-closing .brand-big,.layout-closing .thanks,.layout-closing .mail,.layout-closing .contacts{position:relative;z-index:1}
+
+/* ---------- cover ---------- */
+#coverWake{display:block;margin:0 auto;width:1500px;max-width:86%;height:auto;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.layout-cover{justify-content:center;align-items:center;text-align:center}
+.layout-cover .brand-big{font-family:var(--font-head);font-size:84px;font-weight:800;letter-spacing:.18em}
+.layout-cover .brand-sub{margin-top:24px;font-size:19px;color:var(--mute);letter-spacing:.06em}
+.layout-cover .brand-line{width:72px;height:3px;background:var(--ink);margin:32px auto 0}
+
+/* ---------- agenda ---------- */
+.agenda{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;margin-top:34px;align-items:start}
+.agenda .desc{font-size:16px;color:var(--mute);line-height:1.8;margin-top:22px}
+.agenda ol{list-style:none;display:grid;gap:0}
+.agenda li{display:flex;align-items:baseline;gap:18px;padding:15px 0;border-bottom:1px solid var(--line);font-size:19px}
+.agenda li .n{font-size:14px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.agenda li .t{flex:1}
+.agenda li .en{font-size:12px;color:#9aa0a6;letter-spacing:.06em}
+
+/* ---------- divider ---------- */
+.divider{justify-content:center;padding-left:96px}
+.divider .num{font-size:120px;font-weight:800;line-height:1;color:var(--soft);letter-spacing:-.02em}
+.divider .d-title{font-size:44px;font-weight:700;margin-top:6px}
+.divider .d-line{width:64px;height:3px;background:var(--ink);margin-top:24px}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:30px}
+.stat{border:1px solid var(--line);border-radius:var(--radius);padding:30px 26px;background:#fff;transition:box-shadow .3s ease}
+.stat:hover{box-shadow:var(--shadow)}
+.stat .num{font-family:var(--font-head);font-size:44px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.stat .lab{font-size:15px;font-weight:600;margin-top:10px}
+.stat .sub{font-size:12px;color:var(--mute);margin-top:4px;letter-spacing:.04em}
+.note{margin-top:24px;font-size:13.5px;color:var(--mute);line-height:1.7}
+
+/* ---------- products ---------- */
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
+.product .ph{height:170px;display:flex;align-items:center;justify-content:center;background:var(--soft2);border-radius:20px;margin-bottom:20px;border:1px solid var(--line)}
+.product .ph img{max-height:130px;max-width:80%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(20,22,26,.15))}
+.product h3{font-family:var(--font-head);font-size:22px;font-weight:700;margin-bottom:16px}
+.product .row{margin-bottom:14px}
+.product .row .rt{font-size:13px;color:var(--mute);margin-bottom:4px}
+.product .row p{font-size:15px;color:var(--ink2);line-height:1.7}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+.pill{background:var(--soft);border-radius:999px;padding:18px 24px;font-size:15px;color:var(--ink2)}
+
+/* ---------- flow ---------- */
+.flow{display:grid;gap:0;margin-top:26px}
+.fstep{display:grid;grid-template-columns:74px 170px 1fr;gap:24px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.fstep:last-child{border-bottom:none}
+.fstep .idx{font-size:22px;font-weight:800;color:var(--ink)}
+.fstep .fn{font-size:17px;font-weight:700}
+.fstep .fd{font-size:14.5px;color:var(--mute);line-height:1.7}
+.farrow{text-align:center;color:#c9ccd1;font-size:16px;margin:-4px 0}
+
+/* ---------- split ---------- */
+.split{display:grid;grid-template-columns:1fr 1.15fr;gap:34px;margin-top:28px;flex:1}
+.split .shot{min-height:360px}
+.split .cards{display:grid;gap:20px;align-content:stretch}
+.split .cards .card{display:flex;align-items:center;font-size:19px;font-weight:600;line-height:1.6}
+
+/* ---------- shot list ---------- */
+.shotlist{display:grid;grid-template-columns:1fr 1.1fr;gap:34px;margin-top:28px;flex:1}
+.shotlist .left{display:grid;gap:16px;align-content:start}
+.shotlist .shot{min-height:300px}
+.mini{border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.mini h4{font-size:16px;font-weight:700;margin-bottom:6px}
+.mini p{font-size:14px;color:var(--mute);line-height:1.6}
+
+/* ---------- two col cases ---------- */
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:26px;flex:1}
+.case .ch{font-size:18px;font-weight:700;margin-bottom:14px}
+.case blockquote{font-size:15px;color:var(--ink2);line-height:1.85;border-left:3px solid var(--ink);padding-left:18px}
+.case .attr{margin-top:12px;font-size:13px;color:var(--mute)}
+.case .tags{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.case .tags span{font-size:12.5px;color:var(--mute);background:var(--soft);border-radius:20px;padding:6px 14px}
+.case .shot{height:190px;margin-top:6px}
+
+/* ---------- three col ---------- */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
+.three .card .hnum{font-size:14px;font-weight:700;color:var(--mute);margin-bottom:12px}
+.three ul{list-style:none;display:grid;gap:10px}
+.three li{font-size:14.5px;color:var(--ink2);line-height:1.6;padding-left:18px;position:relative}
+.three li::before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+
+/* ---------- two col pills ---------- */
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:28px}
+.twocol .col{border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.twocol .col h3{font-size:18px;font-weight:700;margin-bottom:16px}
+.twocol .col ul{list-style:none;display:grid;gap:12px}
+.twocol .col li{font-size:14.5px;color:var(--ink2);line-height:1.6;padding-left:18px;position:relative}
+.twocol .col li::before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+
+/* ---------- command table ---------- */
+.cmd{margin-top:28px}
+.cmd .voice{display:flex;align-items:center;gap:16px;background:var(--soft);border-radius:12px;padding:20px 24px;margin-bottom:22px}
+.cmd .voice .mic{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.cmd .voice .vt{font-size:18px;font-weight:600}
+.cmd table{width:100%;border-collapse:collapse}
+.cmd th,.cmd td{padding:15px 18px;font-size:15px;text-align:left;border-bottom:1px solid var(--line)}
+.cmd th{font-size:13px;color:var(--mute);font-weight:600}
+.cmd td:first-child{font-weight:700}
+
+/* ---------- closing ---------- */
+.layout-closing{justify-content:center;align-items:center;text-align:center}
+.layout-closing .brand-big{font-size:52px;font-weight:800;letter-spacing:.18em}
+.layout-closing .thanks{font-size:30px;font-weight:700;margin-top:18px}
+.layout-closing .mail{margin-top:16px;font-size:17px;color:var(--mute)}
+.contacts{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px;width:100%}
+.contacts .card{text-align:left}
+.contacts .card h3{font-size:17px}
+.contacts .card p{font-size:13.5px;line-height:1.7}
+
+/* ---------- chrome ---------- */
+.progress{position:absolute;top:0;left:0;height:3px;background:var(--ink);width:0;z-index:20;transition:width .35s ease}
+.nav{position:absolute;bottom:20px;right:64px;display:flex;gap:10px;z-index:20}
+.nav button{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;transition:.25s}
+.nav button:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.counter{position:absolute;bottom:24px;right:120px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;z-index:20}
+.hint{position:absolute;bottom:24px;left:64px;font-size:12px;color:#b6bac0;z-index:20}
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="stage" id="stage">
+    <div class="progress" id="progress"></div>
+    <div class="slide" id="slide"></div>
+    <div class="footer">
+      <span class="brand">BINGETECH</span>
+    </div>
+    <div class="counter" id="counter"></div>
+    <div class="nav">
+      <button id="prev" aria-label="上一页">‹</button>
+      <button id="next" aria-label="下一页">›</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= data ================= */
+const SHOT = (tag, kind, cap) =>
+  `<div class="shot"><span class="st-kind">${kind}</span><span class="st-tag">${tag}</span><div class="st-cap"><div class="dot">◫</div>${cap}</div></div>`;
+
+const SLIDES = [
+  /* 1 cover */
+  {t:"cover", html:`
+    <canvas id="coverWake" width="1500" height="520" role="img" aria-label="BINGETECH 点阵 logo，指针拖动产生唤醒尾迹"></canvas>
+    <div class="brand-sub anim">智能空间的交付、运营与持续服务</div>
+    <div class="brand-line anim"></div>`},
+
+  /* 2 agenda */
+  {t:"agenda", html:`
+    <div class="kicker anim">目录</div>
+    <h1 class="title anim">智能空间的交付、运营与持续服务</h1>
+    <div class="agenda">
+      <p class="desc anim">BINGETECH 面向智能建筑行业，分享空间交付、日常运营与交付后持续服务的实践。</p>
+      <ol>
+        ${["企业定位","产品方案","应用成效","设备利旧","空间运营","界面效果","持续运维","设备扩展","语音控制","现场交流"]
+          .map((x,i)=>`<li class="anim"><span class="n">0${i+1}</span><span class="t">${x}</span></li>`).join("")}
+      </ol>
+    </div>`},
+
+  /* 3 divider */
+  {t:"divider", num:"01", title:"企业定位"},
+
+  /* 4 stats */
+  {t:"stats", kicker:"企业定位", title:"空间交付与持续运营",
+    intro:[
+      "BINGETECH 面向智能建筑，提供智能空间管理方案。交付以房间为单位完成，交付之后继续支持空间的日常运营与持续服务。",
+      "公司从事音视频软件与硬件研发。现场设备通过图形化方式完成配置，多类设备纳入同一套管理，以提升系统完整性与响应能力。"
+    ],
+    stats:[
+      {num:"15", suffix:"+", lab:"年行业经验", sub:"Years Experience"},
+      {num:"20", suffix:"+", lab:"全球合作伙伴", sub:"Global Partners"},
+      {num:"1000", suffix:"+", lab:"已交付项目", sub:"Projects Delivered"},
+      {num:"Top 50", suffix:"", lab:"2024 创新者", sub:"Industry Leader"}
+    ],
+    note:"2024 年入选行业创新者 50 强，评价指向系统设计与可持续技术实践。"},
+
+  /* 5 divider */
+  {t:"divider", num:"02", title:"产品方案"},
+
+  /* 6 products */
+  {t:"products", kicker:"产品方案", title:"多规模空间统一管控",
+    products:[
+      {img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KpKIbq9bMo6BfpxgrRocEJCWnph", name:"BG-CM 1000", feat:"紧凑部署，控制规模较小。", scene:"适用于单间会议室、小型办公或单一展区，通过串口与红外管理灯光、空调和音视频。"},
+      {img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/E0DsbhV0Go0W0oxaxZqcHxvGnbg", name:"BG-CM 2000", feat:"标准机架，增加继电器与输入输出。", scene:"适用于多房间的企业空间，在音视频之外联动环境设备与传感器。"},
+      {img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DwEsbGLs0o02A2xiEB4ceolFnLg", name:"BG-CM 3000", feat:"控制接口成倍增加。", scene:"适用于园区和大型楼宇，由一台主机覆盖更多房间与第三方设备。"}
+    ],
+    pills:["网络中断后，本地控制仍可运行","既有设备可保留，按设备原有协议接入","图形化配置完成实施，无需编写代码","一台主机覆盖更多房间"]},
+
+  /* 7 grid2 */
+  {t:"grid2", kicker:"产品方案", title:"会议室资源管理与使用分析",
+    cards:[
+      {h:"预约", p:"Web、移动端与预约屏。按日、周、月查看日程，按日历或会议室发起预约。"},
+      {h:"规则", p:"审批、特权免审、可预定时段、单次时长、会议延时与会议室禁用。"},
+      {h:"日历同步", p:"对接飞书、企业微信、钉钉，同步组织、人员、会议室与会议。日历对接 Office 365、Exchange、Google 与腾讯会议。"},
+      {h:"使用分析", p:"会议数、出席率、时长与峰值。按会议室和人员汇总，支持筛选导出。"}
+    ],
+    note:"预约屏支持签到。未签到可进入预定限制。配合感应器，无人使用的会议室可以释放。"},
+
+  /* 8 split */
+  {t:"split", kicker:"产品方案", title:"控制、签到与会议服务统一入口",
+    img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Fu6mbHKixoCLFqxMZ5ccEB9HnNh",
+    cards:[
+      "作为控制屏，完成房间内的设备控制",
+      "作为签到屏，完成会议预定的签到",
+      "作为 Rooms 控制器，完成多房间系统切换，并与房间控制结合"
+    ]},
+
+  /* 9 divider */
+  {t:"divider", num:"03", title:"应用成效"},
+
+  /* 10 cases */
+  {t:"cases", kicker:"应用成效", title:"园区会议室远程可视运营",
+    cases:[
+      {h:"新能源汽车企业", quote:"智能控制与管理平台改变了园区的运行方式。此前故障需到现场处理，现可通过平台查看各会议室的实时状态。平台稳定运行后，团队可将精力转回 IT 架构。", attr:"新能源汽车企业 · 音视频架构负责人",
+        tags:["应用场景：园区会议室的日常运行","部署前：故障需现场处置","部署后：通过平台查看各会议室实时状态"],
+        shot:SHOT("S2-01","系统截图","新能源汽车企业")},
+      {h:"智能机器人企业", quote:"应用成效待补充。", attr:"", tags:[],
+        shot:SHOT("S2-02","系统截图","智能机器人企业")}
+    ]},
+
+  /* 11 cases2 */
+  {t:"cases", kicker:"应用成效", title:"高校与综合能源行业应用",
+    cases:[
+      {h:"北京顶尖高校", quote:"应用成效待补充。", attr:"", tags:[], shot:SHOT("S2-03","系统截图","北京顶尖高校")},
+      {h:"综合能源企业", quote:"应用成效待补充。", attr:"", tags:[], shot:SHOT("S2-04","系统截图","综合能源企业")}
+    ]},
+
+  /* 12 divider */
+  {t:"divider", num:"04", title:"设备利旧"},
+
+  /* 13 flow */
+  {t:"flow", kicker:"设备利旧", title:"既有设备保留下的项目交付",
+    steps:[
+      {n:"01", h:"协议接入", d:"按设备原有协议接入，无需先行更换硬件。"},
+      {n:"02", h:"动作整理", d:"将开关、状态与反馈整理为可执行动作。"},
+      {n:"03", h:"设备信息", d:"名称、位置、动作与状态归属于同一台设备。"},
+      {n:"04", h:"房间与场景", d:"按房间组织设备，一个场景统一下发一组动作。"}
+    ],
+    note:"自有产品由控制主机统一管理，无需为各产品单独维护一套配置。"},
+
+  /* 14 shotlist chips */
+  {t:"shotlist", kicker:"设备利旧", title:"设备运行状态实时可视",
+    left:{chips:["HTTP","TCP","UDP","MQTT","Modbus","OPC UA"], note:"有线连接与无线连接采用同一接入过程。保存后即可显示在线或离线状态。"},
+    shot:SHOT("S3-01","系统截图","在线状态")},
+
+  /* 15 shotlist */
+  {t:"shotlist", kicker:"设备利旧", title:"既有操作统一管理",
+    left:{cards:[
+      {h:"下发动作", p:"开、关、切换、调光等操作"},
+      {h:"状态回读", p:"在线、输入源、故障信息"},
+      {h:"写入主机", p:"整理完成后写入控制主机，不改变业务界面。"}
+    ]},
+    shot:SHOT("S3-02","系统截图","操作与状态")},
+
+  /* 16 shotlist */
+  {t:"shotlist", kicker:"设备利旧", title:"以空间为单位的交付组织",
+    left:{cards:[
+      {h:"会议室", p:"显示、音频、灯光、遮阳"},
+      {h:"办公区", p:"公共显示与环境"},
+      {h:"休息区", p:"独立控制，不与会议场景联动。"}
+    ]},
+    shot:SHOT("S3-03","系统截图","房间与场景")},
+
+  /* 17 divider */
+  {t:"divider", num:"05", title:"空间运营"},
+
+  /* 18 g5 */
+  {t:"cards", kicker:"空间运营", title:"以空间为主线的运营管理", cols:5,
+    cards:[
+      {h:"空间", p:"按楼栋、楼层、房间归属设备"},
+      {h:"设备", p:"集中查看在线状态与型号"},
+      {h:"面板", p:"按房间提供操作界面"},
+      {h:"场景", p:"将一组动作定义为一种使用方式"},
+      {h:"规则", p:"满足条件时自动执行"}
+    ]},
+
+  /* 19 shots2 */
+  {t:"shots2", kicker:"空间运营", title:"空间使用与设备运行状态",
+    shots:[SHOT("S4-01","系统截图","房间层级"), SHOT("S4-02","系统截图","设备在线状态")]},
+
+  /* 20 shots2 */
+  {t:"shots2", kicker:"空间运营", title:"场景化空间使用管理",
+    lead:"视频会议、一键全开、一键全关，均为一组动作。",
+    shots:[SHOT("S4-03","系统截图","房间界面"), SHOT("S4-04","系统截图","场景")]},
+
+  /* 21 shotlist steps */
+  {t:"shotlist", kicker:"空间运营", title:"条件触发的自动运行",
+    left:{cards:[
+      {h:"1 · 条件", p:"温度高于设定值"},
+      {h:"2 · 对象", p:"该房间的空调"},
+      {h:"3 · 动作", p:"调整温度和风速"}
+    ]},
+    shot:SHOT("S4-05","系统截图","运行规则")},
+
+  /* 22 divider */
+  {t:"divider", num:"06", title:"界面效果"},
+
+  /* 23 three */
+  {t:"three", kicker:"界面效果", title:"空间界面高效调整", lead:"本章所述为设计中的方案。",
+    cols:[
+      {n:"01", h:"需求说明", items:["说明该房间所需的操作项","指出需调整的样式或逻辑","限定变更范围为本界面"]},
+      {n:"02", h:"既有内容", items:["空间、设备与面板中的既有内容","场景与功能组","界面中已有的内容"]},
+      {n:"03", h:"变更结果", items:["更新房间与界面","更新界面样式","更新操作项对应的执行逻辑"]}
+    ]},
+
+  /* 24 shotlist steps */
+  {t:"shotlist", kicker:"界面效果", title:"变更确认后生效",
+    left:{cards:[
+      {h:"1 · 选定房间", p:"进入指定会议室的既有界面，不从空白项目开始。"},
+      {h:"2 · 说明变更", p:"例如：将开灯置于第一行，将散会按钮调整为红色。"},
+      {h:"3 · 查看结果", p:"界面与执行逻辑同步更新，而非仅替换文案。"},
+      {h:"4 · 人工确认", p:"确认无误后保存。不符合规则的操作予以拒绝。"}
+    ]},
+    shot:SHOT("V5-01","演示视频","界面变更过程")},
+
+  /* 25 shots2 compare */
+  {t:"shots2", kicker:"界面效果", title:"界面调整与既有操作分离",
+    lead:"位置与样式可以调整，操作项背后的设备动作保持不变。",
+    shots:[SHOT("S5-01","变更前","变更前"), SHOT("S5-02","变更后","变更后")]},
+
+  /* 26 twocol */
+  {t:"twocol", kicker:"界面效果", title:"变更的空间范围管控",
+    cols:[
+      {h:"设计范围内", items:["根据说明维护空间与设备归属","生成或调整界面上的操作项","修改样式，以及操作项对应的执行逻辑","读取界面既有内容后再修改"]},
+      {h:"仍须人工确认", items:["不修改其他房间","未经确认，不直接覆盖正在使用的界面","不为缺少对应动作的设备生成可操作按钮","每次修改保留记录，便于追溯"]}
+    ]},
+
+  /* 27 divider */
+  {t:"divider", num:"07", title:"持续运维"},
+
+  /* 28 ops */
+  {t:"ops", kicker:"持续运维", title:"可交接的持续运维", lead:"本章所述为设计中的方案。巡检、告警、工单与报告可随项目一并交接。",
+    cards:[
+      {n:"01", h:"巡检", p:"按规则检查设备与房间"},
+      {n:"02", h:"告警", p:"离线、无信号、控制失败"},
+      {n:"03", h:"工单", p:"分派至处理人，直至关闭"},
+      {n:"04", h:"报告", p:"由 AI 汇总该时段的运行情况"}
+    ],
+    shots:[SHOT("","面板","运维模板"), SHOT("","面板","消息通知"), SHOT("","面板","扫码报障")]},
+
+  /* 29 shotlist */
+  {t:"shotlist", kicker:"持续运维", title:"空间与设备异常总览",
+    left:{cards:[{h:"房间状态", p:""},{h:"设备在线情况", p:""},{h:"未关闭事项", p:""}]},
+    shot:SHOT("S6-01","系统截图","运行总览")},
+
+  /* 30 shotlist */
+  {t:"shotlist", kicker:"持续运维", title:"阶段性运营报告",
+    left:{cards:[{h:"报告汇总", p:"该时段的运行情况。"},{h:"结论", p:""},{h:"告警或工单摘要", p:""},{h:"时间范围", p:""}]},
+    shot:SHOT("S6-02","系统截图","运行报告")},
+
+  /* 31 shotlist steps */
+  {t:"shotlist", kicker:"持续运维", title:"报障直达责任人",
+    left:{cards:[{h:"1 · 扫码报障", p:""},{h:"2 · 生成工单", p:""},{h:"3 · 分派处理人", p:""},{h:"4 · 关闭并归档", p:""}]},
+    shot:SHOT("S6-03","系统截图","报障与工单")},
+
+  /* 32 divider */
+  {t:"divider", num:"08", title:"设备扩展"},
+
+  /* 33 flow */
+  {t:"flow", kicker:"设备扩展", title:"新设备快速纳入", lead:"本章所述为设计中的方案。",
+    steps:[
+      {n:"01", h:"协议说明", d:"厂商文档或既有操作项"},
+      {n:"02", h:"生成结果", d:"按规则生成控制主机可导入的内容"},
+      {n:"03", h:"导入主机", d:"进入设备库，绑定至具体设备"},
+      {n:"04", h:"联调", d:"下发一项实际动作，确认状态回读"}
+    ]},
+
+  /* 34 shotlist */
+  {t:"shotlist", kicker:"设备扩展", title:"草案确认后正式启用",
+    left:{cards:[
+      {h:"1", p:"输入为协议文档，而非口头描述"},
+      {h:"2", p:"输出包含可执行动作与状态回读"},
+      {h:"3", p:"未确认时保留为草案，不写入正在使用的主机。"}
+    ]},
+    shot:SHOT("V7-01","演示视频","草案生成过程")},
+
+  /* 35 shotlist */
+  {t:"shotlist", kicker:"设备扩展", title:"单点启用与影响隔离", lead:"导入后绑定至指定设备，不自动影响其他房间。",
+    left:{cards:[
+      {h:"自有设备", p:"BG-CM、面板、矩阵与分布式，优先形成标准条目。"},
+      {h:"项目中已验证的协议", p:"已在现场验证通过的设备，整理为可复用条目。"},
+      {h:"待接入的商用协议", p:"设计中将纳入成熟方案，具体名单以发布为准。"}
+    ]},
+    shot:SHOT("S7-01","系统截图","设备条目")},
+
+  /* 36 shotlist */
+  {t:"shotlist", kicker:"设备扩展", title:"启用验证与版本回退",
+    left:{cards:[
+      {h:"导入前", p:"仅存在于草案，不影响在线房间"},
+      {h:"导入后", p:"绑定至指定设备，不自动覆盖其他房间"},
+      {h:"验证", p:"下发开关或切换指令，确认状态回读"},
+      {h:"失败", p:"停用该项，房间恢复至上一可用版本。"}
+    ]},
+    shot:SHOT("S7-02","系统截图","验证结果")},
+
+  /* 37 divider */
+  {t:"divider", num:"09", title:"语音控制"},
+
+  /* 38 flow6 */
+  {t:"flow", kicker:"语音控制", title:"面向既有设备的语音控制", lead:"本章所述为设计中的方案。",
+    steps:[
+      {n:"01", h:"滤除噪声", d:"滤除无语音段的噪声"},
+      {n:"02", h:"唤醒", d:"唤醒房间界面"},
+      {n:"03", h:"转为文字", d:"转换为可处理的文本"},
+      {n:"04", h:"识别", d:"识别设备与动作"},
+      {n:"05", h:"执行", d:"作用于已经接入的设备"},
+      {n:"06", h:"语音反馈", d:"以语音反馈执行结果"}
+    ]},
+
+  /* 39 cmd */
+  {t:"cmd", kicker:"语音控制", title:"单指令多项空间操作",
+    voice:"打开三楼会议室的灯光，并放下幕布",
+    rows:[["灯光","打开","三楼会议室主灯"],["遮阳","放下","三楼会议室幕布"]]},
+
+  /* 40 shots2 */
+  {t:"shots2", kicker:"语音控制", title:"执行结果实时反馈", lead:"设备完成动作后，界面给出回复。",
+    shots:[SHOT("V8-01","演示视频","执行过程"), SHOT("S8-01","系统截图","界面回复")]},
+
+  /* 41 grid2 */
+  {t:"grid2", kicker:"语音控制", title:"操作边界与高风险确认",
+    cards:[
+      {h:"仅限已授权房间", p:"指令对应的房间，由当前界面与权限确定。"},
+      {h:"未定义操作不执行", p:"尚未定义的动作，返回无法执行。"},
+      {h:"全关与复位需确认", p:"全关、复位等操作，须经确认后执行。"},
+      {h:"保留执行记录", p:"记录语音内容、下发指令与执行结果。"}
+    ]},
+
+  /* 42 divider */
+  {t:"divider", num:"10", title:"现场交流"},
+
+  /* 43 grid2 feature */
+  {t:"grid2", kicker:"现场交流", title:"完整会议室解决方案",
+    cards:[
+      {h:"智能控制", p:"灯光、遮阳、音频、视频由同一界面控制；控制主机在房间内执行；规则与场景由平台下发。"},
+      {h:"会议预约", p:"BingMeeting。对接飞书、企微、钉钉、华为，以及 O365 / Exchange / Gmail。会议室使用现状：约三成需临时会议室，约三成预约后未使用，约一半会后仍空置。以上为会议室使用现状，并非某一客户的审计结果。"},
+      {h:"自带电脑开会", p:"MP-542、UC-511、Bingcast；支持 Teams、Zoom、Google Meet；使用自带电脑开会，信号仍经由房间系统。"},
+      {h:"网络视频", p:"NW 系列编码与解码；4K60 4:4:4，延迟小于 3 毫秒；键鼠可与视频同步切换。"}
+    ]},
+
+  /* 44 shotlist */
+  {t:"shotlist", kicker:"现场交流", title:"现场体验分区",
+    left:{cards:[
+      {h:"01 · 控制与面板", p:"控制主机与控制界面，演示照明与场景"},
+      {h:"02 · 会议预定", p:"预约会议室"},
+      {h:"03 · 界面与运维", p:"界面变更、持续运维与设备扩展"},
+      {h:"04 · 网络视频", p:"NW 编解码，展示时延与键鼠切换。"}
+    ]},
+    shot:SHOT("S9-01","系统截图","现场分区")},
+
+  /* 45 closing */
+  {t:"closing", html:`
+    <iframe class="embed-frame" src="https://d17600163482-creator.github.io/my-blocks/blocks/heat-word.html?embed=1" title="heat-word 组件背景" aria-hidden="true"></iframe>
+    <div class="brand-big anim">BINGETECH</div>
+    <div class="thanks anim">谢谢</div>
+    <div class="mail anim">sales@bingetech.com</div>
+    <div class="contacts">
+      <div class="card anim"><h3>新加坡</h3><p>5 Jalan Kilang Barat, Petro Centre #07-07<br>+65 6257 7968</p></div>
+      <div class="card anim"><h3>伦敦</h3><p>Unit 9, First Quarter, Blenheim Road, Epsom<br>+44 (0) 203 848 4760</p></div>
+      <div class="card anim"><h3>北京</h3><p>朝阳区北苑路金苑大厦 B 座 6 层<br>+86 13801042592</p></div>
+    </div>`}
+];
+
+/* ================= render ================= */
+const slideEl = document.getElementById("slide");
+const counter = document.getElementById("counter");
+const progress = document.getElementById("progress");
+let cur = 0;
+
+function esc(s){return String(s).replace(/</g,"&lt;")}
+
+function render(d){
+  let h = "";
+  switch(d.t){
+    case "cover": h = d.html; break;
+    case "closing": h = d.html; break;
+    case "divider":
+      h = `<div class="divider">
+        <div class="num anim">${d.num}</div>
+        <div class="d-title anim">${d.title}</div>
+        <div class="d-line anim"></div>
+      </div>`; break;
+    case "agenda": h = d.html; break;
+    case "stats":
+      h = `<div class="kicker anim">${d.kicker}</div>
+        <h1 class="title anim">${d.title}</h1>
+        ${d.intro.map(p=>`<p class="lead anim">${p}</p>`).join("")}
+        <div class="stats">
+          ${d.stats.map(s=>`<div class="stat anim">
+            <div class="num" data-num="${s.num}" data-suffix="${s.suffix}">${s.num}${s.suffix}</div>
+            <div class="lab">${s.lab}</div><div class="sub">${s.sub}</div>
+          </div>`).join("")}
+        </div>
+        <p class="note anim">${d.note}</p>`; break;
+    case "products":
+      h = `<div class="kicker anim">${d.kicker}</div>
+        <h1 class="title anim">${d.title}</h1>
+        <div class="products">
+          ${d.products.map(p=>`<div class="card product anim">
+            <div class="ph"><img src="${p.img}" alt="${p.name}"></div>
+            <h3>${p.name}</h3>
+            <div class="row"><div class="rt">特点</div><p>${p.feat}</p></div>
+            <div class="row"><div class="rt">适用场景</div><p>${p.scene}</p></div>
+          </div>`).join("")}
+        </div>
+        <div class="pills">${d.pills.map(x=>`<div class="pill anim">${x}</div>`).join("")}</div>`; break;
+    case "grid2":
+      h = `<div class="kicker anim">${d.kicker}</div>
+        <h1 class="title anim">${d.title}</h1>
+        ${d.lead?`<p class="lead anim">${d.lead}</p>`:""}
+        <div class="grid g2">${d.cards.map(c=>`<div class="card anim"><h3>${c.h}</h3><p>${c.p}</p></div>`).join("")}</div>
+        ${d.note?`<p class="note anim">${d.note}</p>`:""}`; break;
+    case "cards":
+      h = `<div class="kicker anim">${d.kicker}</div>
+        <h1 class="title anim">${d.title}</h1>
+        <div class="grid g5">${d.cards.map(c=>`<div class="card anim"><h3>${c.h}</h3><p>${c.p}</p></div>`).join("")}</div>`; break;
+    case "split":
+      h = `<div class="kicker anim">${d.kicker}</div>
+        <h1 class="title anim">${d.title}</h1>
+        <div class="split">
+          <div class="shot anim"><span class="st-kind">实物照片</span><img src="${d.img}" style="max-height:300px;max-width:86%;object-fit:contain" alt="控制屏"></div>
+          <div class="cards">${d.cards.map(c=>`<div class="card anim">${c}</div>`).join("")}</div>
+        </div>`; break;
+    case "flow":
+      h = `<div class="kicker anim">${d.kicker}</div>
+        <h1 class="title anim">${d.title}</h1>
+        ${d.lead?`<p class="lead anim">${d.lead}</p>`:""}
+        <div class="flow">
+          ${d.steps.map((s,i)=>`
+            <div class="fstep anim"><div class="idx">${s.n}</div><div class="fn">${s.h}</div><div class="fd">${s.d}</div></div>
+            ${i<d.steps.length-1?`<div class="farrow anim">↓</div>`:""}`).join("")}
+        </div>
+        ${d.note?`<p class="note anim">${d.note}</p>`:""}`; break;
+    case "shotlist":
+      var left = "";
+      if(d.left.cards) left = d.left.cards.map(c=>`<div class="mini anim"><h4>${c.h}</h4><p>${c.p}</p></div>`).join("");
+      if(d.left.chips) left = `<div class="anim" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">${d.left.chips.map(c=>`<div class="mini" style="text-align:center;font-weight:700">${c}</div>`).join("")}</div><p class="note anim">${d.left.note}</p>`;
+      h = `<div class="kicker anim">${d.kicker}</div>
+        <h1 class="title anim">${d.title}</h1>
+        ${d.lead?`<p class="lead anim">${d.lead}</p>`:""}
+        <div class="shotlist"><div class="left">${left}</div><div class="anim">${d.shot}</div></div>`; break;
+    case "cases":
+      h = `<div class="kicker anim">${d.kicker}</div>
+        <h1 class="title anim">${d.title}</h1>
+        <div class="cases">${d.cases.map(c=>`<div class="case anim">
+          <div class="ch">${c.h}</div>
+          <blockquote>${c.quote}</blockquote>
+          ${c.attr?`<div class="attr">${c.attr}</div>`:""}
+          ${c.tags.length?`<div class="tags">${c.tags.map(t=>`<span>${t}</span>`).join("")}</div>`:""}
+          ${c.shot}
+        </div>`).join("")}</div>`; break;
+    case "shots2":
+      h = `<div class="kicker anim">${d.kicker}</div>
+        <h1 class="title anim">${d.title}</h1>
+        ${d.lead?`<p class="lead anim">${d.lead}</p>`:""}
+        <div class="grid g2" style="flex:1;margin-top:28px">${d.shots.map(s=>`<div class="anim">${s}</div>`).join("")}</div>`; break;
+    case "three":
+      h = `<div class="kicker anim">${d.kicker}</div>
+        <h1 class="title anim">${d.title}</h1>
+        ${d.lead?`<p class="lead anim">${d.lead}</p>`:""}
+        <div class="three">${d.cols.map(c=>`<div class="card anim"><div class="hnum">${c.n}</div><h3>${c.h}</h3><ul>${c.items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("")}</div>`; break;
+    case "twocol":
+      h = `<div class="kicker anim">${d.kicker}</div>
+        <h1 class="title anim">${d.title}</h1>
+        <div class="twocol">${d.cols.map(c=>`<div class="col anim"><h3>${c.h}</h3><ul>${c.items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("")}</div>`; break;
+    case "ops":
+      h = `<div class="kicker anim">${d.kicker}</div>
+        <h1 class="title anim">${d.title}</h1>
+        <p class="lead anim">${d.lead}</p>
+        <div class="grid g4" style="margin-top:26px">${d.cards.map(c=>`<div class="card anim"><div class="hnum" style="font-size:13px;color:var(--mute);font-weight:700;margin-bottom:8px">${c.n}</div><h3>${c.h}</h3><p>${c.p}</p></div>`).join("")}</div>
+        <div class="grid g3" style="margin-top:22px;flex:1">${d.shots.map(s=>`<div class="anim">${s}</div>`).join("")}</div>`; break;
+    case "cmd":
+      h = `<div class="kicker anim">${d.kicker}</div>
+        <h1 class="title anim">${d.title}</h1>
+        <div class="cmd">
+          <div class="voice anim"><div class="mic">◉</div><div class="vt">“${d.voice}”</div></div>
+          <table><thead><tr><th>设备</th><th>动作</th><th>对象</th></tr></thead>
+          <tbody>${d.rows.map(r=>`<tr class="anim">${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>
+        </div>`; break;
+  }
+  slideEl.innerHTML = h;
+  slideEl.className = "slide active layout-" + d.t;
+  CoverWake.sync(d.t);
+  // stagger delays
+  const anims = slideEl.querySelectorAll(".anim");
+  anims.forEach((el,i)=>{ el.style.transitionDelay = (i*0.06)+"s"; });
+  // count up
+  slideEl.querySelectorAll(".num[data-num]").forEach(el=>countUp(el));
+  initTilt();
+}
+
+/* tilt card — 移植自组件库 tilt 块的弹簧倾斜物理 */
+function initTilt(){
+  const els = slideEl.querySelectorAll(".card");
+  els.forEach(el=>{
+    const target={x:0,y:0,on:0}, cur={x:0,y:0,on:0}, vel={x:0,y:0,on:0};
+    let raf=0,last=0;
+    const K=50,C=2*Math.sqrt(50)*1.1,TILT=6;
+    const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+    function kick(){ if(!raf){last=performance.now();raf=requestAnimationFrame(step);} }
+    function step(now){
+      const dt=Math.min(0.032,(now-last)/1000)||0.016; last=now;
+      let settled=true;
+      ["x","y","on"].forEach(k=>{
+        const force=(target[k]-cur[k])*K-vel[k]*C;
+        vel[k]+=force*dt; cur[k]+=vel[k]*dt;
+        if(Math.abs(target[k]-cur[k])<0.0015&&Math.abs(vel[k])<0.02){cur[k]=target[k];vel[k]=0;}else settled=false;
+      });
+      draw();
+      raf=settled?0:requestAnimationFrame(step);
+    }
+    function draw(){
+      const w=cur.on;
+      el.style.transform=`perspective(800px) rotateX(${(-cur.y*TILT).toFixed(3)}deg) rotateY(${(cur.x*TILT).toFixed(3)}deg) translateZ(${(-14*w).toFixed(1)}px)`;
+    }
+    el.addEventListener("pointermove",e=>{
+      const r=el.getBoundingClientRect();
+      target.x=clamp((e.clientX-r.left)/r.width*2-1,-1,1);
+      target.y=clamp((e.clientY-r.top)/r.height*2-1,-1,1);
+      target.on=1; kick();
+    });
+    el.addEventListener("pointerout",e=>{
+      const rt=e.relatedTarget; if(!rt||!el.contains(rt)){target.on=0;target.x=0;target.y=0;kick();}
+    });
+    el.addEventListener("pointercancel",()=>{target.on=0;target.x=0;target.y=0;kick();});
+  });
+}
+
+
+function countUp(el){
+  const raw = el.dataset.num;
+  if(/[A-Za-z]/.test(raw)){ el.textContent = raw+el.dataset.suffix; return; }
+  const target = parseInt(raw,10); const suffix = el.dataset.suffix||"";
+  const t0 = performance.now(), dur = 900;
+  function tick(t){
+    const k = Math.min(1,(t-t0)/dur);
+    const e = 1-Math.pow(1-k,3);
+    el.textContent = Math.round(target*e)+suffix;
+    if(k<1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- 封面：logo 形状交互式点阵（移植自组件库 ascii-wake） ---------- */
+const CoverWake = (() => {
+  const W = 1500, H = 520;
+  const P_THRESH = 0.04, RING_LIFE = 2.2;
+  const FONT = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace';
+  const GLYPHS = {
+    Blocks:  [" ", "·", "░", "▒", "▓", "█"],
+    Classic: [" ", ".", ":", "-", "=", "+", "*", "#", "%", "@"]
+  };
+  const params = { glyphs:"Blocks", reach:70, trail:1.2, pull:40, size:14 };
+  const LOGO_URL = "https://d17600163482-creator.github.io/my-blocks/assets/logo.svg";
+
+  let canvas=null, ctx=null, st=null, shapeImageData=null, raf=0;
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  function hash(seed,tick){
+    let n=(seed*374761393+tick*668265263)|0;
+    n=Math.imul(n^(n>>>13),1274126177);
+    return ((n^(n>>>16))>>>0)/4294967296;
+  }
+
+  function rasterize(cb){
+    const img=new Image(); img.crossOrigin="anonymous";
+    img.onload=()=>{
+      const mc=document.createElement("canvas"); mc.width=W; mc.height=H;
+      const mg=mc.getContext("2d"); mg.clearRect(0,0,W,H);
+      const ir=img.width/img.height, cr=W/H; let dw,dh;
+      if(ir>cr){dw=W;dh=W/ir;}else{dh=H;dw=H*ir;}
+      mg.drawImage(img,(W-dw)/2,(H-dh)/2,dw,dh);
+      shapeImageData=mg.getImageData(0,0,W,H); cb();
+    };
+    img.onerror=()=>{shapeImageData=null;cb();};
+    img.src=LOGO_URL;
+  }
+
+  function buildGrid(){
+    const ratio=Math.min(2,window.devicePixelRatio||1);
+    st.ratio=ratio;
+    canvas.width=Math.round(W*ratio); canvas.height=Math.round(H*ratio);
+    st.ch=params.size*0.82; st.cw=params.size*0.62;
+    st.cols=Math.floor(W/st.cw-0.5); st.rows=Math.floor(H/st.ch);
+    st.font="500 "+params.size+"px "+FONT;
+    st.heat=new Float32Array(st.cols*st.rows);
+    st.mask=new Float32Array(st.cols*st.rows);
+    st.ox=(W-st.cols*st.cw)/2; st.oy=(H-st.rows*st.ch)/2;
+    for(let r=0;r<st.rows;r++){
+      for(let c=0;c<st.cols;c++){
+        const idx=r*st.cols+c;
+        if(shapeImageData){
+          const px=Math.round(st.ox+(c+0.5+(r&1)*0.5)*st.cw);
+          const py=Math.round(st.oy+(r+0.5)*st.ch);
+          st.mask[idx]=shapeImageData.data[(py*W+px)*4+3]>128?1:0;
+        } else st.mask[idx]=0;
+      }
+    }
+  }
+
+  function reachRadius(){return 12+clamp(params.reach,0,100)/100*58;}
+
+  function stamp(x,y,rad,amt){
+    x-=st.ox; y-=st.oy;
+    const c0=Math.max(0,Math.floor((x-rad)/st.cw)), c1=Math.min(st.cols-1,Math.ceil((x+rad)/st.cw));
+    const r0=Math.max(0,Math.floor((y-rad)/st.ch)), r1=Math.min(st.rows-1,Math.ceil((y+rad)/st.ch));
+    const r2=rad*rad;
+    for(let r=r0;r<=r1;r++){
+      const sy=(r+0.5)*st.ch-y;
+      for(let c=c0;c<=c1;c++){
+        const sx=(c+0.5)*st.cw-x, q=(sx*sx+sy*sy)/r2;
+        if(q>=1) continue;
+        const qq=1-q, idx=r*st.cols+c;
+        st.heat[idx]=Math.min(1,st.heat[idx]+amt*qq*qq);
+      }
+    }
+  }
+
+  function render(){
+    if(!ctx||!st||!st.cols) return;
+    ctx.setTransform(st.ratio,0,0,st.ratio,0,0);
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle="#17181a";
+    const dotR=Math.min(st.cw,st.ch)*0.44;
+    ctx.font=st.font; ctx.textAlign="center"; ctx.textBaseline="middle";
+    const glyphArr=GLYPHS[params.glyphs], gmax=glyphArr.length-1;
+    const pull=clamp(params.pull,0,100)/100*st.near;
+    const rad=reachRadius(), f=rad*2, h=f*f, b=rad*rad;
+    const rings=st.rings.map(e=>{
+      const t=e.t/RING_LIFE, n=1-Math.pow(1-t,3);
+      return {x:e.x,y:e.y,R:8+n*260,amp:0.6*(1-t)*(1-t)*Math.min(1,t*6)};
+    });
+    for(let r=0;r<st.rows;r++){
+      for(let c=0;c<st.cols;c++){
+        const idx=r*st.cols+c, d=st.mask[idx];
+        if(d<=0) continue;
+        const px=st.ox+(c+0.5+(r&1)*0.5)*st.cw, py=st.oy+(r+0.5)*st.ch;
+        let m=st.heat[idx];
+        if(st.near>0.002){
+          const q=((px-st.hx)*(px-st.hx)+(py-st.hy)*(py-st.hy))/b;
+          if(q<1) m=Math.max(m,0.95*st.near*(1-q)*(1-q));
+        }
+        for(let k=0;k<rings.length;k++){
+          const ring=rings[k], t=(Math.hypot(px-ring.x,py-ring.y)-ring.R)/24;
+          if(t>-2.5&&t<2.5) m+=ring.amp*Math.exp(-t*t);
+        }
+        m*=0.55+0.45*d;
+        let level=Math.min(1,m)*gmax+0.5;
+        if(m>P_THRESH) level+=(hash(idx,st.deal)-0.5)*1.6*Math.min(1,m*2);
+        const v=clamp(Math.floor(level),1,gmax);
+        const dx=st.hx-px, dy=st.hy-py; let outX=px, outY=py;
+        if(pull>0.002){
+          const rr=dx*dx+dy*dy;
+          if(rr<h){
+            const e=1-rr/h, dist=Math.sqrt(rr)||1;
+            const off=Math.min(dist*0.6,14*pull*e*e);
+            outX+=dx/dist*off; outY+=dy/dist*off;
+          }
+        }
+        if(m<=P_THRESH||v===1){
+          ctx.beginPath();
+          ctx.arc(outX,outY,Math.max(0.45,dotR*Math.sqrt(d)),0,Math.PI*2);
+          ctx.fill(); continue;
+        }
+        ctx.fillText(glyphArr[v],outX,outY);
+      }
+    }
+  }
+
+  function loop(){
+    if(raf) return;
+    let last=performance.now();
+    function frame(now){
+      const dt=Math.min(0.05,(now-last)/1000); last=now;
+      const cool=Math.exp(-dt*3/Math.max(0.1,params.trail));
+      let maxHeat=0;
+      for(let i=0;i<st.heat.length;i++){
+        const n=st.heat[i]*cool; st.heat[i]=n<0.003?0:n;
+        if(n>maxHeat) maxHeat=n;
+      }
+      st.rings=st.rings.filter(e=>{e.t+=dt;return e.t<RING_LIFE;});
+      st.near+=((+!!st.inside)-st.near)*(1-Math.pow(0.004,dt));
+      st.tick+=dt;
+      if(st.tick>0.07){st.tick=0;st.deal++;}
+      render();
+      const settled=maxHeat===0&&!st.rings.length&&Math.abs((+!!st.inside)-st.near)<0.004;
+      raf=settled?0:requestAnimationFrame(frame);
+    }
+    raf=requestAnimationFrame(frame);
+  }
+
+  function toLocal(e){
+    const rect=canvas.getBoundingClientRect(), scale=rect.width/W;
+    return {x:(e.clientX-rect.left)/scale, y:(e.clientY-rect.top)/scale};
+  }
+  function onEnter(e){ st.lx=NaN; onMove(e); }
+  function onMove(e){
+    const p=toLocal(e), rad=reachRadius();
+    if(isNaN(st.lx)){st.lx=p.x;st.ly=p.y;}
+    const dist=Math.hypot(p.x-st.lx,p.y-st.ly), steps=Math.max(1,Math.ceil(dist/(rad/3)));
+    for(let i=1;i<=steps;i++){
+      const a=i/steps;
+      stamp(st.lx+(p.x-st.lx)*a, st.ly+(p.y-st.ly)*a, rad, 0.5);
+    }
+    st.lx=p.x; st.ly=p.y; st.hx=p.x; st.hy=p.y; st.inside=true; loop();
+  }
+  function onLeave(){ st.inside=false; st.lx=NaN; loop(); }
+  function onDown(e){
+    const p=toLocal(e); st.rings.push({x:p.x,y:p.y,t:0}); loop();
+  }
+
+  function bind(){
+    canvas.addEventListener("pointerenter",onEnter);
+    canvas.addEventListener("pointermove",onMove);
+    canvas.addEventListener("pointerleave",onLeave);
+    canvas.addEventListener("pointerdown",onDown);
+  }
+  function unbind(){
+    if(!canvas) return;
+    canvas.removeEventListener("pointerenter",onEnter);
+    canvas.removeEventListener("pointermove",onMove);
+    canvas.removeEventListener("pointerleave",onLeave);
+    canvas.removeEventListener("pointerdown",onDown);
+  }
+
+  function init(){
+    destroy();
+    canvas=document.getElementById("coverWake");
+    if(!canvas) return;
+    ctx=canvas.getContext("2d");
+    st={cols:0,rows:0,cw:0,ch:0,ox:0,oy:0,heat:null,mask:null,hx:-999,hy:-999,lx:NaN,ly:NaN,near:0,inside:false,rings:[],deal:0,tick:0,ratio:1};
+    rasterize(()=>{ if(st){buildGrid();render();} });
+    bind();
+  }
+  function destroy(){
+    unbind();
+    cancelAnimationFrame(raf); raf=0;
+    shapeImageData=null; st=null; canvas=null; ctx=null;
+  }
+  function sync(t){ t==="cover" ? init() : destroy(); }
+  return {sync, destroy};
+})();
+
+function go(n){
+  cur = Math.max(0, Math.min(SLIDES.length-1, n));
+  render(SLIDES[cur]);
+  slideEl.classList.add("active");
+  counter.textContent = (cur+1)+" / "+SLIDES.length;
+  progress.style.width = ((cur+1)/SLIDES.length*100)+"%";
+  history.replaceState(null,"","#/"+(cur+1));
+}
+
+document.getElementById("prev").onclick = ()=>go(cur-1);
+document.getElementById("next").onclick = ()=>go(cur+1);
+document.addEventListener("keydown",e=>{
+  if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==="Home"){go(0)} else if(e.key==="End"){go(SLIDES.length-1)}
+});
+
+/* fit stage */
+function fit(){
+  const s = Math.min(innerWidth/1920, innerHeight/1080);
+  document.getElementById("stage").style.transform = `scale(${s})`;
+}
+addEventListener("resize", fit); fit();
+
+/* init from hash */
+const m = location.hash.match(/\d+/);
+go(m?Math.max(1,parseInt(m[0],10))-1:0);
+</script>
+</body>
+</html>

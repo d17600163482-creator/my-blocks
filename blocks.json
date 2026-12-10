@@ -7,6 +7,27 @@
   "updated": "2026-12-10",
   "blocks": [
     {
+      "id": "testimonial-wall",
+      "name": "Testimonial wall",
+      "category": "动效",
+      "tags": [
+        "testimonial",
+        "marquee",
+        "infinite-scroll",
+        "3d",
+        "评价墙",
+        "客户"
+      ],
+      "desc": "客户评价滚动墙（16:9 视频版式）：黑底上一张米白圆角纸面，顶部 BINGE TECH 标 + 运行中空间数，左侧大标题「他们把整栋楼的设备交给了一张图 / 客户原话」；中间两排评价卡反向循环滚动——上排向左、下排向右，各自无缝首尾相接，整排做轻微 3D 倾斜（上排前倾 11°、下排后倾 9° 并后退 30px）形成纵深，左右两端用遮罩淡出。每张卡是引号包裹的客户原话 + 首字母色块头像 + 姓名 + 公司职位。滚轮可给两排加速（带阻尼回落）、悬停自动减速、按住可手动拨动拖动。1600×900 设计尺寸，等比缩放到窗口。",
+      "page": "blocks/testimonial-wall.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/testimonial-wall.html",
+      "params": {
+        "embed": "1 嵌入模式（去投影）",
+        "speed": "滚动速度倍率，默认 1"
+      },
+      "size_hint": "1600×900（16:9），按窗口等比缩放；1920×1080 录制即 1:1 无黑边"
+    },
+    {
       "id": "space-3d",
       "name": "Space 3D",
       "category": "数据可视化",
