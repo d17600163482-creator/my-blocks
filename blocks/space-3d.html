@@ -44,11 +44,12 @@
   .user .ex{margin-left:auto;width:15px;height:15px;color:#9a9ea6}
 
   /* ================= 主区 ================= */
-  .main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
-  .topbar{padding:18px 26px 10px;display:flex;flex-direction:column;gap:14px;position:relative;z-index:6}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
+  .topbar{position:absolute;left:0;right:356px;top:0;padding:18px 26px 10px;display:flex;flex-direction:column;gap:14px;z-index:6;pointer-events:none}
+  .topbar h1,.topbar .corner,.topbar .selects{pointer-events:auto}
   .topbar h1{margin:0;font-size:25px;font-weight:600;letter-spacing:-.02em}
   .topbar h1 span{font-weight:600}
-  .topbar .corner{position:absolute;right:22px;top:20px;display:flex;gap:8px;align-items:center}
+  .topbar .corner{position:absolute;right:14px;top:20px;display:flex;gap:8px;align-items:center}
   .iconbtn{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:4px;display:grid;place-items:center;
     color:#5b6068;cursor:pointer;transition:background .15s,border-color .15s}
   .iconbtn:hover{background:#f7f7f8;border-color:#e2e3e6}
@@ -60,7 +61,7 @@
   .sel:hover{border-color:#dcdde0;background:#fcfcfc}
   .sel svg{width:13px;height:13px;color:#9a9ea6}
 
-  .stage{flex:1;min-height:0;position:relative;margin:0 18px 18px;border-radius:10px;overflow:hidden;
+  .stage{position:absolute;inset:0;overflow:hidden;
     background:
       radial-gradient(120% 100% at 50% 0%,#ffffff 0%,#fcfcfa 45%,#f7f7f3 100%);
   }
@@ -71,7 +72,7 @@
   .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 
   /* 楼层选择 */
-  .floors{position:absolute;left:18px;top:16px;display:flex;flex-direction:column;gap:8px;z-index:5}
+  .floors{position:absolute;left:18px;top:146px;display:flex;flex-direction:column;gap:8px;z-index:7}
   .floors button{width:38px;height:38px;border-radius:6px;border:1px solid #eaeaea;background:#ffffff;
     color:#6d7178;font:inherit;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 16px -10px rgba(20,26,40,.35);
     transition:all .18s cubic-bezier(.22,1,.36,1)}
@@ -81,7 +82,7 @@
   .floors .ico{width:38px;height:38px;display:grid;place-items:center;color:#b4b8be;margin-bottom:2px}
   .floors .ico svg{width:20px;height:20px}
 
-  .zoom{position:absolute;right:16px;top:16px;z-index:5;width:30px;height:30px;border-radius:4px;border:1px solid var(--line);
+  .zoom{position:absolute;right:calc(342px + 30px);top:18px;z-index:7;width:30px;height:30px;border-radius:4px;border:1px solid var(--line);
     background:rgba(255,255,255,.85);display:grid;place-items:center;color:#5b6068;cursor:pointer}
   .zoom svg{width:15px;height:15px}
 
@@ -92,7 +93,7 @@
   .tip i{font-style:normal;color:#9aa3b2}
 
   /* 底部浮层 */
-  .bottom{position:absolute;left:16px;right:16px;bottom:14px;z-index:6;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+  .bottom{position:absolute;left:16px;right:calc(342px + 30px);bottom:16px;z-index:6;display:flex;flex-direction:column;gap:9px;pointer-events:none}
   .bottom .card{pointer-events:auto}
   .card{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border:1px solid rgba(236,236,238,.9);border-radius:8px;
     box-shadow:0 20px 40px -26px rgba(20,26,40,.4)}
@@ -111,9 +112,10 @@
   .chart .axis{display:flex;justify-content:space-between;margin-top:2px;color:#9a9ea6;font-size:9px}
 
   /* ================= 右侧面板 ================= */
-  .right{width:342px;flex:none;border-left:1px solid var(--line);padding:14px 14px 0;display:flex;flex-direction:column;gap:12px;
-    background:#fff;overflow:hidden}
-  .right .card{padding:14px 16px;box-shadow:none;border:1px solid var(--line);background:#fff}
+  .right{position:absolute;right:14px;top:16px;bottom:16px;width:342px;z-index:8;display:flex;flex-direction:column;gap:12px;
+    background:transparent;pointer-events:none;overflow:hidden}
+  .right .card{padding:14px 16px;pointer-events:auto;background:rgba(255,255,255,.93);backdrop-filter:blur(12px);
+    border:1px solid rgba(233,233,236,.95);box-shadow:0 22px 48px -32px rgba(20,26,40,.45)}
   .right h3{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:-.01em}
   .grid2{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line2);margin:0 -4px}
   .grid2>div{padding:11px 6px 12px 4px;border-bottom:1px solid var(--line2)}
@@ -454,7 +456,7 @@
   camera.position.set(CX,CY,CZ);
 
   var controls=new THREE.OrbitControls(camera,renderer.domElement);
-  controls.target.set(2,5.4,0);
+  controls.target.set(2.6,5.4,0);
   controls.enableDamping=true; controls.dampingFactor=0.07;
   controls.enablePan=false;
   controls.minPolarAngle=0.16; controls.maxPolarAngle=0.94;
@@ -813,9 +815,9 @@
     // 相机跟随：楼层越高，机位越远
     var f=floors.find(function(x){return x.data.id===id;});
     var idx=floors.indexOf(f);
-    targetY=5.2+0.55*floors.indexOf(f);
-    tgtGoal.set(2.0,targetY,0);
-    camGoal.copy(tgtGoal).add(DIR.clone().multiplyScalar(parseFloat(QS.get('dist')||86)));
+    targetY=4.6+2.4*floors.indexOf(f);
+    tgtGoal.set(2.6,targetY,0);
+    camGoal.copy(tgtGoal).add(DIR.clone().multiplyScalar(parseFloat(QS.get('dist')||114)));
   }
   floorBtns.forEach(function(b){ b.addEventListener('click',function(){ setFloor(b.dataset.f); }); });
 
@@ -831,7 +833,7 @@
     var r=stage.getBoundingClientRect();
     renderer.setSize(r.width,r.height,false);
     camera.aspect=r.width/r.height;
-    camera.setViewOffset(r.width,r.height,0,150,r.width,r.height);
+    camera.setViewOffset(r.width,r.height,0,120,r.width,r.height);
     camera.updateProjectionMatrix();
   }
   window.addEventListener('resize',resize);
