@@ -7,6 +7,26 @@
   "updated": "2026-12-10",
   "blocks": [
     {
+      "id": "story-carousel",
+      "name": "Story carousel",
+      "category": "交互",
+      "tags": [
+        "carousel",
+        "video-card",
+        "testimonial",
+        "3d-queue",
+        "客户故事",
+        "16:9"
+      ],
+      "desc": "客户故事视频卡片轮播（16:9 视频版式）：五张竖版采访卡片按与当前项的距离排队——中间一张放大并在右侧展开信息面板（姓名、身份、三项指标、「预约演示」按钮），左右两张缩小露出姓名与播放键，更远的卡片移出画面。点击任意卡片、底部箭头、圆点或按方向键切换，卡片的位置与尺寸用同一条缓动曲线补位，首尾环绕时直接瞬移不横穿画面；支持按住拖动拨动、触控板横滑翻页。当前卡模拟播放：画面缓慢推近、底部进度条走动，可暂停 / 静音，空格键也可暂停。人物与文案为虚构占位，图片在 assets/pilot-*.jpg，换内容只改脚本顶部的 DATA 数组。",
+      "page": "blocks/story-carousel.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/story-carousel.html",
+      "params": {
+        "i": "初始展示第几条，从 0 开始，默认 0"
+      },
+      "size_hint": "1600×900（16:9），按窗口等比缩放；1920×1080 录制即 1:1"
+    },
+    {
       "id": "testimonial-wall",
       "name": "Testimonial wall",
       "category": "动效",

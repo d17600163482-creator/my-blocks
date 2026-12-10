@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>客户故事 · 视频卡片轮播</title>
+<style>
+  :root{
+    --bg:#f5f4f1; --ink:#141414; --mute:#7c7c78; --dark:#1a1a1a; --line:#e6e4df;
+    --E:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+    font-family:"Inter","Helvetica Neue",-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+  .stage{position:relative;width:1600px;height:900px;flex:none;transform-origin:center center}
+
+  /* 标题 */
+  .head{position:absolute;left:60px;right:60px;top:42px;display:flex;align-items:flex-end;gap:20px;z-index:3}
+  .eyebrow{display:block;font-size:12px;letter-spacing:.16em;color:var(--mute);margin-bottom:10px}
+  .head h2{margin:0;font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
+  .hint{margin-left:auto;margin-bottom:4px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);white-space:nowrap}
+  .hint kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border:1px solid var(--line);border-radius:5px;
+    background:#fff;font:inherit;font-size:12px;color:#555}
+
+  /* 卡片轨道 */
+  .track{position:absolute;inset:0;z-index:1;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+  .track.drag{cursor:grabbing}
+  .item{position:absolute;left:0;top:0;display:flex;background:var(--dark);border-radius:24px;overflow:hidden;
+    box-shadow:0 30px 60px -34px rgba(20,20,20,.45);
+    transition:left .64s var(--E),top .64s var(--E),width .64s var(--E),height .64s var(--E),opacity .4s ease}
+  .item.tp0{transition:none}
+  .thumb{position:relative;flex:1;min-width:0;overflow:hidden;background:#0d0d0d}
+  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+    transform-origin:50% 40%;transition:filter .5s ease}
+  .item.on.playing img{animation:kb 16s ease-in-out infinite alternate}
+  @keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.09) translate(-1.2%,-1.6%)}}
+  .thumb::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(to top,rgba(0,0,0,.72) 0%,rgba(0,0,0,.18) 26%,rgba(0,0,0,0) 46%);
+    transition:opacity .4s ease}
+  .item.on .thumb::after{opacity:.55}
+
+  /* 非当前卡：播放键 + 姓名 */
+  .cap{position:absolute;left:26px;right:26px;bottom:26px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+    color:#fff;transition:opacity .35s ease,transform .5s var(--E)}
+  .item.on .cap{opacity:0;transform:translateY(8px);pointer-events:none}
+  .play{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);
+    display:grid;place-items:center;margin-bottom:6px;backdrop-filter:blur(6px);transition:transform .25s var(--E),background .25s}
+  .play svg{width:14px;height:14px;margin-left:2px}
+  .item:hover .play{background:rgba(255,255,255,.3);transform:scale(1.06)}
+  .cap b{font-size:23px;font-weight:600;letter-spacing:-.01em;line-height:1.1}
+  .cap span{font-size:14px;color:rgba(255,255,255,.72)}
+
+  /* 当前卡：播放控制 */
+  .vctl{position:absolute;left:24px;right:24px;bottom:22px;display:flex;align-items:center;gap:16px;color:#fff;
+    opacity:0;transition:opacity .35s ease;pointer-events:none}
+  .item.on .vctl{opacity:1;pointer-events:auto}
+  .vctl .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+  .vctl .ic svg{width:13px;height:13px}
+  .rail{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
+  .rail i{display:block;height:100%;width:0;background:#fff;border-radius:2px}
+
+  /* 当前卡：右侧信息面板 */
+  .panel{width:0;opacity:0;flex:none;overflow:hidden;color:#fff;
+    transition:width .64s var(--E),opacity .45s ease}
+  .item.on .panel{width:318px;opacity:1}
+  .pin{width:318px;height:100%;padding:34px 30px 30px;display:flex;flex-direction:column}
+  .pin h3{margin:0;font-size:29px;line-height:1.12;font-weight:600;letter-spacing:-.01em}
+  .pin .bio{margin:9px 0 0;font-size:14px;line-height:1.5;color:#a8a8a4}
+  .pin .sp{flex:1;min-height:14px}
+  .metric{padding:15px 0 14px;border-top:1px solid rgba(255,255,255,.13)}
+  .metric:last-of-type{border-bottom:1px solid rgba(255,255,255,.13)}
+  .metric label{display:block;font-size:13px;color:#9c9c98;margin-bottom:7px}
+  .metric b{display:block;font-size:25px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .insp{margin:22px 0 12px;font-size:13px;color:#9c9c98}
+  .cta{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 7px 0 18px;border-radius:24px;
+    border:1px solid rgba(255,255,255,.32);font-size:15px;color:#fff;transition:background .25s,border-color .25s}
+  .cta:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.6)}
+  .cta .ar{width:34px;height:34px;border-radius:50%;background:#fff;color:#141414;display:grid;place-items:center}
+  .cta .ar svg{width:13px;height:13px}
+
+  /* 底部翻页器 */
+  .ctrl{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:14px;
+    height:54px;padding:0 9px;border-radius:27px;background:#fff;border:1px solid var(--line);
+    box-shadow:0 14px 34px -22px rgba(20,20,20,.35)}
+  .arw{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#3a3a3a;transition:background .2s}
+  .arw:hover{background:#f0efeb}
+  .arw svg{width:14px;height:14px}
+  .dots{display:flex;align-items:center;gap:7px}
+  .dots button{width:6px;height:6px;border-radius:3px;background:#c9c7c1;transition:width .35s var(--E),background .3s}
+  .dots button.on{width:22px;background:#141414}
+
+  @media (prefers-reduced-motion:reduce){.item,.panel,.cap,.vctl{transition:none}.item.on.playing img{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <header class="head">
+    <div>
+      <span class="eyebrow">客户故事</span>
+      <h2>下一座会思考的楼，正由他们建起来。</h2>
+    </div>
+    <span class="hint">拖动卡片或按 <kbd>←</kbd><kbd>→</kbd> 切换</span>
+  </header>
+
+  <div class="track" id="track"></div>
+
+  <div class="ctrl">
+    <button class="arw" data-go="-1" aria-label="上一个">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg>
+    </button>
+    <div class="dots" id="dots"></div>
+    <button class="arw" data-go="1" aria-label="下一个">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ====== 数据：换成真实客户时只改这里（img 为 4:5 竖版采访截图或视频封面）======
+  var DATA = [
+    {n:'陈屹川', b:'甲级写字楼 · 运营负责人',      m:[['接入设备','1,284'],['在管面积','6.2 万㎡'],['合作起始','2024.03']], img:'../assets/pilot-1.jpg'},
+    {n:'周子谦', b:'科技园区 · 物业总经理',        m:[['接入设备','2,431'],['在管面积','11.8 万㎡'],['合作起始','2023.11']], img:'../assets/pilot-2.jpg'},
+    {n:'顾北辰', b:'连锁办公 · 设施总监',          m:[['接入设备','864'],['在管面积','3.5 万㎡'],['合作起始','2025.06']],   img:'../assets/pilot-3.jpg'},
+    {n:'沈明远', b:'商业综合体 · 工程总监',        m:[['接入设备','3,107'],['在管面积','15.4 万㎡'],['合作起始','2024.09']], img:'../assets/pilot-4.jpg'},
+    {n:'苏晚晴', b:'企业总部楼 · 行政经理',        m:[['接入设备','526'],['在管面积','1.9 万㎡'],['合作起始','2025.01']],   img:'../assets/pilot-5.jpg'}
+  ];
+
+  // ====== 版式：1600×900 舞台内，卡片按“离当前项的距离”排队 ======
+  var Y0 = 140;                                  // 当前卡顶边
+  var POS = {                                    // [left, top, width, height]
+    0:[422, Y0, 756, 664],
+    1:[1200, Y0+32, 350, 600],  '-1':[50, Y0+32, 350, 600],
+    2:[1660, Y0+72, 300, 520],  '-2':[-360, Y0+72, 300, 520]
+  };
+  var DUR = 32;                                  // 单条“视频”时长（秒），进度条走完循环
+
+  var stage=document.getElementById('stage'), track=document.getElementById('track'), dots=document.getElementById('dots');
+  var Q=new URLSearchParams(location.search);
+  var cur=Math.min(DATA.length-1, Math.max(0, parseInt(Q.get('i'),10)||0));
+  var playing=true, t=0, items=[], drag=null, moved=false, wheelAt=0;
+
+  var SVG={
+    play:'<svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 2.2v11.6L13.3 8z"/></svg>',
+    pause:'<svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.6" y="2.8" width="3.1" height="10.4" rx=".8"/><rect x="9.3" y="2.8" width="3.1" height="10.4" rx=".8"/></svg>',
+    mute:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 6.2h2.4L8.8 3.4v9.2L5.2 9.8H2.8z" fill="currentColor" stroke="none"/><path d="m11 5.8 3.2 4.4M14.2 5.8 11 10.2"/></svg>',
+    arrow:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5 11.5 4.5M5.6 4.5h5.9v5.9"/></svg>'
+  };
+
+  DATA.forEach(function(d,i){
+    var el=document.createElement('article');
+    el.className='item'; el.dataset.i=i;
+    el.innerHTML=
+      '<div class="thumb"><img src="'+d.img+'" alt="'+d.n+'的采访画面" draggable="false">'+
+        '<div class="cap"><button class="play" aria-label="播放">'+SVG.play+'</button><b>'+d.n+'</b><span>'+d.b+'</span></div>'+
+        '<div class="vctl"><button class="ic pp" aria-label="暂停 / 播放">'+SVG.pause+'</button>'+
+          '<div class="rail"><i></i></div><button class="ic mu" aria-label="静音">'+SVG.mute+'</button></div>'+
+      '</div>'+
+      '<div class="panel"><div class="pin"><h3>'+d.n+'</h3><p class="bio">'+d.b+'</p><span class="sp"></span>'+
+        d.m.map(function(x){return '<div class="metric"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>';}).join('')+
+        '<p class="insp">受到这个故事的启发？</p>'+
+        '<button class="cta">预约演示 <span class="ar">'+SVG.arrow+'</span></button>'+
+      '</div></div>';
+    track.appendChild(el); items.push(el);
+
+    var dot=document.createElement('button'); dot.setAttribute('aria-label','第 '+(i+1)+' 条');
+    dot.addEventListener('click',function(){ go(i); }); dots.appendChild(dot);
+  });
+
+  function layout(instant){
+    items.forEach(function(el,i){
+      var o=i-cur; if(o> DATA.length/2) o-=DATA.length; if(o< -DATA.length/2) o+=DATA.length;
+      var old=+el.dataset.o||0, p=POS[o]||POS[2];
+      var jump = Math.abs(old)===2 && Math.abs(o)===2 && old!==o;   // 首尾环绕：直接瞬移，别横穿画面
+      if(instant||jump) el.classList.add('tp0');
+      el.dataset.o=o;
+      el.style.left=p[0]+'px'; el.style.top=p[1]+'px'; el.style.width=p[2]+'px'; el.style.height=p[3]+'px';
+      el.style.opacity=Math.abs(o)===2?0:1;
+      el.classList.toggle('on',o===0);
+      if(instant||jump){ void el.offsetWidth; el.classList.remove('tp0'); }
+    });
+    [].forEach.call(dots.children,function(d,i){ d.classList.toggle('on',i===cur); });
+    syncPlay();
+  }
+
+  function go(i){
+    var n=((i%DATA.length)+DATA.length)%DATA.length;
+    if(n===cur) return;
+    cur=n; t=0; layout(false);
+  }
+
+  // 播放态：只有当前卡在“播放”
+  function syncPlay(){ items.forEach(function(el,i){ el.classList.toggle('playing', i===cur && playing); }); }
+  track.addEventListener('click',function(e){
+    if(moved) return;
+    var ic=e.target.closest('.ic'), el=e.target.closest('.item'); if(!el) return;
+    var i=+el.dataset.i;
+    if(ic && i===cur){
+      if(ic.classList.contains('pp')){ playing=!playing; ic.innerHTML=playing?SVG.pause:SVG.play; ic.setAttribute('aria-label',playing?'暂停':'播放'); syncPlay(); }
+      else ic.style.opacity=ic.style.opacity==='.4'?'':'.4';
+      return;
+    }
+    if(e.target.closest('.cta')) return;      // CTA 保留给业务接入
+    go(i);
+  });
+
+  [].forEach.call(document.querySelectorAll('[data-go]'),function(b){ b.addEventListener('click',function(){ go(cur+ +b.dataset.go); }); });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){ go(cur+1); e.preventDefault(); }
+    if(e.key==='ArrowLeft'){ go(cur-1); e.preventDefault(); }
+    if(e.key===' ' && e.target===document.body){ playing=!playing; syncPlay(); e.preventDefault(); }
+  });
+
+  // 拖动：按住卡片左右拨
+  track.addEventListener('pointerdown',function(e){ drag={x:e.clientX}; moved=false; track.classList.add('drag'); });
+  track.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    if(Math.abs(e.clientX-drag.x)>6) moved=true;
+  });
+  function endDrag(e){
+    if(!drag) return;
+    var dx=e.clientX-drag.x; drag=null; track.classList.remove('drag');
+    if(moved && Math.abs(dx)>50) go(cur-(dx>0?1:-1));
+    setTimeout(function(){ moved=false; },0);
+  }
+  track.addEventListener('pointerup',endDrag);
+  track.addEventListener('pointercancel',endDrag);
+  track.addEventListener('dragstart',function(e){ e.preventDefault(); });
+
+  // 滚轮 / 触控板横滑：节流翻页
+  stage.addEventListener('wheel',function(e){
+    var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+    if(Math.abs(d)<40) return;
+    var now=performance.now(); if(now-wheelAt<650) return; wheelAt=now;
+    go(cur+(d>0?1:-1)); e.preventDefault();
+  },{passive:false});
+
+  // 进度条
+  var last=performance.now();
+  function frame(now){
+    var dt=Math.min(.05,(now-last)/1000); last=now;
+    if(playing && !document.hidden){ t=(t+dt)%DUR; }
+    items[cur].querySelector('.rail i').style.width=(t/DUR*100).toFixed(2)+'%';
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // 16:9 舞台等比缩放
+  function fit(){ stage.style.transform='scale('+Math.min(innerWidth/1600, innerHeight/900)+')'; }
+  addEventListener('resize',fit); fit();
+  layout(true);
+})();
+</script>
+</body>
+</html>

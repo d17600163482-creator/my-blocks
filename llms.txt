@@ -8,6 +8,12 @@
 
 ## 组件
 
+### story-carousel（客户故事视频卡片轮播）
+竖版采访视频卡按与当前项的距离排队：当前卡放大并展开右侧信息面板，两侧卡片缩小露出播放键。点卡片 / 箭头 / 圆点 / 方向键切换，支持拖动与触控板横滑；当前卡模拟播放并带进度条。
+页面：https://d17600163482-creator.github.io/my-blocks/blocks/story-carousel.html
+源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/story-carousel.html
+参数：`?i=2` 指定初始展示第几条（从 0 开始）。
+
 ### testimonial-wall（客户评价滚动墙）
 两排评价卡反向无缝循环的 16:9 视频版式墙：米白纸面 + 轻微 3D 倾斜 + 两端淡出，滚轮加速 / 悬停减速 / 按住拨动。
 页面：https://d17600163482-creator.github.io/my-blocks/blocks/testimonial-wall.html
