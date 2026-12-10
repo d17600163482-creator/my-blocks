@@ -32,7 +32,7 @@
   .item{position:absolute;left:0;top:0;display:flex;background:var(--dark);border-radius:24px;overflow:hidden;
     box-shadow:0 30px 60px -34px rgba(20,20,20,.45);
     transition:left .64s var(--E),top .64s var(--E),width .64s var(--E),height .64s var(--E),opacity .4s ease}
-  .item.tp0{transition:none}
+  .item.tp0,.item.tp0 .panel,.item.tp0 .cap,.item.tp0 .vctl,.item.tp0 .thumb::after{transition:none}
   .thumb{position:relative;flex:1;min-width:0;overflow:hidden;background:#0d0d0d}
   .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
     transform-origin:50% 40%;transition:filter .5s ease}
