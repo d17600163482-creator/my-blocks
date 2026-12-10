@@ -6,7 +6,7 @@
 <title>客户故事 · 视频卡片轮播</title>
 <style>
   :root{
-    --bg:#f5f4f1; --ink:#141414; --mute:#7c7c78; --dark:#1a1a1a; --line:#e6e4df;
+    --bg:#F1F1F2; --ink:#17181a; --mute:#5c5b56; --dark:#17181a; --line:#e0e0e3;
     --E:cubic-bezier(.22,1,.36,1);
   }
   *{box-sizing:border-box}
@@ -88,10 +88,10 @@
     height:54px;padding:0 9px;border-radius:27px;background:#fff;border:1px solid var(--line);
     box-shadow:0 14px 34px -22px rgba(20,20,20,.35)}
   .arw{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#3a3a3a;transition:background .2s}
-  .arw:hover{background:#f0efeb}
+  .arw:hover{background:#F1F1F2}
   .arw svg{width:14px;height:14px}
   .dots{display:flex;align-items:center;gap:7px}
-  .dots button{width:6px;height:6px;border-radius:3px;background:#c9c7c1;transition:width .35s var(--E),background .3s}
+  .dots button{width:6px;height:6px;border-radius:3px;background:#c9c9ce;transition:width .35s var(--E),background .3s}
   .dots button.on{width:22px;background:#141414}
 
   @media (prefers-reduced-motion:reduce){.item,.panel,.cap,.vctl{transition:none}.item.on.playing img{animation:none}}
