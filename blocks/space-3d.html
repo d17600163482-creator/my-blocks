@@ -22,14 +22,14 @@
   /* ================= 侧栏 ================= */
   .side{width:238px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px 14px}
   .brand{display:flex;align-items:center;gap:10px;padding:0 6px 0;margin-bottom:26px}
-  .brand .mark{width:38px;height:38px;border-radius:11px;background:#0f1115;display:grid;place-items:center;flex:none;
+  .brand .mark{width:38px;height:38px;border-radius:6px;background:#0f1115;display:grid;place-items:center;flex:none;
     box-shadow:0 4px 12px -4px rgba(15,17,21,.5)}
   .brand .mark svg{width:22px;height:22px;color:#8fb4ff}
   .brand .txt b{display:block;font-size:12px;letter-spacing:.16em;font-weight:700}
   .brand .txt span{display:block;font-size:11px;color:var(--mute);letter-spacing:.06em;margin-top:1px}
 
   .nav{display:flex;flex-direction:column;gap:2px}
-  .nav a{display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;border-radius:11px;color:var(--ink2);
+  .nav a{display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;border-radius:6px;color:var(--ink2);
     font-size:13.5px;text-decoration:none;transition:background .15s,color .15s}
   .nav a svg{width:19px;height:19px;color:#5b6068;flex:none}
   .nav a:hover{background:#f7f7f8}
@@ -37,8 +37,8 @@
   .nav a.on svg{color:var(--ink)}
   .nav a .chev{margin-left:auto;width:14px;height:14px;color:#b4b8be}
 
-  .user{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:12px;background:#f7f7f8}
-  .user .ava{width:30px;height:30px;border-radius:8px;background:linear-gradient(150deg,#9ad9d2,#2f8f83);color:#fff;
+  .user{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:7px;background:#f7f7f8}
+  .user .ava{width:30px;height:30px;border-radius:4px;background:linear-gradient(150deg,#9ad9d2,#2f8f83);color:#fff;
     display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
   .user b{font-size:12.5px;font-weight:600}
   .user .ex{margin-left:auto;width:15px;height:15px;color:#9a9ea6}
@@ -49,18 +49,18 @@
   .topbar h1{margin:0;font-size:25px;font-weight:600;letter-spacing:-.02em}
   .topbar h1 span{font-weight:600}
   .topbar .corner{position:absolute;right:22px;top:20px;display:flex;gap:8px;align-items:center}
-  .iconbtn{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:8px;display:grid;place-items:center;
+  .iconbtn{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:4px;display:grid;place-items:center;
     color:#5b6068;cursor:pointer;transition:background .15s,border-color .15s}
   .iconbtn:hover{background:#f7f7f8;border-color:#e2e3e6}
   .iconbtn svg{width:16px;height:16px}
 
   .selects{display:flex;gap:9px}
-  .sel{display:flex;align-items:center;gap:9px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:9px;
+  .sel{display:flex;align-items:center;gap:9px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:5px;
     background:#fff;font:inherit;font-size:12.5px;color:var(--ink2);cursor:pointer;transition:border-color .15s,background .15s}
   .sel:hover{border-color:#dcdde0;background:#fcfcfc}
   .sel svg{width:13px;height:13px;color:#9a9ea6}
 
-  .stage{flex:1;min-height:0;position:relative;margin:0 18px 18px;border-radius:16px;overflow:hidden;
+  .stage{flex:1;min-height:0;position:relative;margin:0 18px 18px;border-radius:10px;overflow:hidden;
     background:
       radial-gradient(120% 100% at 50% 0%,#ffffff 0%,#fcfcfa 45%,#f7f7f3 100%);
   }
@@ -72,7 +72,7 @@
 
   /* 楼层选择 */
   .floors{position:absolute;left:18px;top:16px;display:flex;flex-direction:column;gap:8px;z-index:5}
-  .floors button{width:38px;height:38px;border-radius:11px;border:1px solid #eaeaea;background:#ffffff;
+  .floors button{width:38px;height:38px;border-radius:6px;border:1px solid #eaeaea;background:#ffffff;
     color:#6d7178;font:inherit;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 16px -10px rgba(20,26,40,.35);
     transition:all .18s cubic-bezier(.22,1,.36,1)}
   .floors button:hover{background:#fff;border-color:var(--line);transform:translateX(1px)}
@@ -81,11 +81,11 @@
   .floors .ico{width:38px;height:38px;display:grid;place-items:center;color:#b4b8be;margin-bottom:2px}
   .floors .ico svg{width:20px;height:20px}
 
-  .zoom{position:absolute;right:16px;top:16px;z-index:5;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
+  .zoom{position:absolute;right:16px;top:16px;z-index:5;width:30px;height:30px;border-radius:4px;border:1px solid var(--line);
     background:rgba(255,255,255,.85);display:grid;place-items:center;color:#5b6068;cursor:pointer}
   .zoom svg{width:15px;height:15px}
 
-  .tip{position:absolute;z-index:7;pointer-events:none;background:rgba(20,22,26,.9);color:#fff;border-radius:8px;
+  .tip{position:absolute;z-index:7;pointer-events:none;background:rgba(20,22,26,.9);color:#fff;border-radius:4px;
     padding:7px 9px;font-size:11px;line-height:1.5;opacity:0;transform:translate(-50%,-120%);transition:opacity .12s;white-space:nowrap}
   .tip.show{opacity:1}
   .tip b{font-weight:600}
@@ -94,7 +94,7 @@
   /* 底部浮层 */
   .bottom{position:absolute;left:16px;right:16px;bottom:14px;z-index:6;display:flex;flex-direction:column;gap:9px;pointer-events:none}
   .bottom .card{pointer-events:auto}
-  .card{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border:1px solid rgba(236,236,238,.9);border-radius:14px;
+  .card{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border:1px solid rgba(236,236,238,.9);border-radius:8px;
     box-shadow:0 20px 40px -26px rgba(20,26,40,.4)}
   .alarm{padding:12px 18px 10px;display:flex;align-items:center;gap:16px}
   .alarm h3{margin:0;font-size:13px;font-weight:600;width:112px;flex:none}
@@ -138,7 +138,7 @@
   .equip .nums span{display:block;font-size:10px;color:var(--mute);line-height:1.3}
   .tbl{margin:6px -16px 0;overflow:hidden;border-top:1px solid var(--line2)}
   .tbl .th{display:grid;grid-template-columns:74px 1fr 48px 1fr;gap:6px;background:#f6f6f7;margin:6px 12px 0;
-    border-radius:8px;padding:7px 10px;font-size:10px;color:#6d7178;font-weight:500}
+    border-radius:4px;padding:7px 10px;font-size:10px;color:#6d7178;font-weight:500}
   .tbl .tr{display:grid;grid-template-columns:74px 1fr 48px 1fr;gap:6px;padding:9px 22px;font-size:10.5px;color:#6d7178;
     border-bottom:1px solid var(--line2)}
   .tbl .tr:last-child{border-bottom:0}
@@ -148,11 +148,11 @@
   /* 控制面板 */
   .panel-bar{position:absolute;left:0;right:0;bottom:0;height:0;overflow:visible}
   .ctrl{display:none;position:absolute;left:24px;bottom:24px;z-index:20;background:#fff;border:1px solid var(--line);
-    border-radius:12px;padding:10px 12px;box-shadow:0 18px 40px -20px rgba(0,0,0,.3);font-size:12px;color:#5b6068;
+    border-radius:7px;padding:10px 12px;box-shadow:0 18px 40px -20px rgba(0,0,0,.3);font-size:12px;color:#5b6068;
     gap:14px;align-items:center}
   .ctrl.show{display:flex}
-  .ctrl .seg{display:inline-flex;background:#f3f3f4;border-radius:8px;padding:2px;gap:2px}
-  .ctrl .seg button{border:0;background:transparent;font:inherit;font-size:11.5px;color:#5b6068;padding:4px 10px;border-radius:6px;cursor:pointer}
+  .ctrl .seg{display:inline-flex;background:#f3f3f4;border-radius:4px;padding:2px;gap:2px}
+  .ctrl .seg button{border:0;background:transparent;font:inherit;font-size:11.5px;color:#5b6068;padding:4px 10px;border-radius:3px;cursor:pointer}
   .ctrl .seg button.on{background:#fff;color:#191b1f;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 
   /* embed */
@@ -463,22 +463,22 @@
   controls.update();
 
   // 光
-  scene.add(new THREE.HemisphereLight(0xffffff,0xe6e0d4,0.66));
-  var key=new THREE.DirectionalLight(0xffffff,0.95); key.position.set(10,26,14); scene.add(key);
+  scene.add(new THREE.HemisphereLight(0xffffff,0xd0c5ae,0.54));
+  var key=new THREE.DirectionalLight(0xffffff,1.15); key.position.set(10,26,14); scene.add(key);
   var fill=new THREE.DirectionalLight(0xe8efff,0.3); fill.position.set(-18,12,-12); scene.add(fill);
 
   // 材质
   var M={
-    slab:new THREE.MeshLambertMaterial({color:0xf3f0e8}),
-    edge:new THREE.LineBasicMaterial({color:0xc5c0b2}),
-    wall:new THREE.MeshLambertMaterial({color:0xece9e0}),
-    wallCore:new THREE.MeshLambertMaterial({color:0xe2ded2}),
-    glass:new THREE.MeshLambertMaterial({color:0xbcd9e8,transparent:true,opacity:0.5}),
-    furn:new THREE.MeshLambertMaterial({color:0xe6e2d5}),
-    furn2:new THREE.MeshLambertMaterial({color:0xd9d5c7}),
-    tintGreen:new THREE.MeshBasicMaterial({color:0x8ed8b4,transparent:true,opacity:0.55}),
-    tintBlue:new THREE.MeshBasicMaterial({color:0xb9cbf5,transparent:true,opacity:0.45}),
-    tintPlain:new THREE.MeshBasicMaterial({color:0xeeeade,transparent:true,opacity:0.95})
+    slab:new THREE.MeshLambertMaterial({color:0xcdc2a6}),
+    edge:new THREE.LineBasicMaterial({color:0x9c9482}),
+    wall:new THREE.MeshLambertMaterial({color:0xc7c0ab}),
+    wallCore:new THREE.MeshLambertMaterial({color:0xb3ab94}),
+    glass:new THREE.MeshLambertMaterial({color:0x8fbcd6,transparent:true,opacity:0.62}),
+    furn:new THREE.MeshLambertMaterial({color:0xc3bba4}),
+    furn2:new THREE.MeshLambertMaterial({color:0xa49b83}),
+    tintGreen:new THREE.MeshBasicMaterial({color:0x49bb87,transparent:true,opacity:0.78}),
+    tintBlue:new THREE.MeshBasicMaterial({color:0x6f90e6,transparent:true,opacity:0.7}),
+    tintPlain:new THREE.MeshBasicMaterial({color:0xc0b394,transparent:true,opacity:0.98})
   };
 
   // 地面 1m 网格贴图
@@ -486,7 +486,7 @@
     var c=document.createElement('canvas'); c.width=c.height=128;
     var g=c.getContext('2d');
     g.clearRect(0,0,128,128);
-    g.strokeStyle='rgba(150,144,128,.22)'; g.lineWidth=1;
+    g.strokeStyle='rgba(104,96,76,.5)'; g.lineWidth=1;
     g.beginPath(); g.moveTo(0.5,0); g.lineTo(0.5,128); g.moveTo(0,0.5); g.lineTo(128,0.5); g.stroke();
     var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(W,D); return t;
   })();
@@ -496,7 +496,7 @@
     var c=document.createElement('canvas'); c.width=c.height=128;
     var g=c.getContext('2d');
     var rg=g.createRadialGradient(64,64,10,64,64,62);
-    rg.addColorStop(0,'rgba(40,44,55,.34)'); rg.addColorStop(0.62,'rgba(40,44,55,.12)'); rg.addColorStop(1,'rgba(40,44,55,0)');
+    rg.addColorStop(0,'rgba(40,44,55,.45)'); rg.addColorStop(0.62,'rgba(40,44,55,.16)'); rg.addColorStop(1,'rgba(40,44,55,0)');
     g.fillStyle=rg; g.fillRect(0,0,128,128);
     return new THREE.CanvasTexture(c);
   })();
@@ -519,8 +519,8 @@
   var hatchTex=(function(){
     var c=document.createElement('canvas'); c.width=c.height=64;
     var g=c.getContext('2d');
-    g.fillStyle='#f4f4f0'; g.fillRect(0,0,64,64);
-    g.strokeStyle='#dcdcd5'; g.lineWidth=3;
+    g.fillStyle='#eceadf'; g.fillRect(0,0,64,64);
+    g.strokeStyle='#c3bfae'; g.lineWidth=3;
     for(var i=-64;i<64;i+=10){ g.beginPath(); g.moveTo(i,0); g.lineTo(i+64,64); g.stroke(); }
     var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t;
   })();
@@ -711,7 +711,7 @@
 
       // 房名（药丸标签）
       if(r.t!=='core'){
-        var pl=pillSprite(r.n,30,'#5f646c',false);
+        var pl=pillSprite(r.n,30,'#3f444b',true);
         pl.position.set(r.x-W/2+r.w/2,0.95,r.z-D/2+r.d*0.5);
         pl.renderOrder=10;
         detail.add(pl);
@@ -739,19 +739,21 @@
     // 非活动楼层：只保留玻璃楼板 + 楼层药丸（不铺房间线框，避免视线干扰）
     var ghost=new THREE.Group(); group.add(ghost);
     // 玻璃楼板的「厚度边」——给出可见的分层断面
-    var bandM=new THREE.MeshBasicMaterial({color:0xb6c9e3,transparent:true,opacity:0.26});
+    var bandM=new THREE.MeshBasicMaterial({color:0x5f80b4,transparent:true,opacity:0.0});
+    bandM.visible=false;
     ghost.add(box(W,0.5,0.07,bandM,W/2,-0.28,D-0.035));
     ghost.add(box(W,0.5,0.07,bandM,W/2,-0.28,0.035));
     ghost.add(box(0.07,0.5,D,bandM,0.035,-0.28,D/2));
     ghost.add(box(0.07,0.5,D,bandM,W-0.035,-0.28,D/2));
     var ghost=new THREE.Group(); group.add(ghost);
     // 玻璃楼板的「厚度边」——给出可见的分层断面
-    var bandM=new THREE.MeshBasicMaterial({color:0xb6c9e3,transparent:true,opacity:0.26});
+    var bandM=new THREE.MeshBasicMaterial({color:0x5f80b4,transparent:true,opacity:0.0});
+    bandM.visible=false;
     ghost.add(box(W,0.5,0.07,bandM,W/2,-0.28,D-0.035));
     ghost.add(box(W,0.5,0.07,bandM,W/2,-0.28,0.035));
     ghost.add(box(0.07,0.5,D,bandM,0.035,-0.28,D/2));
     ghost.add(box(0.07,0.5,D,bandM,W-0.035,-0.28,D/2));
-    ghost.visible=(F.id!==activeId);
+    ghost.visible=(F.id!==activeId) && QS.get('ghost')!=='0';
 
     detail.visible=(F.id===activeId);
     floors.push({data:F,group:group,detail:detail,ghost:ghost,slab:slab,slabMat:slabMat,aux:aux,edgeMat:edgeMat,tag:tagM});
@@ -790,14 +792,15 @@
     floors.forEach(function(f){
       var on=f.data.id===id;
       f.detail.visible=on;
-      f.ghost.visible=!on;
+      f.ghost.visible=!on && QS.get('ghost')!=='0';
       f.group.visible=true;
-      f.slabMat.opacity=on?1:0.085;
-      f.slabMat.color.setHex(on?0xf3f0e8:0xdde7f6);
+      f.slabMat.opacity=on?1:0.07;
+      f.slab.visible=true;
+      f.slabMat.color.setHex(on?0xcdc2a6:0xb9cfe8);
       f.slabMat.transparent=!on;
       f.slabMat.depthWrite=on;
-      f.edgeMat.opacity=on?0.95:0.8;
-      f.edgeMat.color.setHex(on?0xc5c0b2:0x7f9cc4);
+      f.edgeMat.opacity=on?0.95:0.95;
+      f.edgeMat.color.setHex(on?0x9c9482:0x6f8fc0);
       f.edgeMat.transparent=!on;
       f.aux.grid.visible=on;
       f.aux.shadow.visible=true;
