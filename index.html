@@ -159,10 +159,13 @@
 </footer>
 
 <script>
-  var BUILD = "20261209c";
+  var BUILD = "20261210a";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
+    { id:"space-3d", name:"Space 3D", category:"数据可视化", nw:1440, nh:900, path:"blocks/space-3d.html",
+      desc:"BINGETECH 智能空间控制台（还原版）：左侧 BINGE TECH 2.0 导航、标题与楼宇筛选、右侧 Space Management / Energy / Equipment 三卡、底部告警条与三张折线卡；中间平面图改为 Three.js 立体楼层，F6 / F3 / F2 三层玻璃楼板堆叠，选中层展开房间、玻璃隔断、会议桌椅、设备图标与脉冲光环，可旋转缩放与切层。",
+      tags:["3D","Three.js","楼层","控制台","b端"] },
     { id:"huddle", name:"Huddle", category:"交互", nw:300, nh:202, path:"blocks/huddle.html",
       desc:"语音房间：两个人已在场，Join 后你的蓝色头像弹入、其他人弹性补位，每 1.7s 随机换一个人在说话并播放声波动画；Mute 后头像变灰、轮到你说话时自动跳过，Leave 回到两人状态。",
       tags:["语音房","头像","声波","状态切换"] },
