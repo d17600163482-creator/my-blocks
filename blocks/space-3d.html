@@ -14,10 +14,11 @@
   }
   *{box-sizing:border-box}
   html,body{height:100%}
-  body{margin:0;background:#fff;color:var(--ink);
+  body{margin:0;background:#fff;color:var(--ink);overflow:hidden;
     font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;
     display:flex;align-items:center;justify-content:center;padding:0}
-  .app{width:1440px;height:900px;display:flex;background:#fff;overflow:hidden;position:relative}
+  .app{width:1600px;height:900px;flex:none;display:flex;background:#fff;overflow:hidden;position:relative;
+    transform-origin:center center}
 
   /* ================= 侧栏 ================= */
   .side{width:238px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px 14px}
@@ -82,7 +83,7 @@
   .floors .ico{width:38px;height:38px;display:grid;place-items:center;color:#b4b8be;margin-bottom:2px}
   .floors .ico svg{width:20px;height:20px}
 
-  .zoom{position:absolute;right:calc(342px + 30px);top:18px;z-index:7;width:30px;height:30px;border-radius:4px;border:1px solid var(--line);
+  .zoom{position:absolute;left:18px;top:340px;z-index:7;width:38px;height:38px;border-radius:6px;border:1px solid #eaeaea;box-shadow:0 6px 16px -10px rgba(20,26,40,.35);
     background:rgba(255,255,255,.85);display:grid;place-items:center;color:#5b6068;cursor:pointer}
   .zoom svg{width:15px;height:15px}
 
@@ -446,7 +447,7 @@
   ];}
 
   var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
-  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  renderer.setPixelRatio(Math.min(2.5,(window.devicePixelRatio||1)*(window.__appScale||1)));
   renderer.setClearColor(0x000000,0);
   renderer.outputEncoding=THREE.sRGBEncoding;
 
@@ -456,12 +457,12 @@
   camera.position.set(CX,CY,CZ);
 
   var controls=new THREE.OrbitControls(camera,renderer.domElement);
-  controls.target.set(2.6,5.4,0);
+  controls.target.set(2.6,6.2,0);
   controls.enableDamping=true; controls.dampingFactor=0.07;
-  controls.enablePan=false;
-  controls.minPolarAngle=0.16; controls.maxPolarAngle=0.94;
-  controls.minDistance=40; controls.maxDistance=120;
-  controls.rotateSpeed=0.55; controls.zoomSpeed=0.65;
+  controls.enablePan=true; controls.screenSpacePanning=true; controls.panSpeed=1.1;
+  controls.minPolarAngle=0.02; controls.maxPolarAngle=1.52;
+  controls.minDistance=18; controls.maxDistance=320;
+  controls.rotateSpeed=0.85; controls.zoomSpeed=1.0;
   controls.update();
 
   // 光
@@ -785,6 +786,7 @@
   }
   canvas.addEventListener('pointermove',onMove);
   canvas.addEventListener('pointerleave',function(){ tip.classList.remove('show'); });
+  canvas.addEventListener('dblclick',function(){ setFloor(activeId); });
 
   /* ---------- 楼层切换 ---------- */
   var floorBtns=document.querySelectorAll('.floors button');
@@ -815,13 +817,13 @@
     // 相机跟随：楼层越高，机位越远
     var f=floors.find(function(x){return x.data.id===id;});
     var idx=floors.indexOf(f);
-    targetY=4.6+2.4*floors.indexOf(f);
+    targetY=6.2+2.2*floors.indexOf(f);
     tgtGoal.set(2.6,targetY,0);
     camGoal.copy(tgtGoal).add(DIR.clone().multiplyScalar(parseFloat(QS.get('dist')||114)));
   }
   floorBtns.forEach(function(b){ b.addEventListener('click',function(){ setFloor(b.dataset.f); }); });
 
-  var targetY=5.4;
+  var targetY=6.2;
   var DIR=new THREE.Vector3(parseFloat(QS.get('dx')||0.50),parseFloat(QS.get('dy')||0.62),parseFloat(QS.get('dz')||0.57)).normalize();
   var camGoal=new THREE.Vector3().copy(camera.position), tgtGoal=new THREE.Vector3().copy(controls.target);
   document.getElementById('zoomBtn').addEventListener('click',function(){
@@ -830,10 +832,10 @@
 
   /* ---------- 尺寸 ---------- */
   function resize(){
-    var r=stage.getBoundingClientRect();
-    renderer.setSize(r.width,r.height,false);
-    camera.aspect=r.width/r.height;
-    camera.setViewOffset(r.width,r.height,0,120,r.width,r.height);
+    var w=stage.clientWidth, h=stage.clientHeight;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h;
+    camera.setViewOffset(w,h,0,150,w,h);
     camera.updateProjectionMatrix();
   }
   window.addEventListener('resize',resize);
@@ -851,6 +853,10 @@
     });
     camera.position.lerp(camGoal,0.075);
     controls.target.lerp(tgtGoal,0.075);
+    var tg=controls.target;
+    tg.x=Math.max(-26,Math.min(32,tg.x));
+    tg.y=Math.max(-3,Math.min(20,tg.y));
+    tg.z=Math.max(-26,Math.min(26,tg.z));
     controls.update();
     renderer.render(scene,camera);
   }
@@ -869,6 +875,18 @@
     else { setFloor(activeId); }
     controls.update();
   });
+})();
+
+/* 16:9 自适应：整块画布等比缩放到窗口内 */
+(function(){
+  var app=document.querySelector('.app');
+  function fit(){
+    var s=Math.min(window.innerWidth/1600, window.innerHeight/900);
+    window.__appScale=s;
+    app.style.transform='scale('+s+')';
+    window.dispatchEvent(new Event('resize'));
+  }
+  window.addEventListener('resize',fit); fit();
 })();
 
 /* embed 判定 & 面板 */

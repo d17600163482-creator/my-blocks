@@ -19,7 +19,7 @@
         "b端",
         "web-component-ready"
       ],
-      "desc": "BINGETECH 智能空间控制台（参考图还原）：左侧 BINGE TECH 2.0 导航（Home page / Smart Space / Data report / Alarm Center / Enterprise Settings / Equity data，底部用户条）、主区标题 + Beijing / 楼宇两个下拉 + 右上图层图标、右侧三卡（Space Management 2×2 数字、Energy consumption summary 蓝色柱 + 斜纹柱、Equipment Summary 四数字 + 日志表）、底部 Alarm Summary 与三张折线卡。中间平面图替换为 Three.js 立体楼层：F6 / F3 / F2 三层玻璃楼板堆叠（选定层以外的楼层显示为带厚度断面的玻璃层），选中层展开房间地面色、玻璃/实体隔断、会议桌椅与工位、房间药丸标签、摄像头/大屏/Wi-Fi/音箱图标与脉冲光环；可拖拽旋转、滚轮缩放、点楼层切换，悬停房间出提示。全部几何与图标由 Canvas 程序生成，无外部图片依赖。",
+      "desc": "BINGETECH 智能空间控制台（参考图还原）：左侧 BINGE TECH 2.0 导航（Home page / Smart Space / Data report / Alarm Center / Enterprise Settings / Equity data，底部用户条）、主区标题 + Beijing / 楼宇两个下拉 + 右上图层图标、右侧三卡（Space Management 2×2 数字、Energy consumption summary 蓝色柱 + 斜纹柱、Equipment Summary 四数字 + 日志表）、底部 Alarm Summary 与三张折线卡。中间平面图替换为 Three.js 立体楼层：F6 / F3 / F2 三层玻璃楼板堆叠（选定层以外的楼层显示为带厚度断面的玻璃层），选中层展开房间地面色、玻璃/实体隔断、会议桌椅与工位、房间药丸标签、摄像头/大屏/Wi-Fi/音箱图标与脉冲光环；可拖拽旋转、右键平移、滚轮缩放、双击复位、点楼层切换，悬停房间出提示；右侧三卡与底部卡片浮在地图上方。全部几何与图标由 Canvas 程序生成，无外部图片依赖。",
       "page": "blocks/space-3d.html",
       "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/space-3d.html",
       "params": {
@@ -31,10 +31,11 @@
         "dy": "0.62",
         "dz": "0.57",
         "dist": "86",
-        "gap": "5.4"
+        "gap": "5.4",
+        "ghost": "0 隐藏上层玻璃楼板"
       },
       "integration": "URL query 直接可用：?floor=F6&embed=1。楼层数据是 F2()/F3()/F6() 三个函数返回的房间数组（{n,x,z,w,d,t,tint,dev}），把真实楼层 JSON 映射成同样结构即可替换；设备图标按 dev 字段（cam/screen/wifi/speaker）取。楼层间距 GAP、相机方向 DIR、距离 dist 都是常量，改一个数就能换构图。",
-      "size_hint": "1440×900（16:10 控制台版式）"
+      "size_hint": "1600×900（16:9 舞台，自动等比缩放到窗口；1920×1080 录制即 1:1）"
     },
     {
       "id": "activity-log",

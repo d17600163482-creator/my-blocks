@@ -9,7 +9,7 @@
 ## 组件
 
 ### space-3d
-BINGETECH 智能空间控制台（参考图还原）+ Three.js 立体楼层：左侧导航 / 标题与楼宇筛选 / 右侧 Space Management、Energy、Equipment 三卡 / 底部 Alarm Summary 与三张折线卡；中间平面图换成 F6·F3·F2 三层玻璃楼板堆叠的 3D 楼层，选中层展开房间色块、玻璃隔断、桌椅工位、设备图标与脉冲光环，可旋转缩放切层。Three.js 0.128（CDN），几何与图标全部 Canvas 程序生成，1440×900。
+BINGETECH 智能空间控制台（参考图还原）+ Three.js 立体楼层：左侧导航 / 标题与楼宇筛选 / 右侧 Space Management、Energy、Equipment 三卡 / 底部 Alarm Summary 与三张折线卡；中间平面图换成 F6·F3·F2 三层玻璃楼板堆叠的 3D 楼层，选中层展开房间色块、玻璃隔断、桌椅工位、设备图标与脉冲光环，可旋转缩放切层。Three.js 0.128（CDN），几何与图标全部 Canvas 程序生成。16:9 舞台：1600×900 设计稿自动等比缩放到窗口，1920×1080 录制即 1:1；地图铺满右侧区域，右侧统计卡与底部卡片为悬浮层。交互：左键旋转、右键平移、滚轮缩放（18–320）、双击复位。
 参数：floor=F2|F3|F6、view=top、embed=1、panel=1、dx/dy/dz 相机方向、dist 距离、gap 层间距；URL query 直接可用。
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/space-3d.html
 
