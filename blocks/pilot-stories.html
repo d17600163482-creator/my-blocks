@@ -7,7 +7,7 @@
   <style>
 @font-face {
   font-family: "FKGrotesk";
-  src: url("../assets/pilot/font.woff2") format("woff2");
+  src: url("pilot/font.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -916,6 +916,20 @@ body { min-height: 100%; overflow-x: hidden; }
     </svg>
   </div>
 
+  <!-- 静态资源清单：让发布链路能抓到 JS 动态引用的封面与视频 -->
+  <template id="assets-manifest" aria-hidden="true">
+    <img src="pilot/molly.webp" alt="">
+    <video src="pilot/video/molly.mp4"></video>
+    <img src="pilot/lopez.webp" alt="">
+    <video src="pilot/video/lopez.mp4"></video>
+    <img src="pilot/brooker.webp" alt="">
+    <video src="pilot/video/brooker.mp4"></video>
+    <img src="pilot/unusual.webp" alt="">
+    <video src="pilot/video/unusual.mp4"></video>
+    <img src="pilot/glenn.webp" alt="">
+    <video src="pilot/video/glenn.mp4"></video>
+  </template>
+
   <main class="page">
     <div class="performers_title_wrap" hidden>
       <div class="l-stack">
@@ -960,8 +974,8 @@ body { min-height: 100%; overflow-x: hidden; }
       teamKey: "4296",
       name: "Molly Cantillon",
       bio: "Startup founder. Ex-Stanford, OpenAI, Microsoft",
-      poster: "../assets/pilot/molly.webp",
-      video: "../assets/pilot/video/molly.mp4",
+      poster: "pilot/molly.webp",
+      video: "pilot/video/molly.mp4",
       totalAum: 14861.407938555465,
       totalSubscribers: 7,
       pilotingSince: "2026-07-06T13:20:02.568Z",
@@ -970,8 +984,8 @@ body { min-height: 100%; overflow-x: hidden; }
       teamKey: "5",
       name: "Dr. Lopez Lira",
       bio: "AI Finance from the Wharton School",
-      poster: "../assets/pilot/lopez.webp",
-      video: "../assets/pilot/video/lopez.mp4",
+      poster: "pilot/lopez.webp",
+      video: "pilot/video/lopez.mp4",
       totalAum: 265618482.40930077,
       totalSubscribers: 38062,
       pilotingSince: "2025-10-05T23:32:22.989Z",
@@ -980,8 +994,8 @@ body { min-height: 100%; overflow-x: hidden; }
       teamKey: "3149",
       name: "Brooker Belcourt",
       bio: "Ex-citadel, Perplexity",
-      poster: "../assets/pilot/brooker.webp",
-      video: "../assets/pilot/video/brooker.mp4",
+      poster: "pilot/brooker.webp",
+      video: "pilot/video/brooker.mp4",
       totalAum: 5110955.553905342,
       totalSubscribers: 1159,
       pilotingSince: "2025-11-11T00:15:40.937Z",
@@ -990,8 +1004,8 @@ body { min-height: 100%; overflow-x: hidden; }
       teamKey: "1011",
       name: "Unusual Whales",
       bio: "4.7M followers finance account on X",
-      poster: "../assets/pilot/unusual.webp",
-      video: "../assets/pilot/video/unusual.mp4",
+      poster: "pilot/unusual.webp",
+      video: "pilot/video/unusual.mp4",
       totalAum: 10884009.23372073,
       totalSubscribers: 1740,
       pilotingSince: "2025-10-15T17:59:10.398Z",
@@ -1000,8 +1014,8 @@ body { min-height: 100%; overflow-x: hidden; }
       teamKey: "4231",
       name: "Glenn Turner",
       bio: "Portfolio Manager, Ex-Bank of America",
-      poster: "../assets/pilot/glenn.webp",
-      video: "../assets/pilot/video/glenn.mp4",
+      poster: "pilot/glenn.webp",
+      video: "pilot/video/glenn.mp4",
       totalAum: 314984.4109196484,
       totalSubscribers: 17,
       pilotingSince: "2026-04-15T19:21:45.208Z",
