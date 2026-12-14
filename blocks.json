@@ -7,6 +7,24 @@
   "updated": "2026-12-14",
   "blocks": [
     {
+      "id": "fishing-3d",
+      "name": "捕鱼",
+      "category": "交互",
+      "tags": [
+        "three.js",
+        "3d",
+        "游戏",
+        "捕鱼",
+        "webgl",
+        "16:9"
+      ],
+      "desc": "深海捕鱼 · 3D 双模式捕鱼街机（Three.js r160 打包内嵌，单文件离线运行）。捕鱼模式：甲板火炮 / 鱼叉弩瞄准发射，炮台倍率 1–100 可调，鱼倍率低于炮台时炮弹被弹开；垂钓模式：点击水面抛竿 → 等咬钩 → 按住收线，控制线组张力把鱼拖上岸。金币、鱼群、海洋与音效均为运行时程序化生成。快捷键 Q 切模式、E 换武器、←→ 调倍率、空格收线、M 静音。建议桌面浏览器 + 鼠标游玩。",
+      "page": "blocks/fishing-3d.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/fishing-3d.html",
+      "params": {},
+      "size_hint": "全屏自适应（16:9 画面下 1600×900），需要 WebGL 与鼠标"
+    },
+    {
       "id": "gpt63-hero",
       "name": "GPT6.3网站主视觉",
       "category": "动效",
