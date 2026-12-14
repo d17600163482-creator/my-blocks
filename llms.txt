@@ -9,7 +9,7 @@
 ## 组件
 
 ### astra-sky（夜空星尘穹顶）
-OpenAI GPT 6.3 Astra 主视觉复刻：深蓝夜空 + 一道横贯全宽的星尘弧线（顶点星芒）+ 巨型 GPT-6.3 / Astra 字标；指针视差、滚动位移、载入时从左向右点亮。
+OpenAI GPT 6.3 Astra 主视觉复刻：深蓝夜空 + 一道横贯全宽的星尘弧线（顶点星芒）+ 巨型 GPT-6.3 / Astra 字标；约 1500 颗星尘持续下坠，指针靠近会吸过去、按住拖动整片跟着走，载入时弧线从左向右点亮。
 页面：https://d17600163482-creator.github.io/my-blocks/blocks/astra-sky.html
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/astra-sky.html
 
