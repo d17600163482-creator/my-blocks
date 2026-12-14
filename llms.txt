@@ -8,6 +8,10 @@
 
 ## 组件
 
+### gpt63-hero（GPT6.3网站主视觉）
+GPT-6.3 Astra 网站主视觉：OpenAI Astra hero sky 模块移植为 Canvas 2D 单文件；球面投影星尘穹顶 + 三色亮星光晕，顶部 GPT-6.3、底部巨型 Astra，星尘缓慢漂移并响应指针移动，字体 base64 内嵌。
+页面：https://d17600163482-creator.github.io/my-blocks/blocks/gpt63-hero.html
+源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/gpt63-hero.html
 ### astra-sky（夜空星尘穹顶）
 OpenAI GPT 6.3 Astra 主视觉复刻：深蓝夜空 + 一道横贯全宽的星尘弧线（顶点星芒）+ 巨型 GPT-6.3 / Astra 字标；约 1500 颗星尘持续下坠，指针靠近会吸过去、按住拖动整片跟着走，载入时弧线从左向右点亮。
 页面：https://d17600163482-creator.github.io/my-blocks/blocks/astra-sky.html

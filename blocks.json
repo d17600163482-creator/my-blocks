@@ -7,6 +7,24 @@
   "updated": "2026-12-14",
   "blocks": [
     {
+      "id": "gpt63-hero",
+      "name": "GPT6.3网站主视觉",
+      "category": "动效",
+      "tags": [
+        "canvas",
+        "星空",
+        "穹顶",
+        "星尘",
+        "主视觉",
+        "16:9"
+      ],
+      "desc": "GPT-6.3 Astra 网站主视觉（OpenAI Astra hero sky 模块移植，Canvas 2D，单文件无依赖）：球面投影的星尘穹顶，散布 ice / white / amber 三色亮星与光晕；顶部 GPT-6.3、底部巨型 Astra。星尘随时间缓慢漂移，指针移动时穹顶响应；字体 base64 内嵌，离线可用。任意窗口比例保持 16:9 舞台。",
+      "page": "blocks/gpt63-hero.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/gpt63-hero.html",
+      "params": {},
+      "size_hint": "1600×900（16:9），画面按 min(100vw, 177.78svh) 自适应；1920×1080 录制即 1:1"
+    },
+    {
       "id": "astra-sky",
       "name": "Astra sky",
       "category": "动效",
