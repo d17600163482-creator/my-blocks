@@ -4,8 +4,44 @@
   "site": "https://d17600163482-creator.github.io/my-blocks/",
   "repo": "https://github.com/d17600163482-creator/my-blocks",
   "license": "MIT",
-  "updated": "2026-12-10",
+  "updated": "2026-12-14",
   "blocks": [
+    {
+      "id": "astra-sky",
+      "name": "Astra sky",
+      "category": "动效",
+      "tags": [
+        "canvas",
+        "星空",
+        "穹顶",
+        "星尘",
+        "主视觉",
+        "16:9"
+      ],
+      "desc": "夜空星尘穹顶（OpenAI GPT 6.3 Astra 主视觉复刻，16:9）：深蓝夜空里数千点星尘垒成一道横贯全宽的弧线，顶点一道十字星芒；弧内星海更密、弧外稀疏，散布几颗暖黄大星，中间罩一层按到弧线距离衰减的雾。顶部 GPT-6.3、底部巨型 Astra，字号按画框高度换算，比例贴近官方关键图。载入时星光从左向右点亮弧线（约 2.6s）；指针移动整片星空轻微反向视差，页面滚动时星空上下位移；prefers-reduced-motion 下退化为静态星空。分辨率无关，DPR 上限 2。",
+      "page": "blocks/astra-sky.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/astra-sky.html",
+      "params": {},
+      "size_hint": "1600×900（16:9），画面按 min(100vw, 177.78svh) 自适应；1920×1080 录制即 1:1"
+    },
+    {
+      "id": "pilot-stories",
+      "name": "Pilot stories",
+      "category": "交互",
+      "tags": [
+        "carousel",
+        "video-card",
+        "testimonial",
+        "复刻",
+        "客户故事",
+        "16:9"
+      ],
+      "desc": "Autopilot「Pilot Stories」轮播的原站复刻：五张竖版真人访谈卡横排，中间一张展开成宽卡并在右侧露出姓名 / 身份 / 三项指标 /「Become a Pilot」CTA，两侧卡片缩小、超出一屏自然裁切；底部一枚翻页岛（左右箭头 + 进度点）。点卡片、箭头、圆点或按方向键切换，可按住拖动拨动；切换时卡片位置、宽度与高度沿同一条缓动曲线补位，首尾环绕。当前卡自动播放真实 mp4（带播放 / 暂停与静音），切到下一张时自动暂停上一张。素材在 assets/pilot/（webp 首帧 + mp4 + 字体），文案与人名来自原站示例数据，改内容只改脚本顶部的 STORIES 数组。",
+      "page": "blocks/pilot-stories.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/pilot-stories.html",
+      "params": {},
+      "size_hint": "1600×900（16:9），整段在视口内竖向居中，1920×1080 录制即 1:1"
+    },
     {
       "id": "story-carousel",
       "name": "Story carousel",

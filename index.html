@@ -159,10 +159,16 @@
 </footer>
 
 <script>
-  var BUILD = "20261210d";
+  var BUILD = "20261214a";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
+    { id:"astra-sky", name:"Astra sky", category:"动效", nw:1600, nh:900, path:"blocks/astra-sky.html",
+      desc:"夜空星尘穹顶（OpenAI GPT 6.3 Astra 主视觉复刻，16:9）：深蓝夜空由数千点星尘垒成一道横贯全宽的弧线，顶点一道星芒；弧内星海更密、外层稀疏，散布几颗暖黄大星，整体罩一层随距离衰减的雾。顶部 GPT-6.3、底部巨型 Astra，字号随画框等比换算。载入时星光从左向右点亮弧线；移动指针整片星空反向轻微视差，滚动时星空位移。prefers-reduced-motion 时静态降级。",
+      tags:["canvas","星空","穹顶","主视觉","16:9"] },
+    { id:"pilot-stories", name:"Pilot stories", category:"交互", nw:1600, nh:900, path:"blocks/pilot-stories.html",
+      desc:"Autopilot「Pilot Stories」原站复刻：五张竖版真人访谈卡横排，中间一张展开成宽卡并在右侧露出姓名 / 身份 / 三项指标 / 预约 CTA，两侧卡片缩小、超出画面自然裁切；底部翻页岛（左右箭头 + 进度点）。点卡片、箭头、圆点或方向键切换，可按住拖动拨动，切换时卡片位置与宽高同曲线补位。当前卡自动播放真实 mp4，带播放 / 暂停与静音按钮，切换时交替换人。",
+      tags:["轮播","视频卡","客户故事","复刻","16:9"] },
     { id:"story-carousel", name:"Story carousel", category:"交互", nw:1600, nh:900, path:"blocks/story-carousel.html",
       desc:"客户故事视频卡片轮播（16:9）：五张竖版采访卡片按与当前项的距离排队，中间一张放大并在右侧展开信息面板（姓名、身份、三项指标、预约演示），左右两张缩小露出播放键；点卡片、箭头、圆点或方向键切换，卡片位置与尺寸同曲线补位、首尾环绕瞬移；可拖动拨动、触控板横滑。当前卡模拟播放（缓慢推近 + 进度条），可暂停 / 静音。人物与文案为虚构占位。",
       tags:["轮播","视频卡","客户故事","16:9"] },

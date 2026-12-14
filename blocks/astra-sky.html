@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Astra sky</title>
+<style>
+  :root{
+    --w:1920px; --h:1080px;      /* JS 写入，用于字号换算 */
+    --sky-light:0;               /* 0→1 弧线由左向右点亮 */
+    --sky-scroll:0;              /* 0→1 滚动视差 */
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:#050d18;overflow:hidden;display:flex;align-items:center;justify-content:center;
+    font-family:"Inter","Helvetica Neue",-apple-system,"PingFang SC","Noto Sans SC",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .hero{position:relative;width:min(100vw, 177.78svh);height:min(100svh, 56.25vw);
+    background:#05101f;color:#fff;overflow:clip;isolation:isolate;container-type:size}
+  .skybg{position:absolute;inset:0;
+    background:linear-gradient(#03080f 0%,#051426 30%,#071e36 54%,#0a2a48 68%,#061424 86%,#030a12 100%)}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block;
+    transform:translateY(calc(var(--sky-scroll) * 18%));will-change:transform}
+  .floor{position:absolute;left:0;right:0;bottom:0;height:26%;
+    background:linear-gradient(to top, rgba(3,10,20,.88), rgba(3,10,20,0));pointer-events:none}
+
+  h1{position:absolute;inset:0;margin:0;pointer-events:none}
+  h1 span{position:absolute;left:50%;font-weight:700;line-height:1;white-space:nowrap;
+    text-shadow:0 0 .06em rgba(2,7,14,.85);transform-origin:50% 50%}
+  .model{top:12%;font-size:calc(var(--h) * .0972);letter-spacing:-.055em;padding-right:.115em;
+    transform:translate(-50%,-50%) scaleX(1.024)}
+  .title{top:84.25%;font-size:calc(var(--h) * .3056);letter-spacing:-.045em;padding-right:.012em;
+    transform:translate(-50%,-50%) scaleX(1.016)}
+
+  @media (max-aspect-ratio: 6/5){
+    .hero{width:100vw;height:100vw}
+    .model{top:12%}
+  }
+</style>
+</head>
+<body>
+<div class="hero" id="hero">
+  <div class="skybg"></div>
+  <canvas id="sky"></canvas>
+  <div class="floor"></div>
+  <h1 aria-label="Introducing GPT-6.3 Astra">
+    <span class="model">GPT-6.3</span>
+    <span class="title">Astra</span>
+  </h1>
+</div>
+
+<script>
+(function(){
+  var hero=document.getElementById('hero');
+  var cv=document.getElementById('sky'), ctx=cv.getContext('2d');
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var W=0,H=0,DPR=1;
+  var CX=0,CY=0,RX=0,RY=0;                 // 星弧椭圆
+  var baked=document.createElement('canvas');
+  var bakedCtx=baked.getContext('2d');
+  var rimC=document.createElement('canvas');
+  var rimCtx=rimC.getContext('2d');
+
+  var tiny=[], bright=[], amber=[], exterior=[];
+  var px=0,py=0,tx=0,ty=0;
+  var light=0, scrollK=0, scrollGoal=0, last=0, KH=1;
+
+  var rnd=function(a,b){return a+Math.random()*(b-a)};
+
+  // 点到星弧上沿的距离（椭圆外为正）
+  function rimY(x){
+    var u=(x-CX)/RX;
+    if(Math.abs(u)>=1) return null;
+    return CY-RY*Math.sqrt(1-u*u);
+  }
+
+  function build(){
+    tiny=[]; bright=[]; amber=[]; exterior=[];
+
+    // 1. 穹顶内的小星（密集）
+    var count=Math.round(Math.min(5200, Math.max(1400, W*H/430)));
+    for(var i=0;i<count;i++){
+      var x=Math.random()*W;
+      var top=rimY(x);
+      var yTop = top===null ? H*0.92 : top;
+      // 越靠近弧线越密
+      var t=Math.pow(Math.random(),2.05);
+      var y=yTop+(H-yTop)*t;
+      var d=Math.min(1, Math.abs(y-yTop)/(H*0.5));      // 0 贴弧线 → 1 到底部
+      var a=(0.06+0.64*Math.pow(1-d,1.5))*rnd(.55,1);
+      var r=rnd(.35,1.15)*KH;
+      var hue=Math.random()<.18?'ice':'white';
+      tiny.push({x:x,y:y,r:r,a:a,hue:hue});
+    }
+
+    // 2. 弧线外的稀疏星
+    for(var j=0;j<170;j++){
+      var x2=Math.random()*W, y2=Math.random()*H*0.95;
+      var rim=rimY(x2);
+      if(rim!==null && y2>rim) continue;
+      exterior.push({x:x2,y:y2,r:rnd(.5,1.6)*KH,a:rnd(.12,.6),amber:Math.random()<.22});
+    }
+
+    // 3. 弧线内的高亮星（会闪）
+    for(var k=0;k<300;k++){
+      var x3=Math.random()*W, top3=rimY(x3);
+      var yt=top3===null?H*0.9:top3;
+      var y3=yt+(H-yt)*Math.pow(Math.random(),1.7);
+      bright.push({x:x3,y:y3,r:rnd(.9,2.1)*KH,a:rnd(.35,.9),
+        tw:rnd(.6,2.2),ph:rnd(0,6.28),hue:Math.random()<.3?'ice':'white'});
+    }
+
+    // 4. 弧线上的星尘带（让弧线由星星组成，而不是一根线）
+    for(var q=0;q<3600;q++){
+      var a0=Math.PI+Math.random()*Math.PI;                  // 上半弧
+      var jitter=(Math.random()+Math.random()+Math.random()-1.5);
+      var th=a0+jitter*0.010;
+      var px0=CX+RX*Math.cos(th);
+      var py0=CY+RY*Math.sin(th)+jitter*H*0.034;
+      var fall=Math.pow(Math.sin(a0-Math.PI),0.55);          // 顶点最密
+      if(px0<-40||px0>W+40) continue;
+      var rr=rnd(.4,1.5)*KH;
+      var aa=(0.10+0.52*fall)*rnd(.35,1);
+      tiny.push({x:px0,y:py0,r:rr,a:aa,hue:Math.random()<.45?'ice':'white'});
+    }
+
+    // 5. 弧线下方的絮状细尘（连续几层，越往下越散）
+    for(var q2=0;q2<2200;q2++){
+      var a2=Math.PI+Math.random()*Math.PI;
+      var x2b=CX+RX*Math.cos(a2)*(0.97+Math.random()*0.05);
+      var y2b=CY+RY*Math.sin(a2)+Math.pow(Math.random(),1.4)*H*0.16;
+      if(x2b<-30||x2b>W+30) continue;
+      tiny.push({x:x2b,y:y2b,r:rnd(.3,1.0)*KH,a:rnd(.05,.20)*(0.5+0.5*Math.sin(a2-Math.PI)),hue:Math.random()<.4?'ice':'white'});
+    }
+
+    // 6. 暖色大星（散落）
+    var spots=[[.055,.72],[.10,.55],[.175,.44],[.235,.34],[.30,.27],[.365,.44],[.72,.30],[.795,.37],[.855,.44],[.925,.55],[.965,.40],[.66,.62],[.42,.62],[.90,.74],[.20,.80]];
+    spots.forEach(function(s){
+      amber.push({x:s[0]*W, y:s[1]*H, r:rnd(2.2,3.6)*KH, ph:rnd(0,6.28), tw:rnd(.5,1.2)});
+    });
+
+    bakeField();
+    bakeRim();
+  }
+
+  // 把静态小星烘焙到离屏画布，主循环只画光晕与闪烁
+  function bakeField(){
+    baked.width=Math.round(W*DPR); baked.height=Math.round(H*DPR);
+    bakedCtx.setTransform(DPR,0,0,DPR,0,0);
+    bakedCtx.clearRect(0,0,W,H);
+
+    // 穹顶雾气：按「离弧线的距离」逐像素算一张低分辨率雾图再放大，边缘天然柔和不产生条带
+    var SS=8, fw=Math.ceil(W/SS), fh=Math.ceil(H/SS);
+    var fog=document.createElement('canvas'); fog.width=fw; fog.height=fh;
+    var fc=fog.getContext('2d');
+    var img=fc.createImageData(fw,fh), dat=img.data;
+    var H2=H;
+    for(var py=0;py<fh;py++){
+      var yy=(py+0.5)*SS;
+      for(var px=0;px<fw;px++){
+        var xx=(px+0.5)*SS;
+        var u=(xx-CX)/RX, rim;
+        if(Math.abs(u)>=1){ rim=H2*1.4; }
+        else { rim=CY-RY*Math.sqrt(1-u*u); }
+        var d=yy-rim, a;
+        if(d<0){ a=0.15*Math.exp(d/(H2*0.075)); }                       // 弧线外侧的空气光
+        else   { a=0.24*Math.exp(-d/(H2*0.045))+0.10*Math.exp(-d/(H2*0.22)); }
+        if(a<0.002){ continue; }
+        var o=(py*fw+px)*4;
+        dat[o]=128; dat[o+1]=184; dat[o+2]=236;
+        dat[o+3]=Math.min(255,Math.round(a*255));
+      }
+    }
+    fc.putImageData(img,0,0);
+    bakedCtx.imageSmoothingEnabled=true;
+    bakedCtx.drawImage(fog,0,0,W,H);
+
+    // 两团大范围柔光，让穹顶有厚度
+    [[CX-RX*.25,CY+RY*.9,RX*.75,'rgba(70,140,205,.10)'],
+     [CX+RX*.32,CY+RY*.7,RX*.62,'rgba(58,120,185,.09)']].forEach(function(b){
+      var rg=bakedCtx.createRadialGradient(b[0],b[1],0,b[0],b[1],b[2]);
+      rg.addColorStop(0,b[3]); rg.addColorStop(1,'rgba(10,40,70,0)');
+      bakedCtx.fillStyle=rg; bakedCtx.beginPath(); bakedCtx.arc(b[0],b[1],b[2],0,6.2832); bakedCtx.fill();
+    });
+
+    bakedCtx.globalCompositeOperation='lighter';
+    tiny.forEach(function(s){
+      var col=s.hue==='ice'?'186,224,255':'255,255,255';
+      bakedCtx.fillStyle='rgba('+col+','+s.a.toFixed(3)+')';
+      bakedCtx.beginPath(); bakedCtx.arc(s.x,s.y,s.r,0,6.2832); bakedCtx.fill();
+    });
+    exterior.forEach(function(s){
+      bakedCtx.fillStyle=s.amber?'rgba(255,226,186,'+s.a+')':'rgba(214,236,255,'+s.a+')';
+      bakedCtx.beginPath(); bakedCtx.arc(s.x,s.y,s.r,0,6.2832); bakedCtx.fill();
+    });
+    bakedCtx.globalCompositeOperation='source-over';
+  }
+
+  function glow(x,y,r,stops,alpha){
+    var g=ctx.createRadialGradient(x,y,0,x,y,r);
+    for(var i=0;i<stops.length;i++) g.addColorStop(stops[i][0],stops[i][1]);
+    ctx.globalAlpha=alpha==null?1:alpha;
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fill();
+    ctx.globalAlpha=1;
+  }
+
+  // 星芒：四角十字 + 中心核
+  function flare(x,y,r,alpha,warm){
+    var core=warm?'255,244,228':'238,248,255';
+    glow(x,y,r*3.2,[[0,'rgba('+core+',.30)'],[.35,'rgba('+core+',.10)'],[1,'rgba('+core+',0)']],alpha);
+    ctx.save(); ctx.translate(x,y);
+    for(var i=0;i<2;i++){
+      var len=i?r*3.0:r*6.4, th=i?r*0.16:r*0.10;
+      var g=ctx.createLinearGradient(-len,0,len,0);
+      g.addColorStop(0,'rgba('+core+',0)');
+      g.addColorStop(.5,'rgba('+core+','+(0.62*alpha)+')');
+      g.addColorStop(1,'rgba('+core+',0)');
+      ctx.save();
+      if(i) ctx.rotate(Math.PI/2);
+      ctx.fillStyle=g; ctx.fillRect(-len,-th,len*2,th*2);
+      ctx.restore();
+    }
+    ctx.restore();
+    glow(x,y,r*0.5,[[0,'rgba(255,255,255,'+(0.98*alpha)+')'],[.55,'rgba(226,242,255,'+(0.5*alpha)+')'],[1,'rgba(200,230,255,0)']],1);
+  }
+
+  // 星弧辉光：沿椭圆撒径向光斑烘焙一次，得到平滑的体积光带
+  function bakeRim(){
+    rimC.width=Math.round(W*DPR); rimC.height=Math.round(H*DPR);
+    rimCtx.setTransform(DPR,0,0,DPR,0,0);
+    rimCtx.clearRect(0,0,W,H);
+    rimCtx.globalCompositeOperation='lighter';
+
+    var layers=[
+      {r:H*0.095, a:.020, col:'110,175,235'},
+      {r:H*0.038, a:.030, col:'160,208,248'},
+      {r:H*0.014, a:.060, col:'226,244,255'},
+      {r:H*0.006, a:.090, col:'255,255,255'}
+    ];
+    var steps=300;
+    for(var i=0;i<=steps;i++){
+      var t=Math.PI+(i/steps)*Math.PI;
+      var wgt=Math.pow(Math.max(0,Math.sin(t-Math.PI)),0.45);   // 顶点最亮
+      if(wgt<=0.001) continue;
+      var x=CX+RX*Math.cos(t), y=CY+RY*Math.sin(t);
+      layers.forEach(function(L){
+        var g=rimCtx.createRadialGradient(x,y,0,x,y,L.r);
+        g.addColorStop(0,'rgba('+L.col+','+(L.a*wgt)+')');
+        g.addColorStop(.45,'rgba('+L.col+','+(L.a*wgt*.42)+')');
+        g.addColorStop(1,'rgba('+L.col+',0)');
+        rimCtx.fillStyle=g;
+        rimCtx.beginPath(); rimCtx.arc(x,y,L.r,0,6.2832); rimCtx.fill();
+      });
+    }
+    rimCtx.globalCompositeOperation='source-over';
+  }
+
+  function drawArc(t,alpha){
+    var breathe=1+Math.sin(t*0.00035)*0.005;
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=alpha;
+    ctx.translate(CX,CY); ctx.scale(1,breathe); ctx.translate(-CX,-CY);
+    ctx.drawImage(rimC,0,0,W,H);
+    ctx.restore();
+    ctx.globalAlpha=1;
+  }
+
+  function resize(){
+    var r=hero.getBoundingClientRect();
+    W=Math.round(r.width); H=Math.round(r.height);
+    DPR=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    hero.style.setProperty('--w',W+'px');
+    hero.style.setProperty('--h',H+'px');
+
+    KH=H/1080;
+    CX=W*0.5; RX=W*0.5; RY=H*0.175; CY=H*0.435;   // 弧线顶点 ≈ 26%H
+    build();
+    render(performance.now(),true);
+  }
+
+  function render(now,force){
+    var dt=last?Math.min(.05,(now-last)/1000):0; last=now;
+
+    if(!force){
+      tx+=(px-tx)*.06; ty+=(py-ty)*.06;
+      if(!reduce && light<1){
+        light=Math.min(1,light+dt/2.6);
+        hero.style.setProperty('--sky-light',light.toFixed(4));
+      }
+      scrollK+=(scrollGoal-scrollK)*.1;
+      hero.style.setProperty('--sky-scroll',scrollK.toFixed(4));
+    }
+
+    ctx.clearRect(0,0,W,H);
+
+    // 星图：视差 + 极缓慢自转（模拟天体东升西落）
+    var rot=(reduce?0:Math.sin(now*0.00002)*0.004);
+    ctx.save();
+    ctx.translate(CX+tx*10, CY+ty*7);
+    ctx.rotate(rot);
+    ctx.translate(-CX,-CY);
+    ctx.drawImage(baked,0,0,W,H);
+    ctx.restore();
+
+    // 弧线（由左向右点亮）
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0,0,W*(force?1:Math.max(.02,light)),H);
+    ctx.clip();
+    drawArc(now, force?1:Math.min(1,light*1.25));
+    ctx.restore();
+
+    // 顶点光晕 + 主星
+    var apexX=CX+tx*6, apexY=CY-RY+ty*4;
+    ctx.save(); ctx.globalCompositeOperation='lighter';
+    glow(apexX,apexY,H*0.42,[[0,'rgba(178,214,246,.30)'],[.30,'rgba(96,164,220,.14)'],[1,'rgba(40,100,160,0)']],1);
+    ctx.restore();
+    flare(apexX, apexY, Math.max(6,H*0.013), 1, false);
+
+    // 闪烁亮星
+    ctx.save(); ctx.globalCompositeOperation='lighter';
+    bright.forEach(function(s){
+      var tw=.55+.45*Math.sin(now*.0013*s.tw+s.ph);
+      var a=s.a*tw;
+      var col=s.hue==='ice'?'186,224,255':'255,255,255';
+      var x=s.x+tx*12,y=s.y+ty*9;
+      ctx.fillStyle='rgba('+col+','+a.toFixed(3)+')';
+      ctx.beginPath(); ctx.arc(x,y,s.r,0,6.2832); ctx.fill();
+      if(s.r>1.6*KH) glow(x,y,s.r*7,[[0,'rgba('+col+','+(a*.42)+')'],[1,'rgba('+col+',0)']],1);
+    });
+    ctx.restore();
+
+    // 暖色大星
+    amber.forEach(function(s){
+      var tw=.7+.3*Math.sin(now*.0009+s.ph);
+      var x=s.x+tx*16,y=s.y+ty*12;
+      glow(x,y,s.r*7,[[0,'rgba(255,232,196,'+(.34*tw)+')'],[.3,'rgba(255,206,150,'+(.14*tw)+')'],[1,'rgba(255,180,110,0)']],1);
+      glow(x,y,s.r*1.5,[[0,'rgba(255,255,255,.95)'],[.45,'rgba(255,238,206,.6)'],[1,'rgba(255,214,168,0)']],1);
+    });
+
+    if(!force && !reduce) requestAnimationFrame(render);
+  }
+
+  hero.addEventListener('pointermove',function(e){
+    var r=hero.getBoundingClientRect();
+    px=((e.clientX-r.left)/r.width-.5)*2;
+    py=((e.clientY-r.top)/r.height-.5)*2;
+  });
+  hero.addEventListener('pointerleave',function(){px=0;py=0});
+  addEventListener('scroll',function(){
+    var max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+    scrollGoal=Math.min(1,Math.max(0,scrollY/max));
+  },{passive:true});
+
+  var rz;
+  addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(resize,120)});
+
+  resize();
+})();
+</script>
+</body>
+</html>
