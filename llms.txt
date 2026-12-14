@@ -9,7 +9,7 @@
 ## 组件
 
 ### fishing-3d（捕鱼）
-深海捕鱼 · 3D 双模式捕鱼街机：Three.js 打包内嵌的单文件游戏。捕鱼模式用火炮 / 鱼叉弩瞄准发射、炮台倍率可调；垂钓模式抛竿 → 咬钩 → 按住收线并控制张力。快捷键 Q 切模式、E 换武器、←→ 调倍率、空格收线、M 静音。
+深海捕鱼 · 3D 双模式捕鱼街机：Three.js 打包内嵌的单文件游戏。捕鱼模式用火炮 / 鱼叉弩瞄准发射、炮台倍率可调；垂钓模式抛竿 → 咬钩 → 按住收线并控制张力。10 种鱼为真实鱼类精灵贴图，内置鱼类图鉴（按 B）记录捕获次数。快捷键 Q 切模式、E 换武器、←→ 调倍率、空格收线、M 静音。
 页面：https://d17600163482-creator.github.io/my-blocks/blocks/fishing-3d.html
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/fishing-3d.html
 ### gpt63-hero（GPT6.3网站主视觉）
