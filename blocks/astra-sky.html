@@ -32,10 +32,6 @@
   .title{top:84.25%;font-size:calc(var(--h) * .3056);letter-spacing:-.045em;padding-right:.012em;
     transform:translate(-50%,-50%) scaleX(1.016)}
 
-  @media (max-aspect-ratio: 6/5){
-    .hero{width:100vw;height:100vw}
-    .model{top:12%}
-  }
 </style>
 </head>
 <body>
@@ -67,7 +63,7 @@
   var light=0, scrollK=0, scrollGoal=0, last=0, KH=1;
   var mx=0,my=0,mc=0,ms=0;            // 指针位置与光斑强度
   var rotK=0, rotT=0, dragging=false;
-  var dust=[], shots=[];
+  var dust=[], shots=[], rafOn=false;
 
   var rnd=function(a,b){return a+Math.random()*(b-a)};
 
@@ -283,6 +279,7 @@
     CX=W*0.5; RX=W*0.5; RY=H*0.175; CY=H*0.435;   // 弧线顶点 ≈ 26%H
     build();
     render(performance.now(),true);
+    if(!rafOn){ rafOn=true; last=0; requestAnimationFrame(render); }
   }
 
   function render(now,force){
@@ -303,7 +300,7 @@
     if(!force){
       ms+=(mc-ms)*.12;
       rotK+=(rotT-rotK)*.08;
-      if(reduce){ ms=0; rotK=0; }
+      if(reduce) rotK=0;
     }
 
     // 星图：分层视差 + 极缓慢自转
@@ -334,24 +331,24 @@
     ctx.save(); ctx.globalCompositeOperation='lighter';
     var curX=mx, curY=my, boost=ms;
     bright.forEach(function(s){
-      var tw=.55+.45*Math.sin(now*.0013*s.tw+s.ph);
+      var tw=reduce?1:(.55+.45*Math.sin(now*.0013*s.tw+s.ph));
       var x=s.x+tx*26,y=s.y+ty*17;
       var bi=1;
       if(boost>0.01){
         var dd=Math.sqrt((x-curX)*(x-curX)+(y-curY)*(y-curY));
-        if(dd<300) bi=1+(1-dd/300)*2.4*boost;
+        if(dd<300) bi=Math.min(2.2,1+(1-dd/300)*1.5*boost);
       }
       var a=Math.min(1,s.a*tw*bi);
       var col=s.hue==='ice'?'186,224,255':'255,255,255';
       ctx.fillStyle='rgba('+col+','+a.toFixed(3)+')';
-      ctx.beginPath(); ctx.arc(x,y,s.r*(1+(bi-1)*0.45),0,6.2832); ctx.fill();
-      if(s.r>1.6*KH||bi>1.15) glow(x,y,s.r*7*bi,[[0,'rgba('+col+','+(a*.42)+')'],[1,'rgba('+col+',0)']],1);
+      ctx.beginPath(); ctx.arc(x,y,s.r*(1+(bi-1)*0.22),0,6.2832); ctx.fill();
+      if(s.r>1.6*KH||bi>1.15) glow(x,y,s.r*7*Math.min(bi,1.6),[[0,'rgba('+col+','+(a*.42)+')'],[1,'rgba('+col+',0)']],1);
     });
     ctx.restore();
 
     // 暖色大星
     amber.forEach(function(s){
-      var tw=.7+.3*Math.sin(now*.0009+s.ph);
+      var tw=reduce?1:(.7+.3*Math.sin(now*.0009+s.ph));
       var x=s.x+tx*30,y=s.y+ty*20;
       glow(x,y,s.r*7,[[0,'rgba(255,232,196,'+(.34*tw)+')'],[.3,'rgba(255,206,150,'+(.14*tw)+')'],[1,'rgba(255,180,110,0)']],1);
       glow(x,y,s.r*1.5,[[0,'rgba(255,255,255,.95)'],[.45,'rgba(255,238,206,.6)'],[1,'rgba(255,214,168,0)']],1);
@@ -360,7 +357,8 @@
     // 指针光斑
     if(boost>0.01 && !reduce){
       ctx.save(); ctx.globalCompositeOperation='lighter';
-      glow(curX,curY,Math.max(W,H)*0.26,[[0,'rgba(170,214,255,'+(0.17*boost)+')'],[.42,'rgba(104,166,232,'+(0.085*boost)+')'],[1,'rgba(50,110,180,0)']],1);
+      glow(curX,curY,Math.max(W,H)*0.26,[[0,'rgba(170,214,255,'+(0.20*boost)+')'],[.42,'rgba(104,166,232,'+(0.10*boost)+')'],[1,'rgba(50,110,180,0)']],1);
+      glow(curX,curY,Math.max(W,H)*0.045,[[0,'rgba(226,242,255,'+(0.26*boost)+')'],[.5,'rgba(150,200,246,'+(0.10*boost)+')'],[1,'rgba(90,150,220,0)']],1);
       ctx.restore();
     }
 
@@ -373,7 +371,7 @@
         if(q.age>q.life){ dust.splice(di,1); continue; }
         var kk=1-q.age/q.life;
         var qx=q.x+q.vx*q.age, qy=q.y+q.vy*q.age+q.age*q.age*q.g*0.5;
-        glow(qx,qy,q.r*7*kk,[[0,'rgba(214,236,255,'+(0.55*kk)+')'],[.4,'rgba(150,200,250,'+(0.22*kk)+')'],[1,'rgba(90,150,220,0)']],1);
+        glow(qx,qy,q.r*4.5*kk,[[0,'rgba(214,236,255,'+(0.42*kk)+')'],[.4,'rgba(150,200,250,'+(0.16*kk)+')'],[1,'rgba(90,150,220,0)']],1);
         ctx.fillStyle='rgba(255,255,255,'+(0.9*kk)+')';
         ctx.beginPath(); ctx.arc(qx,qy,q.r*kk,0,6.2832); ctx.fill();
       }
@@ -401,13 +399,12 @@
       ctx.restore();
     }
 
-    if(!force && !reduce) requestAnimationFrame(render);
+    if(!force) requestAnimationFrame(render);
   }
 
   // 点击：一束星尘爆 + 一颗流星划过
   function burst(x,y){
-    if(reduce) return;
-    var n=16;
+    var n=18;
     for(var i=0;i<n;i++){
       var ang=Math.random()*6.2832, sp=(0.08+Math.random()*0.5)*H*0.35;
       dust.push({x:x,y:y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,
@@ -460,6 +457,7 @@
   var rz;
   addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(resize,120)});
 
+  if(reduce){ light=1; hero.style.setProperty('--sky-light','1'); }
   resize();
 })();
 </script>
