@@ -222,27 +222,6 @@
       "size_hint": "全屏自适应，深色底"
     },
     {
-      "id": "rv-studio",
-      "name": "RV Studio · 房车 DIY 设计室",
-      "category": "工具",
-      "tags": [
-        "three.js",
-        "2d-3d",
-        "drag",
-        "designer",
-        "prototype"
-      ],
-      "desc": "房车在线设计工具原型：B 型 / C 型 / 拖挂三款车型，车漆与内饰木色、软装主题、布局模板可切换；家具从库里点选添加，可在 2D 内饰俯视图里自由拖拽摆放（带边界约束与点选删除）；支持 2D 外观、2D 内饰、Three.js 3D 视图三档切换，切回 2D 时销毁渲染器。",
-      "page": "blocks/rv-studio.html",
-      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/rv-studio.html",
-      "deps": [
-        "three@0.128.0",
-        "three/examples/js/controls/OrbitControls.js"
-      ],
-      "integration": "3D 部分是几何块面示意（Box/Cylinder 组合 + 基础灯光），可替换为真实模型；2D 内饰的拖拽逻辑（Pointer 事件 + clamp 边界）与家具数据表可直接复用做其他平面布局编辑器。",
-      "size_hint": "三栏布局，左工具栏 + 中预览 + 右清单"
-    },
-    {
       "id": "tilt",
       "name": "Tilt card",
       "category": "交互",

@@ -61,10 +61,6 @@ BINGETECH 智能空间控制台（参考图还原）+ Three.js 立体楼层：�
 可交互点阵 loading：呼吸 / 斜向扫波 / 中心扩散扫波，高斯波前，鼠标放大·吸引·排斥，四套配色。
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/dot-loading.html
 
-### rv-studio
-房车 DIY 设计室：三车型、车漆内饰软装、家具拖拽摆放、2D/3D 切换（Three.js 0.128）。
-源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/rv-studio.html
-
 ### particles
 点阵形状：720 点拼成 Circle/Square/Flower，指针排斥 + 弹簧回位，按压抛冲击波并绕极角扫入下一形状；运动点沿速度拉长为椭圆。Canvas 2D，480×400。
 参数：shape（Circle/Square/Flower）、grain（Fine/Coarse）、reach 80、force 60、volume 100%。
