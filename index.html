@@ -159,10 +159,16 @@
 </footer>
 
 <script>
-  var BUILD = "20261215c";
+  var BUILD = "20261215d";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
+    { id:"xiuxian-power", name:"修仙圈地·力量系", category:"App", nw:1200, nh:900, path:"blocks/xiuxian-power.html",
+      desc:"修仙健身圈地 App 一期 MVP 高保真原型（力量系主题：玄黑底 + 炽金 / 炎红）。手机框内 12 屏可点击切换：启动页、登录、新用户引导、权限引导、首页领地地图（共享地图 + 排行抽屉）、跑步中 HUD、闭环灵脉结界、结算战报、洞府与境界（Three.js 3D 人物）、个人主页、排行榜、设置。暗黑矢量地图、领地多边形、结界光墙、修仙头像全部 Canvas / SVG 程序化绘制；底部导航切屏，也支持 ?capture=1&screen=m5 单屏截图。Three.js 已内嵌，单文件离线运行。",
+      tags:["app","原型","修仙","地图","three.js","手机"] },
+    { id:"xiuxian-lingyun", name:"修仙圈地·灵韵系", category:"App", nw:1200, nh:900, path:"blocks/xiuxian-lingyun.html",
+      desc:"修仙健身圈地 App 一期 MVP 高保真原型（灵韵系主题：夜墨底 + 灵青 / 流光紫）。布局、文案与交互层同力量系，仅配色与地图 / 结界光效不同，便于对比两套视觉方向。12 屏可点击切换，含 Three.js 3D 人物与可交互的地图、抽屉、突破动效；单文件离线运行。",
+      tags:["app","原型","修仙","地图","three.js","手机"] },
     { id:"fishing-3d", name:"捕鱼", category:"游戏", nw:1600, nh:900, path:"blocks/fishing-3d.html",
       desc:"深海捕鱼 · 3D 双模式捕鱼街机（Three.js r160 已打包内嵌，单文件离线运行）：同一片海域里两套玩法——捕鱼模式用甲板火炮 / 鱼叉弩瞄准发射，炮台倍率可调，鱼倍率低于炮台会被弹开；垂钓模式点击水面抛竿，等咬钩后按住收线，与鱼拉扯博弈，控制线组张力。金币、倍率、10 种鱼使用真实鱼类精灵贴图（尾部摆动着色器），内置鱼类图鉴记录捕获进度。快捷键 Q 切模式、E 换武器、←→ 调倍率、空格收线、M 静音。建议桌面浏览器 + 鼠标游玩。",
       tags:["three.js","3D","游戏","canvas","16:9"] },
@@ -264,7 +270,7 @@
       '</header>'
     ));
 
-    var cats = [["all","All"],["动效","动效"],["交互","交互"],["工具","工具"],["游戏","游戏"]];
+    var cats = [["all","All"],["动效","动效"],["交互","交互"],["工具","工具"],["游戏","游戏"],["App","App"]];
     var rowbar = h('<div class="rowbar"><div class="chips"></div></div>');
     cats.forEach(function(c){
       var chip = h('<button class="chip" data-cat="'+c[0]+'">'+c[1]+icon.caret+'</button>');

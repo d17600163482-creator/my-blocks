@@ -7,6 +7,42 @@
   "updated": "2026-12-15",
   "blocks": [
     {
+      "id": "xiuxian-power",
+      "name": "修仙圈地·力量系",
+      "category": "App",
+      "tags": [
+        "app",
+        "原型",
+        "修仙",
+        "地图",
+        "three.js",
+        "手机"
+      ],
+      "desc": "修仙健身圈地 App 一期 MVP 高保真原型（力量系主题：玄黑底 + 炽金 / 炎红）。手机框内 12 屏可点击切换：启动、登录、新用户引导、权限引导、首页领地地图、跑步 HUD、灵脉结界、结算战报、洞府与境界（Three.js 3D 人物）、个人主页、排行榜、设置。地图、领地、结界、头像全部程序化绘制；支持 ?capture=1&screen=m5 单屏截图，Three.js 内嵌，单文件离线运行。",
+      "page": "blocks/xiuxian-power.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/xiuxian-power.html",
+      "params": {},
+      "size_hint": "自适应窗口，手机框 393×852 等比居中；建议 1200×900 或更高"
+    },
+    {
+      "id": "xiuxian-lingyun",
+      "name": "修仙圈地·灵韵系",
+      "category": "App",
+      "tags": [
+        "app",
+        "原型",
+        "修仙",
+        "地图",
+        "three.js",
+        "手机"
+      ],
+      "desc": "修仙健身圈地 App 一期 MVP 高保真原型（灵韵系主题：夜墨底 + 灵青 / 流光紫）。布局、文案与交互同力量系，仅配色与光效不同，便于对比两套视觉方向。12 屏可点击切换，Three.js 内嵌，单文件离线运行。",
+      "page": "blocks/xiuxian-lingyun.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/xiuxian-lingyun.html",
+      "params": {},
+      "size_hint": "自适应窗口，手机框 393×852 等比居中"
+    },
+    {
       "id": "fishing-3d",
       "name": "捕鱼",
       "category": "游戏",
