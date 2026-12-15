@@ -4,12 +4,12 @@
   "site": "https://d17600163482-creator.github.io/my-blocks/",
   "repo": "https://github.com/d17600163482-creator/my-blocks",
   "license": "MIT",
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "blocks": [
     {
       "id": "fishing-3d",
       "name": "捕鱼",
-      "category": "交互",
+      "category": "游戏",
       "tags": [
         "three.js",
         "3d",

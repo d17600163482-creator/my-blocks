@@ -159,11 +159,11 @@
 </footer>
 
 <script>
-  var BUILD = "20261214e";
+  var BUILD = "20261215a";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
-    { id:"fishing-3d", name:"捕鱼", category:"交互", nw:1600, nh:900, path:"blocks/fishing-3d.html",
+    { id:"fishing-3d", name:"捕鱼", category:"游戏", nw:1600, nh:900, path:"blocks/fishing-3d.html",
       desc:"深海捕鱼 · 3D 双模式捕鱼街机（Three.js r160 已打包内嵌，单文件离线运行）：同一片海域里两套玩法——捕鱼模式用甲板火炮 / 鱼叉弩瞄准发射，炮台倍率可调，鱼倍率低于炮台会被弹开；垂钓模式点击水面抛竿，等咬钩后按住收线，与鱼拉扯博弈，控制线组张力。金币、倍率、10 种鱼使用真实鱼类精灵贴图（尾部摆动着色器），内置鱼类图鉴记录捕获进度。快捷键 Q 切模式、E 换武器、←→ 调倍率、空格收线、M 静音。建议桌面浏览器 + 鼠标游玩。",
       tags:["three.js","3D","游戏","canvas","16:9"] },
     { id:"gpt63-hero", name:"GPT6.3网站主视觉", category:"动效", nw:1600, nh:900, path:"blocks/gpt63-hero.html",
@@ -270,7 +270,7 @@
       '</header>'
     ));
 
-    var cats = [["all","All"],["动效","动效"],["交互","交互"],["工具","工具"]];
+    var cats = [["all","All"],["动效","动效"],["交互","交互"],["工具","工具"],["游戏","游戏"]];
     var rowbar = h('<div class="rowbar"><div class="chips"></div></div>');
     cats.forEach(function(c){
       var chip = h('<button class="chip" data-cat="'+c[0]+'">'+c[1]+icon.caret+'</button>');
