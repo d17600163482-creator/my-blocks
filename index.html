@@ -159,10 +159,13 @@
 </footer>
 
 <script>
-  var BUILD = "20261215d";
+  var BUILD = "20261222a";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
+    { id:"xmas-tree", name:"圣诞树 NOEL", category:"动效", nw:1600, nh:900, path:"blocks/xmas-tree.html",
+      desc:"圣诞夜主视觉（延续 GPT6.3 hero 的深空星尘语言，Canvas 2D，单文件无依赖）：6 层锥形冷杉由约 2700 颗发光松针粒子堆出，金 / 冰蓝双螺旋彩灯缠绕，26 颗红金蓝玻璃球与顶部五角星；地面雪环反光、飘雪与 ice / white / amber 三色星尘缓慢漂移。指针移动时整棵树 3D 倾斜旋转、星尘与雪花被推开，点击炸开金色火花；顶部 MERRY CHRISTMAS 小标 + 底部巨型 NOEL，可 URL 覆盖文案。任意窗口比例保持 16:9 舞台。",
+      tags:["canvas","圣诞树","粒子","星空","主视觉","16:9"] },
     { id:"xiuxian-power", name:"修仙圈地·力量系", category:"App", nw:1200, nh:900, path:"blocks/xiuxian-power.html",
       desc:"修仙健身圈地 App 一期 MVP 高保真原型（力量系主题：玄黑底 + 炽金 / 炎红）。手机框内 12 屏可点击切换：启动页、登录、新用户引导、权限引导、首页领地地图（共享地图 + 排行抽屉）、跑步中 HUD、闭环灵脉结界、结算战报、洞府与境界（Three.js 3D 人物）、个人主页、排行榜、设置。暗黑矢量地图、领地多边形、结界光墙、修仙头像全部 Canvas / SVG 程序化绘制；底部导航切屏，也支持 ?capture=1&screen=m5 单屏截图。Three.js 已内嵌，单文件离线运行。",
       tags:["app","原型","修仙","地图","three.js","手机"] },

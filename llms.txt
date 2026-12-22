@@ -8,6 +8,11 @@
 
 ## 组件
 
+### xmas-tree（圣诞树 NOEL）
+圣诞夜主视觉，延续 gpt63-hero 的深空星尘语言：Canvas 2D 单文件无依赖。6 层锥形冷杉由约 2700 颗发光松针粒子堆成，金 / 冰蓝双螺旋彩灯缠绕，26 颗红金蓝玻璃球与顶部五角星；地面雪环、飘雪与 ice / white / amber 星尘缓慢漂移。指针移动时整棵树 3D 倾斜旋转、星尘与雪花被推开，点击炸开金色火花。顶部 MERRY CHRISTMAS、底部巨型 NOEL；16:9 舞台。
+参数：title（默认 NOEL）、kicker（默认 MERRY CHRISTMAS）、year（默认 2026）、t（静帧秒数，冻结画面）。
+页面：https://d17600163482-creator.github.io/my-blocks/blocks/xmas-tree.html
+源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/xmas-tree.html
 ### xiuxian-power（修仙圈地·力量系）
 修仙健身圈地 App 高保真原型，力量系主题（玄黑 + 炽金 / 炎红），12 屏可点击切换，Three.js 内嵌，单文件离线运行。
 页面：https://d17600163482-creator.github.io/my-blocks/blocks/xiuxian-power.html

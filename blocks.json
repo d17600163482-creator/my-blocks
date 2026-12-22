@@ -4,8 +4,31 @@
   "site": "https://d17600163482-creator.github.io/my-blocks/",
   "repo": "https://github.com/d17600163482-creator/my-blocks",
   "license": "MIT",
-  "updated": "2026-12-15",
+  "updated": "2026-12-22",
   "blocks": [
+    {
+      "id": "xmas-tree",
+      "name": "圣诞树 NOEL",
+      "category": "动效",
+      "tags": [
+        "canvas",
+        "圣诞树",
+        "粒子",
+        "星空",
+        "主视觉",
+        "16:9"
+      ],
+      "desc": "圣诞夜主视觉（延续 GPT6.3 hero 的深空星尘语言，Canvas 2D，单文件无依赖）：6 层锥形冷杉由约 2700 颗发光松针粒子堆出，金 / 冰蓝双螺旋彩灯缠绕，26 颗红金蓝玻璃球与顶部五角星；地面雪环反光、飘雪与 ice / white / amber 三色星尘缓慢漂移。指针移动时整棵树 3D 倾斜旋转、星尘与雪花被推开，点击炸开金色火花。顶部 MERRY CHRISTMAS 小标 + 底部巨型 NOEL。任意窗口比例保持 16:9 舞台。",
+      "page": "blocks/xmas-tree.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/xmas-tree.html",
+      "params": {
+        "title": "底部大字，默认 NOEL",
+        "kicker": "顶部小标，默认 MERRY CHRISTMAS",
+        "year": "顶部年份，默认 2026",
+        "t": "静帧秒数，如 t=4.6 冻结在该时刻（并关闭文字入场动画）"
+      },
+      "size_hint": "1600×900（16:9），画面按 min(100vw, 177.78svh) 自适应；1920×1080 录制即 1:1"
+    },
     {
       "id": "xiuxian-power",
       "name": "修仙圈地·力量系",
