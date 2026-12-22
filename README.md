@@ -15,7 +15,7 @@
 ├── CREDITS.md              # 版权说明（移植自 Bencho 免费区块的部分）
 ├── assets/                 # 组件用到的示例图片
 └── blocks/
-    ├── xmas-tree.html      # 圣诞树：粒子冷杉 + 拖拽旋转 + 祝福吊牌/留言板（全访客实时同步） + 全站访客流星光标联动
+    ├── xmas-tree.html      # 圣诞树：粒子冷杉 + 拖拽旋转 + 祝福吊牌/留言板（全访客实时同步） + 全站访客流星光标联动 + 移动端全屏适配
     ├── ascii-wake.html     # ASCII wake：墨点立方体 + 字符拖尾 + 涟漪
     ├── dot-loading.html    # 点阵 Loading 编辑器：呼吸 / 斜向扫波 / 中心扩散
     ├── rv-studio.html      # RV Studio：房车 DIY 设计室（2D/3D）

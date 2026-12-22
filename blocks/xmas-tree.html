@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>圣诞树 · 粒子雪夜 Hero</title>
 <style>
   * { box-sizing: border-box; }
@@ -292,6 +292,76 @@
   .wishboard.collapsed { width: auto; }
   .stage.clean .wishboard { display: none; }
 
+  /* ---- mobile: full-bleed stage + touch-friendly controls (html.mob, set by JS for top-level phones) ---- */
+  html.mob, html.mob body { overscroll-behavior: none; }
+  html.mob body { display: block; background: #020910; }
+  html.mob .stage {
+    width: 100vw;
+    height: 100vh;
+    height: 100svh;
+    height: 100dvh;
+    aspect-ratio: auto;
+    max-height: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html.mob .presence {
+    left: calc(12px + env(safe-area-inset-left, 0px));
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    font-size: 11.5px;
+    padding: .46em .78em .46em .64em;
+    letter-spacing: .05em;
+    gap: .5em;
+  }
+  html.mob .pr-dots { display: none; }
+  html.mob .wishboard {
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    transform: none;
+    font-size: 12px;
+    width: 156px;
+    max-height: 42vh;
+    max-height: 42dvh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    transition: opacity .2s ease;
+  }
+  html.mob .wishboard.collapsed { width: auto; }
+  html.mob .wb-head { padding: .66em .8em .62em; }
+  html.mob .wb-title { letter-spacing: .08em; }
+  html.mob .wb-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    padding: .15em .35em .5em;
+    -webkit-overflow-scrolling: touch;
+  }
+  html.mob .wb-item { padding: .58em .55em; }
+  html.mob .wb-empty { padding: .72em .8em .85em; }
+  html.mob .wishbar {
+    left: 50%;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--kb, 0px));
+    transform: translateX(-50%);
+    width: calc(100vw - 24px);
+    max-width: 520px;
+    font-size: 15px;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 28px;
+  }
+  html.mob .wishbar input {
+    flex: 1 1 80px;
+    width: auto;
+    min-width: 0;
+    height: 42px;
+    padding: 0 .8em;
+    font-size: 16px;
+    letter-spacing: .02em;
+  }
+  html.mob .wishbar button { height: 42px; padding: 0 14px; font-size: 14px; letter-spacing: .05em; }
+  html.mob .wishbar button.ghost { padding: 0 8px; font-size: 13px; }
+  html.mob .stage.typing .wishboard { opacity: 0; pointer-events: none; }
+
 </style>
 </head>
 <body>
@@ -338,6 +408,16 @@
    *  URL params: ?wish=平安喜乐|圣诞快乐（预设祝福）、?t=4.6（静帧秒数，冻结画面）
    * ------------------------------------------------------------------ */
   var W = 1600, H = 900;
+  // camera: design space (1600x900) mapped into the stage; `world` is the
+  // visible design-space rectangle (it widens in landscape, narrows in portrait).
+  var world = { x0: 0, x1: W, y0: 0, y1: H, w: W, h: H };
+  var view = { dpr: 1, sx: 1, sy: 1, k: 1, ox: 0, oy: 0 };
+  var TOUCH = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || (navigator.maxTouchPoints > 0 && "ontouchstart" in window);
+  // phone-style full-bleed layout: top-level page only (embed cards in iframes stay 16:9)
+  var MOBILE_MQ = window.matchMedia ? window.matchMedia("(max-aspect-ratio: 1/1), (max-width: 700px), (max-height: 520px)") : null;
+  var IN_FRAME = (function () { try { return window.self !== window.top; } catch (err) { return true; } })();
+  function isMobileUI() { return !IN_FRAME && !!MOBILE_MQ && MOBILE_MQ.matches; }
+  function syncMobClass() { document.documentElement.classList.toggle("mob", isMobileUI()); }
 
   var stage = document.getElementById("stage");
   var skyCv = document.getElementById("sky");
@@ -503,7 +583,7 @@
     var tints = ["white", "white", "white", "ice", "ice", "amber"];
     for (i = 0; i < 230; i++) {
       list.push({
-        x: R() * W, y: Math.pow(R(), 1.25) * H * .92,
+        u: R(), v: Math.pow(R(), 1.25) * .92,
         size: 1.7 + R() * 2.9,
         a: .22 + R() * .6,
         depth: .25 + R() * .75,
@@ -513,10 +593,10 @@
       });
     }
     var glints = [
-      [176, 132, 96, "ice"], [300, 72, 54, "white"], [1318, 116, 88, "ice"],
-      [1496, 236, 60, "white"], [86, 338, 54, "ice"], [1538, 468, 70, "amber"]
+      [.11, .1467, 96, "ice"], [.1875, .08, 54, "white"], [.8238, .1289, 88, "ice"],
+      [.935, .2622, 60, "white"], [.0538, .3756, 54, "ice"], [.9613, .52, 70, "amber"]
     ].map(function (g) {
-      return { x: g[0], y: g[1], size: g[2], tint: g[3], ph: R() * 6.283, tw: .3 + R() * .3 };
+      return { u: g[0], v: g[1], size: g[2], tint: g[3], ph: R() * 6.283, tw: .3 + R() * .3 };
     });
     return { list: list, glints: glints };
   })();
@@ -531,6 +611,7 @@
   (function buildTree() {
     var R = rng(20261225), k, i, th, r, Y, rib;
     var bodyCounts = [200, 280, 400, 540, 700, 860];
+    if (TOUCH) bodyCounts = [170, 230, 290, 380, 480, 590];
     var wTints = ["pine", "pine", "pine", "pine", "pine", "greenDeep", "greenDeep", "greenDeep", "greenDeep", "green", "green", "green", "ice", "gold"];
 
     for (k = 0; k < TIERS; k++) {
@@ -575,6 +656,7 @@
       { phase: 0.0, turns: 4.4, count: 360, tint: "gold", big: "amber" },
       { phase: Math.PI, turns: 4.4, count: 330, tint: "white", big: "ice" }
     ];
+    if (TOUCH) { strands[0].count = 270; strands[1].count = 250; }
     for (var sIdx = 0; sIdx < strands.length; sIdx++) {
       var sd = strands[sIdx];
       for (i = 0; i < sd.count; i++) {
@@ -616,7 +698,7 @@
     for (i = 0; i < 130; i++) {
       var depth = 0.35 + R() * 0.65;
       list.push({
-        bx: R() * W, by: R() * H,
+        u: R(), by: R() * H, skip: false,
         size: (1.9 + R() * 3.4) * (0.62 + depth * 0.5),
         a: .22 + R() * .52,
         vy: (14 + R() * 34) * (0.55 + depth * 0.5),
@@ -793,7 +875,7 @@
       wishInput.value = "";
       flash = Math.min(1.8, flash + 0.75);
     }
-    wishInput.focus();
+    if (TOUCH) { try { wishInput.blur(); } catch (err) {} } else wishInput.focus();
   }
   if (wishInput) {
     wishInput.addEventListener("keydown", function (e) {
@@ -805,8 +887,10 @@
       saveWishes();
       updateWishUI();
       publishWishes();
-      wishInput.focus();
+      if (!TOUCH) wishInput.focus();
     });
+    wishInput.addEventListener("focus", function () { stage.classList.add("typing"); });
+    wishInput.addEventListener("blur", function () { stage.classList.remove("typing"); });
     wishTagToggle.addEventListener("click", function () {
       tagsHidden = !tagsHidden;
       try { localStorage.setItem(TAGS_KEY, tagsHidden ? "1" : "0"); } catch (err) {}
@@ -864,9 +948,12 @@
   function toDesign(e) {
     var r = stage.getBoundingClientRect();
     return {
-      x: ((e.clientX - r.left) / Math.max(1, r.width)) * W,
-      y: ((e.clientY - r.top) / Math.max(1, r.height)) * H
+      x: view.ox + (e.clientX - r.left) / Math.max(0.0001, view.k),
+      y: view.oy + (e.clientY - r.top) / Math.max(0.0001, view.k)
     };
+  }
+  function worldMid() {
+    return { x: (world.x0 + world.x1) / 2, y: (world.y0 + world.y1) / 2 };
   }
   function burst(x, y) {
     if (reduceMotion) return;
@@ -905,7 +992,8 @@
   function pointerOut() {
     own.inside = false; own.overUI = false;
     if (drag.active) return;
-    pointer.tx = W / 2; pointer.ty = H / 2; pointer.active = false;
+    var wm = worldMid();
+    pointer.tx = wm.x; pointer.ty = wm.y; pointer.active = false;
   }
   function endDrag(e) {
     if (!drag.active) return;
@@ -914,6 +1002,7 @@
     try { stage.releasePointerCapture(drag.id); } catch (err) {}
     drag.id = null;
     stage.classList.remove("dragging");
+    if (e && e.pointerType === "touch") { own.inside = false; own.overUI = false; }
     if (performance.now() - drag.lastT > 110) spinVel = 0;
     if (e && e.type === "pointerup") {
       if (drag.moved < 8) {
@@ -922,7 +1011,8 @@
         burst(p.x, p.y);
       }
       // let the tree settle to neutral after the gesture
-      pointer.tx = W / 2; pointer.ty = H / 2; pointer.active = false;
+      var wm = worldMid();
+      pointer.tx = wm.x; pointer.ty = wm.y; pointer.active = false;
     }
   }
   stage.addEventListener("pointerleave", pointerOut);
@@ -930,6 +1020,9 @@
   stage.addEventListener("pointerdown", function (e) {
     if (e.target && e.target.closest && e.target.closest(".wishbar, .wishboard")) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) {
+      try { document.activeElement.blur(); } catch (err) {}
+    }
     var p = toDesign(e);
     pointer.tx = p.x; pointer.ty = p.y; pointer.active = true;
     ownTrack(e, p);
@@ -1033,8 +1126,10 @@
     var tw = ctx.measureText(label).width;
     var bw = tw + 27, bh = 22;
     var bx = x + 14, by = y + 12;
-    if (bx + bw > W - 8) bx = x - 14 - bw;
-    if (by + bh > H - 8) by = y - 12 - bh;
+    if (bx + bw > world.x1 - 8) bx = x - 14 - bw;
+    if (by + bh > world.y1 - 8) by = y - 12 - bh;
+    if (bx < world.x0 + 6) bx = world.x0 + 6;
+    if (by < world.y0 + 6) by = world.y0 + 6;
     ctx.fillStyle = "rgba(5, 18, 32, .78)";
     roundRect(ctx, bx, by, bw, bh, 11); ctx.fill();
     ctx.strokeStyle = hexA(hue.mid, .55);
@@ -1141,7 +1236,6 @@
     drawMeteor(sctx, own, t, own.alpha, null);
   }
   function ownTrack(e, p) {
-    if (e.pointerType === "touch") { own.inside = false; own.overUI = false; return; }
     own.x = p.x; own.y = p.y; own.inside = true;
     own.overUI = !!(e.target && e.target.closest && e.target.closest(".wishbar, .wishboard"));
     liveSendPos();
@@ -1232,7 +1326,9 @@
     var now = Date.now();
     if (now - liveLastSend < 42) return;
     liveLastSend = now;
-    liveSend({ k: "xt1", t: "p", i: uid, n: uname, c: ucolor, x: +(own.x / W).toFixed(4), y: +(own.y / H).toFixed(4) });
+    liveSend({ k: "xt1", t: "p", i: uid, n: uname, c: ucolor,
+      x: +clamp((own.x - world.x0) / world.w, 0, 1).toFixed(4),
+      y: +clamp((own.y - world.y0) / world.h, 0, 1).toFixed(4) });
   }
   function renderPrDots() {
     if (!prDots) return;
@@ -1284,7 +1380,7 @@
     if (m.t === "p") {
       var x = +m.x, y = +m.y;
       if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) { if (isNew) delete remotes[m.i]; return; }
-      c.tx = x * W; c.ty = y * H;
+      c.tx = world.x0 + x * world.w; c.ty = world.y0 + y * world.h;
       if (!c.hasPos) { c.x = c.tx; c.y = c.ty; c.hasPos = true; }
       c.lastPos = Date.now();
     }
@@ -1522,7 +1618,6 @@
   }
 
   /* ----------------------------- render ---------------------------- */
-  var view = { dpr: 1, sx: 1, sy: 1 };
 
   function render(t, dt) {
     var i, p, x, y, sz, a, spr;
@@ -1530,21 +1625,23 @@
     /* ---------------- sky canvas ---------------- */
     skyCtx.setTransform(1, 0, 0, 1, 0, 0);
     skyCtx.clearRect(0, 0, skyCv.width, skyCv.height);
-    skyCtx.setTransform(view.sx, 0, 0, view.sy, 0, 0);
+    skyCtx.setTransform(view.sx, 0, 0, view.sy, -view.ox * view.sx, -view.oy * view.sy);
     skyCtx.globalCompositeOperation = "lighter";
 
-    var nx = clamp((pointer.x - W / 2) / (W / 2), -1, 1);
-    var ny = clamp((pointer.y - H / 2) / (H / 2), -1, 1);
+    var wmx = (world.x0 + world.x1) / 2, wmy = (world.y0 + world.y1) / 2;
+    var nx = clamp((pointer.x - wmx) / Math.max(1, (world.x1 - world.x0) / 2), -1, 1);
+    var ny = clamp((pointer.y - wmy) / Math.max(1, (world.y1 - world.y0) / 2), -1, 1);
     var skyIn = 0.25 + 0.75 * smooth(0, 1.1, t);
 
     for (i = 0; i < sky.list.length; i++) {
       p = sky.list[i];
-      if (dt > 0) applySpring(p, p.x, p.y, dt);
+      var hx = world.x0 + p.u * world.w, hy = world.y0 + p.v * world.h;
+      if (dt > 0) applySpring(p, hx, hy, dt);
       var tw = 0.62 + 0.38 * Math.sin(t * p.tw + p.ph);
       a = p.a * tw * skyIn;
       if (a < 0.012) continue;
-      x = p.x - nx * 22 * p.depth + p.ox;
-      y = p.y - ny * 14 * p.depth + p.oy;
+      x = hx - nx * 22 * p.depth + p.ox;
+      y = hy - ny * 14 * p.depth + p.oy;
       sz = p.size * (0.86 + 0.1 * Math.sin(t * 0.6 + p.ph));
       skyCtx.globalAlpha = clamp(a, 0, 1);
       skyCtx.drawImage(GLOW[p.tint], x - sz, y - sz, sz * 2, sz * 2);
@@ -1556,7 +1653,7 @@
       sz = g.size * (0.92 + 0.08 * Math.sin(t * 0.5 + g.ph * 2));
       skyCtx.globalAlpha = clamp((0.45 + 0.55 * gtw) * skyIn * 0.92, 0, 1);
       skyCtx.save();
-      skyCtx.translate(g.x - nx * 14, g.y - ny * 9);
+      skyCtx.translate(world.x0 + g.u * world.w - nx * 14, world.y0 + g.v * world.h - ny * 9);
       skyCtx.rotate(Math.sin(t * 0.12 + g.ph) * 0.16);
       skyCtx.drawImage(GLINTS[g.tint], -sz, -sz, sz * 2, sz * 2);
       skyCtx.restore();
@@ -1565,7 +1662,7 @@
     /* ---------------- scene canvas ---------------- */
     sctx.setTransform(1, 0, 0, 1, 0, 0);
     sctx.clearRect(0, 0, sceneCv.width, sceneCv.height);
-    sctx.setTransform(view.sx, 0, 0, view.sy, 0, 0);
+    sctx.setTransform(view.sx, 0, 0, view.sy, -view.ox * view.sx, -view.oy * view.sy);
     sctx.globalCompositeOperation = "lighter";
 
     var intro = smooth(0.05, 1.8, t);
@@ -1841,11 +1938,12 @@
     // --- snowfall ---
     for (i = 0; i < snow.length; i++) {
       p = snow[i];
+      if (p.skip) continue;
       if (dt > 0) {
         p.by += p.vy * dt;
-        if (p.by > H + 14) { p.by = -14; p.bx = (p.bx * 7.13 + 173) % W; }
+        if (p.by > world.y1 + 14) { p.by = world.y0 - 14; p.u = (p.u * 7.13 + 0.108) % 1; }
       }
-      var bx = p.bx + Math.sin(t * p.swayW + p.ph) * p.swayA;
+      var bx = world.x0 + p.u * world.w + Math.sin(t * p.swayW + p.ph) * p.swayA;
       if (dt > 0) applySpring(p, bx, p.by, dt);
       var sxv = bx + p.ox, syv = p.by + p.oy;
       a = p.a * (0.72 + 0.28 * Math.sin(t * 1.4 + p.ph)) * (0.35 + 0.65 * intro);
@@ -1878,14 +1976,44 @@
 
   /* --------------------------- resize ------------------------------ */
   function resize() {
+    syncMobClass();
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var r = stage.getBoundingClientRect();
-    var cw = Math.max(1, Math.round(r.width * dpr));
-    var ch = Math.max(1, Math.round(r.height * dpr));
-    skyCv.width = cw; skyCv.height = ch;
-    sceneCv.width = cw; sceneCv.height = ch;
+    var sw = Math.max(1, r.width), sh = Math.max(1, r.height);
+    var k, ox, oy, wx0, wx1, wy0, wy1;
+    if (!isMobileUI()) {
+      // classic 16:9 letterboxed stage: show the whole design world
+      k = sw / W;
+      ox = 0; oy = 0; wx0 = 0; wx1 = W; wy0 = 0; wy1 = H;
+    } else {
+      // full-bleed (portrait phones / short landscape / narrow windows):
+      // frame the tree on the visible width, keep 72px at the bottom for the wish bar
+      k = Math.min(sw / 470, Math.max(0.05, (sh - 72) / H));
+      var vw = sw / k, vh = sh / k;
+      var extra = Math.max(0, vh - H);
+      oy = -extra * 0.12;
+      ox = (W / 2) - vw / 2;
+      wx0 = ox; wx1 = ox + vw; wy0 = oy; wy1 = oy + H + extra;
+    }
+    var old = world;
+    world = { x0: wx0, x1: wx1, y0: wy0, y1: wy1, w: wx1 - wx0, h: wy1 - wy0 };
+    if (world.h !== old.h || world.y0 !== old.y0) {
+      for (var si = 0; si < snow.length; si++) {
+        var sp = snow[si];
+        sp.by = wy0 + ((sp.by - old.y0) / Math.max(1, old.h)) * world.h;
+      }
+    }
+    var areaRatio = (world.w * world.h) / (W * H);
+    var keepSnow = Math.round(snow.length * clamp(areaRatio, 0.5, 1));
+    for (var sj = 0; sj < snow.length; sj++) snow[sj].skip = sj >= keepSnow;
     view.dpr = dpr;
-    view.sx = cw / W; view.sy = ch / H;
+    view.k = k; view.ox = ox; view.oy = oy;
+    view.sx = k * dpr; view.sy = k * dpr;
+    var cw = Math.max(1, Math.round(sw * dpr));
+    var ch = Math.max(1, Math.round(sh * dpr));
+    if (skyCv.width !== cw || skyCv.height !== ch) { skyCv.width = cw; skyCv.height = ch; }
+    if (sceneCv.width !== cw || sceneCv.height !== ch) { sceneCv.width = cw; sceneCv.height = ch; }
+    if (!pointer.active) { var wm = worldMid(); pointer.tx = wm.x; pointer.ty = wm.y; }
     if (frozen || !raf) render(frozen ? (stillT || 0) : clock, 0);
   }
 
@@ -1930,11 +2058,22 @@
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
   }
 
+  if (window.visualViewport) {
+    var vvSync = function () {
+      var vv = window.visualViewport;
+      var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      if (kb > 40) stage.style.setProperty("--kb", Math.round(kb) + "px");
+      else stage.style.removeProperty("--kb");
+    };
+    window.visualViewport.addEventListener("resize", vvSync);
+    window.visualViewport.addEventListener("scroll", vvSync);
+  }
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(stage);
   window.addEventListener("resize", resize);
   initWishes();
   resize();
 
+  document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) stop();
     else if (!raf) start();
