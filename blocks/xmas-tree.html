@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>NOEL · 圣诞树 — Hero</title>
+<title>圣诞树 · 粒子雪夜 Hero</title>
 <style>
   * { box-sizing: border-box; }
   html, body {
@@ -67,82 +67,13 @@
       linear-gradient(to bottom, rgba(0, 3, 10, .3), transparent 16%, transparent 74%, rgba(0, 3, 10, .56));
   }
 
-  .copy {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    margin: 0;
-    pointer-events: none;
-    font-weight: 700;
-    color: #edf4ff;
-  }
-
-  .kicker {
-    position: absolute;
-    left: 50%;
-    top: 8.2%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    align-items: center;
-    gap: .95em;
-    font-size: min(2.02cqh, 2.15cqw);
-    font-weight: 600;
-    letter-spacing: .52em;
-    padding-left: .52em;
-    white-space: nowrap;
-    color: #cfe4fb;
-    opacity: .86;
-    text-shadow: 0 0 .55em rgba(120, 180, 255, .38);
-    animation: inKicker 1s cubic-bezier(.2, .7, .2, 1) .06s both;
-  }
-  .kicker::before,
-  .kicker::after {
-    content: "";
-    width: 2.7em;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(159, 198, 255, .62));
-  }
-  .kicker::after { transform: scaleX(-1); }
-
-  .title {
-    position: absolute;
-    left: 50%;
-    top: 86.4%;
-    transform: translate(-50%, -50%) scaleX(1.02);
-    font-size: min(28cqh, 27cqw);
-    line-height: 1;
-    letter-spacing: -.04em;
-    white-space: nowrap;
-    color: #eaf2ff;
-    opacity: .97;
-    text-shadow: 0 0 .07em #000308b3, 0 0 .5em rgba(90, 150, 255, .16);
-    animation: inTitle 1.25s cubic-bezier(.2, .7, .2, 1) .16s both;
-  }
-
-  @keyframes inKicker {
-    0%   { opacity: 0; transform: translate(-50%, -42%); }
-    100% { opacity: .86; transform: translate(-50%, -50%); }
-  }
-  @keyframes inTitle {
-    0%   { opacity: 0; transform: translate(-50%, -43%) scaleX(1.02); }
-    100% { opacity: .97; transform: translate(-50%, -50%) scaleX(1.02); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .kicker, .title { animation: none; }
-  }
-  .stage.still .kicker,
-  .stage.still .title { animation: none; }
 </style>
 </head>
 <body>
-<div class="stage" id="stage">
+<div class="stage" id="stage" role="img" aria-label="粒子圣诞树 · 雪夜主视觉">
   <div class="aura" aria-hidden="true"></div>
   <canvas id="sky" aria-hidden="true"></canvas>
   <div class="veil" aria-hidden="true"></div>
-  <h1 class="copy" aria-label="Merry Christmas — NOEL">
-    <span class="kicker" id="kicker">2026 · MERRY CHRISTMAS</span>
-    <span class="title" id="title">NOEL</span>
-  </h1>
   <canvas id="scene" aria-hidden="true"></canvas>
 </div>
 
@@ -150,28 +81,20 @@
 "use strict";
 (function () {
   /* ------------------------------------------------------------------ *
-   *  Noël · Particle Christmas Tree Hero
+   *  Particle Christmas Tree Hero
    *  Canvas 2D, single file, zero dependencies.
-   *  URL params: ?title=NOEL  ?kicker=MERRY CHRISTMAS  ?year=2026  ?t=4.6（静帧）
+   *  URL params: ?t=4.6（静帧秒数，冻结画面）
    * ------------------------------------------------------------------ */
   var W = 1600, H = 900;
 
   var stage = document.getElementById("stage");
   var skyCv = document.getElementById("sky");
   var sceneCv = document.getElementById("scene");
-  var titleEl = document.getElementById("title");
-  var kickerEl = document.getElementById("kicker");
-
   var qs = new URLSearchParams(location.search);
-  if (qs.get("title")) titleEl.textContent = qs.get("title");
-  var baseKicker = qs.get("kicker") || "MERRY CHRISTMAS";
-  if (qs.get("year")) kickerEl.textContent = qs.get("year") + " · " + baseKicker;
-  else if (qs.get("kicker")) kickerEl.textContent = baseKicker;
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var stillT = qs.get("t") !== null ? parseFloat(qs.get("t")) : null;
   if (stillT !== null && !isFinite(stillT)) stillT = null;
-  if (stillT !== null) stage.classList.add("still");
   var frozen = reduceMotion || stillT !== null;
 
   var skyCtx = skyCv.getContext("2d");
@@ -322,7 +245,7 @@
   })();
 
   /* ----------------------------- tree ------------------------------ */
-  var CX = 800, GROUND = 748, TH = 520, TR = 178, TIERS = 6, FOCAL = 1350, PITCH0 = 0.13;
+  var CX = 800, GROUND = 792, TH = 568, TR = 196, TIERS = 6, FOCAL = 1350, PITCH0 = 0.13;
 
   function tierR(k) { return TR * Math.pow((k + 1) / TIERS, 0.9); }
   function Rout(t) { return TR * Math.pow(clamp(t, 0, 1), 0.95); }
@@ -330,7 +253,7 @@
   var body = [], rims = [], garland = [], balls = [];
   (function buildTree() {
     var R = rng(20261225), k, i, th, r, Y, rib;
-    var bodyCounts = [190, 260, 370, 500, 650, 810];
+    var bodyCounts = [200, 280, 400, 540, 700, 860];
     var wTints = ["pine", "pine", "pine", "pine", "pine", "greenDeep", "greenDeep", "greenDeep", "greenDeep", "green", "green", "green", "ice", "gold"];
 
     for (k = 0; k < TIERS; k++) {
@@ -372,8 +295,8 @@
 
     // spiral garland strands
     var strands = [
-      { phase: 0.0, turns: 4.4, count: 330, tint: "gold", big: "amber" },
-      { phase: Math.PI, turns: 4.4, count: 300, tint: "white", big: "ice" }
+      { phase: 0.0, turns: 4.4, count: 360, tint: "gold", big: "amber" },
+      { phase: Math.PI, turns: 4.4, count: 330, tint: "white", big: "ice" }
     ];
     for (var sIdx = 0; sIdx < strands.length; sIdx++) {
       var sd = strands[sIdx];
@@ -434,8 +357,8 @@
     for (i = 0; i < 110; i++) {
       var a = R() * Math.PI * 2, rad = 0.55 + R() * 0.55;
       list.push({
-        x: CX + Math.cos(a) * 312 * rad,
-        y: GROUND + 14 + Math.sin(a) * 44 * rad,
+        x: CX + Math.cos(a) * 350 * rad,
+        y: GROUND + 14 + Math.sin(a) * 48 * rad,
         size: 1.9 + R() * 2.6,
         a: .28 + R() * .5,
         ph: R() * 6.283, tw: .6 + R() * 1.4,
