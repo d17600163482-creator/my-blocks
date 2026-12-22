@@ -333,6 +333,8 @@
    *  click to burst sparkles; wish bar hangs blessing tags; board lists them.
    *  Live presence: every visitor joins one public MQTT topic and sees the
    *  others' cursors as meteors with spark tails (your own cursor is a meteor too).
+   *  Wish sync: the wish list is broadcast on a second topic (query/reply for
+   *  newcomers), so the board and the tree tags are shared by everyone in real time.
    *  URL params: ?wish=平安喜乐|圣诞快乐（预设祝福）、?t=4.6（静帧秒数，冻结画面）
    * ------------------------------------------------------------------ */
   var W = 1600, H = 900;
@@ -782,6 +784,7 @@
     if (wishes.length > 40) wishes.shift();
     saveWishes();
     updateWishUI();
+    if (!opts.preset) publishWishes();
     return true;
   }
   function submitWish() {
@@ -801,6 +804,7 @@
       wishes.length = 0;
       saveWishes();
       updateWishUI();
+      publishWishes();
       wishInput.focus();
     });
     wishTagToggle.addEventListener("click", function () {
@@ -1170,11 +1174,14 @@
   function mqConnectPkt(cid) {
     return mqFrame(0x10, mqJoin([mqStr("MQTT"), new Uint8Array([4, 0x02, 0, 30]), mqStr(cid)]));
   }
-  function mqSubPkt(topic) {
-    return mqFrame(0x82, mqJoin([new Uint8Array([0, 1]), mqStr(topic), new Uint8Array([0])]));
+  function mqSubPkt(topics) {
+    if (typeof topics === "string") topics = [topics];
+    var parts = [new Uint8Array([0, 1])];
+    for (var i = 0; i < topics.length; i++) { parts.push(mqStr(topics[i])); parts.push(new Uint8Array([0])); }
+    return mqFrame(0x82, mqJoin(parts));
   }
-  function mqPubPkt(topic, text) {
-    return mqFrame(0x30, mqJoin([mqStr(topic), mqEnc.encode(text)]));
+  function mqPubPkt(topic, text, retain) {
+    return mqFrame(retain ? 0x31 : 0x30, mqJoin([mqStr(topic), mqEnc.encode(text)]));
   }
   function mqConcat(a, b) {
     if (!a.length) return b;
@@ -1195,6 +1202,7 @@
       if (p.type === 2 || p.type === 9) p.rc = u[j + len - 1];
       if (p.type === 3) {
         var tl = (u[j] << 8) | u[j + 1];
+        p.topic = mqDec.decode(u.subarray(j + 2, j + 2 + tl));
         var ps = j + 2 + tl + (p.qos > 0 ? 2 : 0);
         p.payload = mqDec.decode(u.subarray(ps, j + len));
       }
@@ -1206,11 +1214,12 @@
 
   var live = { ws: null, state: "idle", attempt: 0, rxbuf: new Uint8Array(0), lastRx: 0, announcedAt: 0, pingTimer: 0, retryTimer: 0, watchdog: 0 };
 
-  function liveSend(obj) {
+  function liveSendTo(topic, obj, retain) {
     var ws = live.ws;
     if (!ws || live.state !== "open" || ws.readyState !== 1) return false;
-    try { ws.send(mqPubPkt(LIVE_TOPIC, JSON.stringify(obj))); return true; } catch (err) { return false; }
+    try { ws.send(mqPubPkt(topic, JSON.stringify(obj), retain)); return true; } catch (err) { return false; }
   }
+  function liveSend(obj) { return liveSendTo(LIVE_TOPIC, obj, false); }
   function announceMe(force) {
     var now = Date.now();
     if (!force && now - live.announcedAt < 2200) return;
@@ -1330,7 +1339,7 @@
       for (var i = 0; i < res.packets.length; i++) {
         var p = res.packets[i];
         if (p.type === 2) {
-          if (p.rc === 0) { try { ws.send(mqSubPkt(LIVE_TOPIC)); } catch (err) { fail(); } }
+          if (p.rc === 0) { try { ws.send(mqSubPkt([LIVE_TOPIC, WISH_TOPIC])); } catch (err) { fail(); } }
           else fail();
         } else if (p.type === 9) {
           if (p.rc && p.rc >= 0x80) { fail(); return; }
@@ -1342,8 +1351,17 @@
           liveStatus("open");
           announceMe(true);
           setTimeout(function () { if (!dead && live.state === "open") announceMe(true); }, 1300);
+          wishCloudSeen = false;
+          clearTimeout(wishSeedTimer);
+          setTimeout(function () { if (!dead && live.state === "open") sendWishQuery(); }, 160);
+          setTimeout(function () { if (!dead && live.state === "open") sendWishQuery(); }, 850);
+          wishSeedTimer = setTimeout(function () {
+            if (dead || live.state !== "open" || wishCloudSeen) return;
+            if (syncedWishes().length) publishWishes();
+          }, 1750);
         } else if (p.type === 3) {
-          onLiveMessage(p.payload);
+          if (p.topic === WISH_TOPIC) onWishMessage(p.payload);
+          else if (p.topic === LIVE_TOPIC) onLiveMessage(p.payload);
         }
       }
     };
@@ -1359,6 +1377,112 @@
     live.watchdog = setTimeout(function () {
       if (!dead && live.ws === ws && live.state !== "open") fail();
     }, 6500);
+  }
+
+  /* --- shared wish list (broadcast on WISH_TOPIC, synced to newcomers) --- */
+  // EMQX's public broker drops retained messages, so the list is kept alive by
+  // the visitors themselves: everyone caches it in localStorage, a newcomer
+  // broadcasts a "q" request and any online peer replies with the full list;
+  // if nobody answers within 1.7s the newcomer seeds the room from its cache.
+  var WISH_TOPIC = "dongyue/blocks/xmas-tree/v1/wishes";
+  var wishCloudSeen = false, wishSeedTimer = 0, lastWishReply = 0;
+
+  function normAng(a) {
+    a = a % (Math.PI * 2);
+    return a < 0 ? a + Math.PI * 2 : a;
+  }
+  function syncedWishes() {
+    var out = [];
+    for (var i = 0; i < wishes.length; i++) if (!wishes[i].preset) out.push(wishes[i]);
+    return out;
+  }
+  function wishR3(w) {
+    return { x: w.full, c: w.tint, t: +w.t.toFixed(3), a: +normAng(w.th).toFixed(3), l: +w.tilt.toFixed(3) };
+  }
+  function sendWishList() {
+    if (!LIVE || live.state !== "open") return;
+    var list = syncedWishes(), recs = [];
+    for (var i = 0; i < list.length && i < 40; i++) recs.push(wishR3(list[i]));
+    liveSendTo(WISH_TOPIC, { k: "xtw1", w: recs, i: uid }, false);
+  }
+  function publishWishes() {
+    if (!LIVE || live.state !== "open") return;
+    wishCloudSeen = true;
+    clearTimeout(wishSeedTimer);
+    sendWishList();
+  }
+  function sendWishQuery() {
+    if (!LIVE || live.state !== "open") return;
+    liveSendTo(WISH_TOPIC, { k: "xtw1", t: "q", i: uid }, false);
+  }
+  function wishSig(text, tint, t, a, l) {
+    return text + "|" + tint + "|" + t.toFixed(2) + "|" + normAng(a).toFixed(2) + "|" + l.toFixed(2);
+  }
+  function onWishMessage(raw) {
+    var m;
+    try { m = JSON.parse(raw); } catch (err) { return; }
+    if (!m || m.k !== "xtw1" || typeof m.i !== "string" || m.i === uid) return;
+    if (m.t === "q") {
+      if (Date.now() - lastWishReply < 650) return;
+      if (!wishCloudSeen && !syncedWishes().length) return;
+      lastWishReply = Date.now();
+      sendWishList();
+      return;
+    }
+    if (Array.isArray(m.w)) {
+      wishCloudSeen = true;
+      clearTimeout(wishSeedTimer);
+      applyRemoteWishes(m.w);
+    }
+  }
+  function applyRemoteWishes(recs) {
+    var i, o, text, tint, t, a, l, fit, w;
+    var prev = {};
+    for (i = 0; i < wishes.length; i++) {
+      var w0 = wishes[i];
+      if (w0.preset) continue;
+      var r0 = wishR3(w0);
+      prev[wishSig(r0.x, r0.c, r0.t, r0.a, r0.l)] = true;
+    }
+    var next = [], fresh = 0;
+    for (i = 0; i < recs.length && i < 40; i++) {
+      o = recs[i];
+      if (!o || typeof o.x !== "string") continue;
+      text = o.x.replace(/\s+/g, " ").trim().slice(0, 24);
+      if (!text) continue;
+      tint = TINT[o.c] ? o.c : "gold";
+      t = clamp(+o.t || 0.5, 0.28, 0.9);
+      a = +o.a || 0;
+      l = clamp(+o.l || 0, -0.2, 0.2);
+      var sig = wishSig(text, tint, t, a, l);
+      fit = fitWishText(text);
+      w = {
+        full: text, text: fit.shown, fs: fit.fs, tw: fit.tw,
+        tint: tint, t: t, th: normAng(a), tilt: l,
+        born: prev[sig] ? 1 : 0, sparked: !!prev[sig], preset: false
+      };
+      wishGeom(w);
+      next.push(w);
+      if (!prev[sig]) fresh++;
+    }
+    var curSync = syncedWishes();
+    if (!fresh && curSync.length === next.length) {
+      var same = true;
+      for (i = 0; i < next.length; i++) {
+        var cw = curSync[i], nw = next[i];
+        if (!cw || cw.full !== nw.full || cw.tint !== nw.tint || Math.abs(cw.t - nw.t) > 0.002 || Math.abs(cw.tilt - nw.tilt) > 0.002 ||
+            Math.abs(Math.atan2(Math.sin(cw.th - nw.th), Math.cos(cw.th - nw.th))) > 0.01) { same = false; break; }
+      }
+      if (same) return;
+    }
+    var presets = [];
+    for (i = 0; i < wishes.length; i++) if (wishes[i].preset) presets.push(wishes[i]);
+    wishes.length = 0;
+    for (i = 0; i < next.length; i++) wishes.push(next[i]);
+    for (i = 0; i < presets.length; i++) wishes.push(presets[i]);
+    if (fresh) flash = Math.min(1.8, flash + 0.32);
+    saveWishes();
+    updateWishUI();
   }
 
   if (LIVE) {
