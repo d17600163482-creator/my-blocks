@@ -14,6 +14,24 @@
 页面：https://d17600163482-creator.github.io/my-blocks/blocks/plug-connect.html
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/plug-connect.html
 
+### blue-morpho-hero（Blue Morpho Hero）
+Blue Morpho 粒子蝴蝶主视觉（复刻 Talizen Motion「Living Light」系列，单文件零依赖）：黑底 16:9 舞台，中央是一只由 WebGL2 粒子点阵堆出来的蓝闪蝶——粒子按照片亮度取色、微光闪烁、随风轻散，指针扫过时把周围粒子拨开（brush 扰动 + 视差），缓慢呼吸旋转。左上 Talizen 标，顶部五个研究切换（Butterfly / Goldfish / Jellyfish / Dahlia / Leaf，← → 方向键与底部圆形箭头同步切换，五张照片与 Instrument Serif 字体已内嵌），左下标题「Living Light / 0N」+ 衬线斜体名称、Pause motion 暂停，「About the Series」弹窗。无 WebGL2 时回退静态图。
+参数：study = 初始研究：butterfly（默认）/ goldfish / jellyfish / dahlia / leaf；paused = 传 1 暂停粒子动画
+页面：https://d17600163482-creator.github.io/my-blocks/blocks/blue-morpho-hero.html
+源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/blue-morpho-hero.html
+
+### lucent-wings-hero（Lucent Wings Hero）
+Lucent Wings 光学蝴蝶主视觉（复刻 Talizen Motion「Optical study / Lepidoptera」，单文件零依赖）：黑底 16:9 舞台，中央是一只程序化绘制（Canvas 2D 贝塞尔翅形 + 多重径向渐变 + 翅脉 + 颗粒抖动）的发光蓝白蝴蝶；移动指针带出一只方形透镜——放大镜内把翼面光带化解成一片细小点阵（半调网点 + 斜向流动光带），点击位置触发像素排序条纹脉冲与扩散光环，快速移动时留下方向性拖尾光带；画面叠加十字标尺、四角参照框与轮播检视框（带 1.4375 / 2.375 等标号与引线），右上 Hide guides / Pause 可切换，底部标题「Lucent Wings」+「Under the lens」说明文案。
+参数：hud = 传 0 隐藏标尺与参照框（也可点右上 Hide guides）；paused = 传 1 暂停动画（prefers-reduced-motion 时自动暂停）
+页面：https://d17600163482-creator.github.io/my-blocks/blocks/lucent-wings-hero.html
+源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/lucent-wings-hero.html
+
+### ascii-cube（ASCII Cube）
+ASCII Cube 交互式 ASCII 立体字（复刻 Talizen Motion 同名工具，单文件零依赖）：Canvas 2D 逐字符做光线投射，把三维立方体的六个面画成一格格字符——图标（笑脸 / 爱心 / 星形 / 花朵 / 闪电 / 土星环）按亮度映射为 # > < . 四级字形，随立方体自转呈现起伏的体积感。左侧是工具库侧栏（Generators 缩略图网格），右侧参数面板可切图标、调立方体大小（0.5–1.5×）、字符间距（6–18）、字符颜色、画布颜色、旋转速度（0–3×）与「Drag to rotate」开关；画布支持拖拽旋转（带惯性回弹）、方向键旋转。底栏 Reset all / Copy link / 比例切换（16:9 → 1:1 → 4:5）/ Export PNG（按所选比例导出 1600×900 等高清图），顶部 Copy for AI 复制当前参数与嵌入说明。参数可写在 URL：?pattern=smile&size=1&density=9&color=%23ffffff&backgroundColor=%230d1117&speed=1&follow=1。
+参数：pattern = 图标：smile（默认）/ heart / star / flower / bolt / planet；size = 立方体大小 0.5–1.5（默认 1）；density = 字符间距 6–18（默认 9）；color = 字符颜色（十六进制，默认 #ffffff）；backgroundColor = 画布底色（十六进制，默认 #0d1117）；speed = 自转速度 0–3（默认 1）；follow = 1 可拖拽旋转 / 0 锁定视角；aspect = 导出比例：16:9（默认）/ 1:1 / 4:5
+页面：https://d17600163482-creator.github.io/my-blocks/blocks/ascii-cube.html
+源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/ascii-cube.html
+
 ### xmas-tree（圣诞树）
 粒子圣诞树 · 雪夜主视觉，延续 gpt63-hero 的深空星尘语言：Canvas 2D 单文件无依赖。6 层锥形冷杉由约 3000 颗发光松针粒子堆成，金 / 冰蓝双螺旋彩灯缠绕，26 颗红金蓝玻璃球与顶部五角星；地面雪环、飘雪与 ice / white / amber 星尘缓慢漂移。按住拖动可 3D 旋转整棵树（带惯性），悬停倾斜、星尘与雪花被推开，点击炸开金色火花。底部输入框写祝福，提交后树上挂出一枚玻璃球 + 祝福吊牌（自动避开拥挤、落点星光、随树旋转），「隐藏牌子 / 显示牌子」一键收放吊牌；右侧留言板列出全部祝福（可折叠，点一条转到正面高亮）；留言板与树上的祝福吊牌在所有在线访客之间实时同步（新增/清空立即广播，新访客进入自动拉取最新列表，localStorage 兜底），可一键清空；纯画面无大字；桌面 16:9 舞台，手机竖屏 / 横屏自动全屏铺满（触摸拖动旋转、点按炸火花、手指流星、留言板收进右上角、输入栏贴合安全区并随键盘上移、触屏自动降粒子密度）。所有在线访客实时联动：每个人都能看到彼此的鼠标——鼠标是一只带星尘拖尾的流星（自己金色，他人随机配色并带「访客·XX」名牌），滑动时拖尾渐隐并溅出星尘，空闲自动淡出；左上角实时显示在线人数，关页即退出。
 参数：wish（预设祝福，多条用 | 分隔）、ui（配合 t / embed 强制显示输入框）、t（静帧秒数，冻结画面）。
