@@ -62,10 +62,11 @@
         "立方体",
         "工具",
         "Canvas 2D",
+        "上传照片",
         "复刻",
         "交互"
       ],
-      "desc": "ASCII Cube 交互式 ASCII 立体字（复刻 Talizen Motion 同名工具，单文件零依赖）：Canvas 2D 逐字符做光线投射，把三维立方体的六个面画成一格格字符——图标（笑脸 / 爱心 / 星形 / 花朵 / 闪电 / 土星环）按亮度映射为 # > < . 四级字形，随立方体自转呈现起伏的体积感。左侧是工具库侧栏（Generators 缩略图网格），右侧参数面板可切图标、调立方体大小（0.5–1.5×）、字符间距（6–18）、字符颜色、画布颜色、旋转速度（0–3×）与「Drag to rotate」开关；画布支持拖拽旋转（带惯性回弹）、方向键旋转。底栏 Reset all / Copy link / 比例切换（16:9 → 1:1 → 4:5）/ Export PNG（按所选比例导出 1600×900 等高清图），顶部 Copy for AI 复制当前参数与嵌入说明。参数可写在 URL：?pattern=smile&size=1&density=9&color=%23ffffff&backgroundColor=%230d1117&speed=1&follow=1。",
+      "desc": "ASCII Cube 交互式 ASCII 立体字（复刻 Talizen Motion 同名工具并扩展，单文件零依赖）：Canvas 2D 逐字符做光线投射，把三维立方体的六个面画成一格格字符——图标（笑脸 / 爱心 / 星形 / 花朵 / 闪电 / 土星环）或你上传的照片，按亮度映射为 # > < . 四级字形，随立方体自转呈现起伏的体积感。右侧参数面板可切图标或上传照片（点「上传照片」选图，或把图片直接拖进画布；自动裁成方形、转灰度并拉伸对比度后铺到六个面，可点击缩略图更换、点 × 移除），还可调立方体大小（0.5–1.5×）、字符间距（6–18）、字符颜色、画布颜色、旋转速度（0–3×）与「Drag to rotate」开关；画布支持拖拽旋转（带惯性回弹）、方向键旋转。底栏 Reset all / Copy link / 比例切换（16:9 → 1:1 → 4:5）/ Export PNG（按所选比例导出高清图），顶部 Copy for AI 复制当前参数与嵌入说明。参数可写在 URL：?pattern=smile&size=1&density=9&color=%23ffffff&backgroundColor=%230d1117&speed=1&follow=1。",
       "page": "blocks/ascii-cube.html",
       "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/ascii-cube.html",
       "params": {
@@ -76,10 +77,11 @@
         "backgroundColor": "画布底色（十六进制，默认 #0d1117）",
         "speed": "自转速度 0–3（默认 1）",
         "follow": "1 可拖拽旋转 / 0 锁定视角",
-        "aspect": "导出比例：16:9（默认）/ 1:1 / 4:5"
+        "aspect": "导出比例：16:9（默认）/ 1:1 / 4:5",
+        "photo": "上传本地照片（jpg / png / webp / gif）：面板「上传照片」按钮或把图片拖进画布，自动裁方转灰度 ASCII，仅当前页面有效"
       },
-      "integration": "单文件直接打开即用；对外暴露 window.AsciiCube = { set(patch), get(), reset(), exportPNG(), snapshot() }。渲染为 Canvas 2D 逐字符光线投射：每个字符格从相机发出射线与单位立方体求交，按命中面取图标纹理（256×256，本地 Path2D 绘制）的 3×3 采样暗度映射为 # > < .；拖拽 / 方向键旋转带惯性回弹。左侧缩略图为远程封面图（仅装饰），核心渲染零依赖。",
-      "size_hint": "1600×1000 设计（三栏工具页：左侧工具库 + 中间预览台 + 右侧参数面板），等比缩放适配窗口"
+      "integration": "单文件直接打开即用；对外暴露 window.AsciiCube = { upload(file), set(patch), get(), reset(), exportPNG(), snapshot() }（upload 接收 File/Blob 图片）。渲染为 Canvas 2D 逐字符光线投射：每个字符格从相机发出射线与单位立方体求交，按命中面取 256×256 纹理（内置图标用 Path2D 绘制；上传照片则取 6%–94% 分位对比度拉伸后的灰度反相图，亮处出字）的 3×3 采样暗度映射为 # > < .；拖拽 / 方向键旋转带惯性回弹。零外部依赖。",
+      "size_hint": "1600×1000 设计（双栏：中间预览台 + 右侧参数面板），等比缩放适配窗口"
     },
     {
       "id": "plug-connect",

@@ -27,8 +27,8 @@ Lucent Wings 光学蝴蝶主视觉（复刻 Talizen Motion「Optical study / Lep
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/lucent-wings-hero.html
 
 ### ascii-cube（ASCII Cube）
-ASCII Cube 交互式 ASCII 立体字（复刻 Talizen Motion 同名工具，单文件零依赖）：Canvas 2D 逐字符做光线投射，把三维立方体的六个面画成一格格字符——图标（笑脸 / 爱心 / 星形 / 花朵 / 闪电 / 土星环）按亮度映射为 # > < . 四级字形，随立方体自转呈现起伏的体积感。左侧是工具库侧栏（Generators 缩略图网格），右侧参数面板可切图标、调立方体大小（0.5–1.5×）、字符间距（6–18）、字符颜色、画布颜色、旋转速度（0–3×）与「Drag to rotate」开关；画布支持拖拽旋转（带惯性回弹）、方向键旋转。底栏 Reset all / Copy link / 比例切换（16:9 → 1:1 → 4:5）/ Export PNG（按所选比例导出 1600×900 等高清图），顶部 Copy for AI 复制当前参数与嵌入说明。参数可写在 URL：?pattern=smile&size=1&density=9&color=%23ffffff&backgroundColor=%230d1117&speed=1&follow=1。
-参数：pattern = 图标：smile（默认）/ heart / star / flower / bolt / planet；size = 立方体大小 0.5–1.5（默认 1）；density = 字符间距 6–18（默认 9）；color = 字符颜色（十六进制，默认 #ffffff）；backgroundColor = 画布底色（十六进制，默认 #0d1117）；speed = 自转速度 0–3（默认 1）；follow = 1 可拖拽旋转 / 0 锁定视角；aspect = 导出比例：16:9（默认）/ 1:1 / 4:5
+ASCII Cube 交互式 ASCII 立体字（复刻 Talizen Motion 同名工具并扩展，单文件零依赖）：Canvas 2D 逐字符做光线投射，把三维立方体的六个面画成一格格字符——图标（笑脸 / 爱心 / 星形 / 花朵 / 闪电 / 土星环）或你上传的照片，按亮度映射为 # > < . 四级字形，随立方体自转呈现起伏的体积感。右侧参数面板可切图标或上传照片（点「上传照片」选图，或把图片直接拖进画布；自动裁成方形、转灰度并拉伸对比度后铺到六个面，可点击缩略图更换、点 × 移除），还可调立方体大小（0.5–1.5×）、字符间距（6–18）、字符颜色、画布颜色、旋转速度（0–3×）与「Drag to rotate」开关；画布支持拖拽旋转（带惯性回弹）、方向键旋转。底栏 Reset all / Copy link / 比例切换（16:9 → 1:1 → 4:5）/ Export PNG（按所选比例导出高清图），顶部 Copy for AI 复制当前参数与嵌入说明。参数可写在 URL：?pattern=smile&size=1&density=9&color=%23ffffff&backgroundColor=%230d1117&speed=1&follow=1。
+参数：pattern = 图标：smile（默认）/ heart / star / flower / bolt / planet；photo = 上传本地照片（面板按钮或拖进画布，自动转灰度 ASCII）；size = 0.5–1.5；density = 6–18；color / backgroundColor = 十六进制；speed = 0–3；follow = 1/0；aspect = 16:9 / 1:1 / 4:5
 页面：https://d17600163482-creator.github.io/my-blocks/blocks/ascii-cube.html
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/ascii-cube.html
 

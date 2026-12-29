@@ -17,7 +17,7 @@
 └── blocks/
     ├── blue-morpho-hero.html # Blue Morpho Hero：WebGL2 粒子蝴蝶主视觉（五张研究可切换，指针拨散粒子，复刻 Talizen Motion）
     ├── lucent-wings-hero.html # Lucent Wings Hero：Canvas 2D 发光蝴蝶 + 指针透镜（点阵溶解 / 点击脉冲 / 标尺参照框）
-    ├── ascii-cube.html     # ASCII Cube：逐字符光线投射的旋转 ASCII 立方体（6 种图标 / 大小 / 间距 / 配色 / 转速 / PNG 导出）
+    ├── ascii-cube.html     # ASCII Cube：逐字符光线投射的旋转 ASCII 立方体（6 种图标 / 上传照片转 ASCII / 大小 / 间距 / 配色 / 转速 / PNG 导出）
     ├── plug-connect.html   # Plug & Play：Slack / GitHub / Figma 三卡垂线 + Planner 接收槽，拉插头进接口连接（Verlet 线缆 / 磁吸对位 / 拔出断开）
     ├── xmas-tree.html      # 圣诞树：粒子冷杉 + 拖拽旋转 + 祝福吊牌/留言板（全访客实时同步） + 全站访客流星光标联动 + 移动端全屏适配
     ├── ascii-wake.html     # ASCII wake：墨点立方体 + 字符拖尾 + 涟漪

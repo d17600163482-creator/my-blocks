@@ -21,22 +21,20 @@
   #stage{position:relative;width:1600px;height:1000px;flex:none;transform-origin:50% 50%}
   .app{position:absolute;inset:0;display:flex;gap:10px;padding:10px;background:var(--bg)}
 
-  /* ---------------- 左侧：工具库 ---------------- */
-  .browser{width:282px;flex:none;background:var(--side);border:1px solid var(--line);border-radius:20px;padding:16px 14px 12px;display:flex;flex-direction:column;overflow:hidden}
-  .browser .top{display:flex;align-items:center;gap:12px;padding:2px 4px 14px;font-size:15px;font-weight:500;color:var(--ink)}
-  .browser .top .arrow{color:var(--ink3);font-size:18px;line-height:1}
-  .browser .rule{height:1px;background:var(--line);margin:0 2px 12px}
-  .browser .group{display:flex;align-items:center;gap:8px;padding:0 4px 12px;font-size:13px;color:var(--ink)}
-  .browser .group .chev{color:var(--ink3);font-size:10px}
-  .browser .group .count{color:var(--ink4)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 8px;padding:0 2px;overflow:hidden}
-  .tile{display:block;border-radius:12px;padding:4px;transition:background .16s;position:relative;text-align:left}
-  .tile:hover{background:rgba(255,255,255,.05)}
-  .tile .thumb{position:relative;width:100%;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:#1b1e24}
-  .tile img{width:100%;height:100%;object-fit:cover;display:block}
-  .tile .pro{position:absolute;right:6px;top:6px;background:rgba(0,0,0,.66);color:#fff;font-size:8px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:999px}
-  .tile .name{margin-top:6px;padding:0 2px;font-size:10.5px;color:#b9bcc4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .browser .about{margin-top:auto;padding:10px 4px 2px;font-size:11.5px;color:#83878f}
+  /* ---------------- 上传照片 ---------------- */
+  .photo-row{margin-top:2px}
+  .photo-up{width:100%;height:42px;border-radius:12px;border:1px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.025);
+    display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:#dfe2e7;transition:background .16s,border-color .16s,color .16s}
+  .photo-up:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.4);color:#fff}
+  .photo-up .ph-ico{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.1);font-size:11px;line-height:1}
+  .photo-have{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+  .photo-have[hidden],.photo-up[hidden]{display:none}
+  .photo-have img{width:46px;height:46px;border-radius:9px;object-fit:cover;flex:none;display:block;background:#1b1e24;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+  .photo-have .ph-meta{min-width:0;flex:1;cursor:pointer}
+  .photo-have .ph-meta b{display:block;font-size:12.5px;font-weight:600;color:#f2f3f6;line-height:1.2}
+  .photo-have .ph-meta small{display:block;margin-top:3px;font-size:11px;color:#8f939c}
+  .photo-have .ph-x{width:28px;height:28px;border-radius:50%;color:#b3b7c0;font-size:15px;line-height:1;display:grid;place-items:center;flex:none}
+  .photo-have .ph-x:hover{background:rgba(255,255,255,.09);color:#fff}
 
   /* ---------------- 中间：预览台 ---------------- */
   .studio{flex:1;position:relative;min-width:0;border-radius:20px;overflow:hidden;background:#0d1117}
@@ -111,14 +109,6 @@
 <div id="stage">
   <div class="app" id="app">
 
-    <aside class="browser" aria-label="Tools by group">
-      <div class="top"><span class="arrow">←</span><span>Tools</span></div>
-      <div class="rule"></div>
-      <div class="group"><span class="chev">⌄</span><span>Generators</span><span class="count">· 22</span></div>
-      <div class="grid" id="tiles"></div>
-      <div class="about">About this resource ↓</div>
-    </aside>
-
     <main class="studio">
       <div class="live"><i></i>Live · ASCII</div>
       <div class="top-actions">
@@ -142,7 +132,7 @@
         <h2>ASCII Cube</h2>
         <div class="ic"><button type="button" id="helpBtn" aria-label="About">?</button><button type="button" id="expandBtn" aria-label="Share">⤢</button></div>
       </div>
-      <p>Turn a smile, heart, star, flower, lightning bolt or ringed planet into an interactive ASCII cube.</p>
+      <p>Turn a smile, heart, star, flower, lightning bolt or ringed planet — or your own photo — into an interactive ASCII cube.</p>
       <div class="code-row"><span class="lock">🔒</span><span>Download code</span><span class="pro-badge">PRO</span></div>
       <details class="about-effect">
         <summary>About this effect</summary>
@@ -160,6 +150,15 @@
         <button type="button" data-v="flower">Flower</button>
         <button type="button" data-v="bolt">Lightning</button>
         <button type="button" data-v="planet">Planet</button>
+      </div>
+      <div class="photo-row">
+        <button type="button" class="photo-up" id="photoBtn" aria-label="Upload photo"><span class="ph-ico">↑</span><span>上传照片 · Upload photo</span></button>
+        <div class="photo-have" id="photoHave" hidden>
+          <img id="photoThumb" alt="已上传照片" title="点击更换照片" />
+          <div class="ph-meta" id="photoMeta"><b>Custom photo</b><small>已转成 ASCII 图案 · 点击更换</small></div>
+          <button type="button" class="ph-x" id="photoClear" aria-label="移除照片" title="移除照片">×</button>
+        </div>
+        <input type="file" id="photoFile" accept="image/*" hidden />
       </div>
 
       <div class="group-label">Appearance</div>
@@ -228,31 +227,66 @@
   })();
   function clamp(v, a, b){ v = Number(v); if(!isFinite(v)) return NaN; return Math.max(a, Math.min(b, v)); }
 
-  /* ---------------- 左侧缩略图 ---------------- */
-  var CDN = 'https://fsu.creght.com/site/2121561300969459712/';
-  var TOOLS = [
-    ['Wave', '1797827518097__motion_wave_card.jpg'],
-    ['Parallax', '1797827518715__motion_parallax_card.jpg'],
-    ['Liquid', '1797827502107__motion_liquid_cover.jpg'],
-    ['Slit Scan', '1797825890362__studio_slit_scan_cover.webp'],
-    ['Liquid Morph', '1797825890327__studio_liquid_morph_cover.webp', 1],
-    ['Photo Particles', '1797825890448__studio_photo_particles_cover.webp', 1],
-    ['Halftone Print', '1797825892255__studio_halftone_print_cover.webp'],
-    ['Low Poly', '1797825892458__studio_low_poly_cover.webp'],
-    ['Kaleidoscope', '1797825892608__studio_kaleidoscope_cover.webp'],
-    ['Gradient Studio', '1797129352499__gradient_studio.jpg'],
-    ['Pixel Slice', '1797825894234__studio_pixel_slice_cover.webp'],
-    ['Water Ripple', '1797825894435__studio_water_ripple_cover.webp', 1]
-  ];
-  var tiles = document.getElementById('tiles');
-  tiles.innerHTML = TOOLS.map(function(t){
-    return '<button type="button" class="tile" tabindex="-1"><div class="thumb"><img loading="lazy" alt="' + t[0] + '" src="' + CDN + t[1] + '?w=256&fmt=webp" />' +
-      (t[2] ? '<span class="pro">PRO</span>' : '') + '</div><div class="name">' + t[0] + '</div></button>';
-  }).join('');
+  /* ---------------- 自定义照片纹理 ---------------- */
+  var customTex = null, customThumb = '';
+
+  /* 把任意图片裁成方形、转灰度并拉伸对比度后反相，得到「亮处出字」的 256×256 纹理 */
+  function buildPhotoTexture(img){
+    var N = 256;
+    var c = document.createElement('canvas'); c.width = c.height = N;
+    var x = c.getContext('2d', { willReadFrequently:true });
+    x.fillStyle = '#fff'; x.fillRect(0, 0, N, N);
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    var side = Math.min(iw, ih);
+    x.drawImage(img, (iw - side) / 2, (ih - side) / 2, side, side, 0, 0, N, N);
+    var im = x.getImageData(0, 0, N, N), d = im.data;
+    var lum = new Float32Array(N * N), hist = new Uint32Array(256);
+    for(var i = 0, n = N * N; i < n; i++){
+      var l = d[i * 4] * .2126 + d[i * 4 + 1] * .7152 + d[i * 4 + 2] * .0722;
+      lum[i] = l; hist[Math.min(255, l | 0)]++;
+    }
+    /* 取 6%–94% 分位做对比度拉伸，避免整张图过灰或过曝 */
+    function pct(q){ var acc = 0, tgt = N * N * q; for(var v = 0; v < 256; v++){ acc += hist[v]; if(acc >= tgt) return v; } return 255; }
+    var lo = pct(.06), hi = pct(.94);
+    if(hi - lo < 16){ lo = 0; hi = 255; }
+    for(var j = 0, m = N * N; j < m; j++){
+      var t = (lum[j] - lo) / (hi - lo); t = t < 0 ? 0 : t > 1 ? 1 : t;
+      t = t * t * (3 - 2 * t);               /* 平滑一下明暗过渡 */
+      var v2 = Math.round(255 * (1 - t));     /* 反相：原图越亮 → 纹理越黑 → 越容易出现 # > */
+      d[j * 4] = d[j * 4 + 1] = d[j * 4 + 2] = v2; d[j * 4 + 3] = 255;
+    }
+    x.putImageData(im, 0, 0);
+    customTex = d;
+    /* 缩略图（直接从处理后的灰度图缩出来，所见即所得） */
+    var tc = document.createElement('canvas'); tc.width = tc.height = 92;
+    var tx = tc.getContext('2d'); tx.imageSmoothingQuality = 'high';
+    tx.drawImage(c, 0, 0, 92, 92);
+    customThumb = tc.toDataURL('image/png');
+    return true;
+  }
+
+  function loadPhotoFile(file){
+    if(!file || !/^image\//.test(file.type)){ toast('请选择图片文件（jpg / png / webp / gif）'); return; }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      try{
+        buildPhotoTexture(img);
+        p.pattern = 'custom';
+        var th = $('photoThumb'); if(th){ th.src = customThumb; }
+        syncUI(); pushURL();
+        toast('照片已上传，已转成 ASCII 立方体');
+      }catch(e){ toast('图片读取失败，换一张试试'); }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function(){ toast('图片读取失败，换一张试试'); URL.revokeObjectURL(url); };
+    img.src = url;
+  }
 
   /* ---------------- 图标纹理（256×256 白底黑图，与原站一致） ---------------- */
   var textures = new Map();
   function textureFor(pattern){
+    if(pattern === 'custom') return customTex || textureFor('smile');
     if(textures.has(pattern)) return textures.get(pattern);
     var c = document.createElement('canvas'); c.width = c.height = 256;
     var x = c.getContext('2d', { willReadFrequently:true });
@@ -458,11 +492,16 @@
     cBg.value = p.backgroundColor; $('vBg').textContent = p.backgroundColor.toUpperCase();
     $('swBg').style.background = p.backgroundColor;
     cFollow.checked = p.follow !== false;
+    var hasPhoto = p.pattern === 'custom' && !!customTex;
+    var up = $('photoBtn'), have = $('photoHave');
+    if(up) up.hidden = hasPhoto;
+    if(have) have.hidden = !hasPhoto;
+    if(hasPhoto && $('photoThumb').getAttribute('src') !== customThumb) $('photoThumb').src = customThumb;
     $('aspectBtn').innerHTML = ASPECTS[aspectIdx].label + ' <span style="font-size:10px;opacity:.7">▾</span>';
   }
   function queryString(){
     var q = new URLSearchParams();
-    q.set('pattern', p.pattern);
+    q.set('pattern', p.pattern === 'custom' ? 'smile' : p.pattern);
     q.set('size', String(p.size));
     q.set('density', String(p.density));
     q.set('color', p.color);
@@ -484,6 +523,21 @@
     var b = e.target.closest('button'); if(!b) return;
     p.pattern = b.dataset.v; syncUI(); pushURL();
   });
+
+  /* ---------- 上传照片交互（点按钮选图 / 拖拽图片到画布 / 点击缩略图更换） ---------- */
+  var photoFile = $('photoFile');
+  $('photoBtn').addEventListener('click', function(){ photoFile.value = ''; photoFile.click(); });
+  $('photoThumb').addEventListener('click', function(){ photoFile.value = ''; photoFile.click(); });
+  photoFile.addEventListener('change', function(){ if(photoFile.files && photoFile.files[0]) loadPhotoFile(photoFile.files[0]); });
+  $('photoClear').addEventListener('click', function(){
+    p.pattern = 'smile'; syncUI(); pushURL(); toast('已移除照片，切回内置图标');
+  });
+  canvas.addEventListener('dragover', function(e){ e.preventDefault(); });
+  canvas.addEventListener('drop', function(e){
+    e.preventDefault();
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) loadPhotoFile(f);
+  });
   rSize.addEventListener('input', function(){ p.size = parseFloat(rSize.value); syncUI(); pushURL(); });
   rDensity.addEventListener('input', function(){ p.density = parseInt(rDensity.value, 10); syncUI(); pushURL(); });
   rSpeed.addEventListener('input', function(){ p.speed = parseFloat(rSpeed.value); syncUI(); pushURL(); });
@@ -492,7 +546,7 @@
   cFollow.addEventListener('change', function(){ p.follow = cFollow.checked; if(!p.follow){ dragState = null; velocity = [0, 0]; } pushURL(); });
 
   $('resetAll').addEventListener('click', function(){
-    p = Object.assign({}, DEFAULTS); aspectIdx = 0;
+    p = Object.assign({}, DEFAULTS); aspectIdx = 0; customTex = null; customThumb = '';
     elapsed = 0; orientation = baseQ(); target = baseQ(); velocity = [0, 0]; direction = 1;
     syncUI(); pushURL(); toast('已重置为默认参数');
   });
@@ -504,11 +558,11 @@
 
   $('copyAI').addEventListener('click', function(){
     var lines = [
-      '请把下面的 ASCII Cube 组件嵌入我的页面（单文件，零依赖，Canvas 2D 逐字符光线投射出一个旋转立方体，六个面分别画 Smile 图标）：',
+      '请把下面的 ASCII Cube 组件嵌入我的页面（单文件，零依赖，Canvas 2D 逐字符光线投射出一个旋转立方体，六个面分别画' + (p.pattern === 'custom' ? '上传的照片（灰度转 ASCII）' : ' Smile 图标') + '）：',
       '文件：' + location.origin + location.pathname,
       '当前参数：' + queryString(),
       '画面：' + ASPECTS[aspectIdx].label + '，每格字符 ' + p.density + 'px 间距，字符颜色 ' + p.color + '，背景 ' + p.backgroundColor + '，自转速度 ' + p.speed + '×，' + (p.follow ? '可拖拽旋转（带惯性）' : '锁定视角'),
-      '交互：拖拽 / 方向键旋转，面板可切换图标、大小、字距、颜色、转速，支持 ?pattern=…&size=…&density=… 直接指定参数。'
+      '交互：拖拽 / 方向键旋转，面板可切换图标或上传照片（自动裁成方形转灰度 ASCII）、调大小 / 字距 / 颜色 / 转速，支持 ?pattern=…&size=…&density=… 直接指定参数。'
     ];
     copy(lines.join('\n')).then(function(){ toast('已复制给 AI 的安装说明与当前参数'); }, function(){ toast('复制失败，请手动复制地址栏链接'); });
   });
@@ -552,6 +606,7 @@
   }
 
   window.AsciiCube = {
+    upload: function(file){ loadPhotoFile(file); },
     set: function(patch){ Object.assign(p, patch); syncUI(); pushURL(); },
     get: function(){ return Object.assign({}, p); },
     reset: function(){ $('resetAll').click(); },
