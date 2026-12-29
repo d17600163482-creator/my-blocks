@@ -4,8 +4,31 @@
   "site": "https://d17600163482-creator.github.io/my-blocks/",
   "repo": "https://github.com/d17600163482-creator/my-blocks",
   "license": "MIT",
-  "updated": "2026-12-22",
+  "updated": "2026-12-29",
   "blocks": [
+    {
+      "id": "plug-connect",
+      "name": "Plug & Play",
+      "category": "交互",
+      "tags": [
+        "拖拽",
+        "轻交互",
+        "磁吸",
+        "线缆",
+        "插头",
+        "连接应用",
+        "深色"
+      ],
+      "desc": "把「连接应用」做成把线插进接口的轻交互（680×430 深色硬件舞台，纯 HTML/CSS/SVG 单文件，零依赖）：左侧 DATA 出口拉出一根弹性线缆，插头可拖拽（线缆是 28 点 Verlet 绳模拟，带下垂、摆动与长度约束）；拖近右侧 APP HUB 的 4 个磁吸接口（音乐 / 相册 / 地图 / 聊天）时接口绿光高亮并入吸，松手后插头按弹簧曲线自动对位插入，LED 先琥珀闪烁「握手」再转绿、接口泛光 + 涟漪脉冲、状态读数显示 LINKED 与延迟（如 12ms），数据光点沿线缆从出口流向插头；握住插头拖出即断开（有 pop 声与离线态），也可直接点接口 / 应用行让插头自动飞入；WebAudio 合成插拔与连上提示音；支持面板一键直连、重置、静音，?app=music|photos|map|chat 预设直连、?sound=0 静音、?embed=1&panel=1 嵌入画廊。",
+      "page": "blocks/plug-connect.html",
+      "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/plug-connect.html",
+      "params": {
+        "app": "预设直连的应用：music / photos / map / chat",
+        "sound": "传 0 静音（也可在面板切换，默认为开）"
+      },
+      "integration": "单文件直接打开即用；对外暴露 window.PlugPlay = { connect(id), reset(), state() }，可供嵌入页或自动化调用。线缆用 SVG 路径 + Verlet 绳，插头 / 接口是 DOM，音效为 WebAudio 合成，无任何外部依赖。",
+      "size_hint": "680×430 舞台（深色硬件风），界面为中文"
+    },
     {
       "id": "xmas-tree",
       "name": "圣诞树",

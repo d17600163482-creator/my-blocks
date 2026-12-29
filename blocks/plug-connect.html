@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Plug &amp; Play · 插线连接</title>
+<style>
+  :root{--ink:#17181a;--mute:rgba(23,24,26,.55);--line:rgba(23,24,26,.14);--paper:#F1F1F2;--signal:#2231dd;}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:22px;padding:32px 20px;background:var(--paper);color:var(--ink);
+    font-family:"Inter","PingFang SC","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif}
+  .head{text-align:center;max-width:620px}
+  .head h1{font-size:24px;font-weight:700;margin:0 0 8px;letter-spacing:-.02em}
+  .head p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.65}
+  .note{font-size:12px;color:var(--mute);text-align:center;max-width:520px;line-height:1.6}
+
+  /* ============ stage ============ */
+  .stage{position:relative;width:680px;height:430px;border-radius:28px;overflow:hidden;flex:none;
+    background:
+      radial-gradient(360px 260px at 8% 14%,rgba(91,228,155,.11),transparent 62%),
+      radial-gradient(460px 340px at 94% 92%,rgba(96,140,255,.11),transparent 62%),
+      linear-gradient(180deg,#181a20 0%,#0e0f13 58%,#0a0b0e 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.06),0 36px 60px -34px rgba(8,10,18,.6);
+    color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+    font-family:"Inter","PingFang SC",system-ui,-apple-system,"Segoe UI",sans-serif}
+  .stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(rgba(255,255,255,.075) 1px,transparent 1.3px);background-size:22px 22px;
+    -webkit-mask-image:radial-gradient(78% 78% at 50% 50%,#000 25%,transparent 84%);
+    mask-image:radial-gradient(78% 78% at 50% 50%,#000 25%,transparent 84%)}
+
+  /* ---- 左上角文案 ---- */
+  .mark{position:absolute;left:28px;top:26px;z-index:5;pointer-events:none}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+    letter-spacing:.2em;color:rgba(255,255,255,.44)}
+  .eyebrow i{width:5px;height:5px;border-radius:50%;background:#5BE49B;box-shadow:0 0 8px rgba(91,228,155,.9);
+    animation:blink-led 2.6s ease-in-out infinite}
+  @keyframes blink-led{0%,100%{opacity:1}50%{opacity:.35}}
+  .mark h3{margin:12px 0 6px;font-size:17px;font-weight:650;letter-spacing:.01em;color:rgba(255,255,255,.94);line-height:1.2}
+  .mark p{margin:0;font-size:11.5px;color:rgba(255,255,255,.4);letter-spacing:.01em}
+
+  /* ---- 左侧线缆出口 ---- */
+  .anchor{position:absolute;left:61px;top:192px;width:46px;height:46px;border-radius:50%;z-index:4;pointer-events:none;
+    background:conic-gradient(from 210deg,#2a2d35,#5a5f6c,#262931,#4b505c,#202329,#535863,#2a2d35);
+    box-shadow:0 14px 22px -10px rgba(0,0,0,.8),inset 0 1px 1px rgba(255,255,255,.22),0 0 0 1px rgba(0,0,0,.35)}
+  .anchor::before{content:"";position:absolute;inset:4px;border-radius:50%;
+    background:radial-gradient(circle at 50% 34%,#1b1d23,#0a0b0d 72%);box-shadow:inset 0 2px 5px rgba(0,0,0,.85)}
+  .anchor::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+    background:#030405;box-shadow:inset 0 1px 2px #000,0 0 0 1px rgba(255,255,255,.05)}
+  .anchor-lbl{position:absolute;left:29px;top:171px;width:110px;text-align:center;z-index:4;pointer-events:none;white-space:nowrap;
+    font:600 8px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;color:rgba(255,255,255,.3)}
+
+  /* ---- 右侧 APP HUB ---- */
+  .hub{position:absolute;left:388px;top:56px;width:252px;height:330px;border-radius:24px;z-index:2;
+    background:linear-gradient(180deg,#1f2127 0%,#181a1f 55%,#131418 100%);
+    border:1px solid rgba(255,255,255,.085);
+    box-shadow:0 32px 46px -26px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.1),inset 0 -18px 28px rgba(0,0,0,.35)}
+  .hub-hd{display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 18px 0 20px;
+    border-bottom:1px solid rgba(255,255,255,.06)}
+  .hub-hd b{font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2em;color:rgba(255,255,255,.42)}
+  .hub-hd span{display:inline-flex;align-items:center;gap:6px}
+  .hub-hd em{font:600 8.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;font-style:normal;
+    color:rgba(255,255,255,.3);transition:color .2s}
+  .hled{width:5px;height:5px;border-radius:50%;background:#3a3f49;transition:background .2s,box-shadow .2s}
+  .hub.live .hled{background:#5BE49B;box-shadow:0 0 8px rgba(91,228,155,.95)}
+  .hub.live .hub-hd em{color:#5BE49B}
+
+  .rows{position:relative}
+  .row{position:relative;height:70px;display:flex;align-items:center;padding:0 16px 0 18px;cursor:pointer}
+  .row + .row::before{content:"";position:absolute;left:80px;right:18px;top:0;height:1px;background:rgba(255,255,255,.05)}
+
+  /* 接口（磁吸插座） */
+  .socket{position:relative;width:48px;height:48px;border-radius:50%;flex:none;cursor:pointer;padding:0;border:0;
+    appearance:none;-webkit-appearance:none;background:conic-gradient(from 200deg,#2c2f37,#5c616e,#272a32,#494e59,#202329,#545964,#2c2f37);
+    box-shadow:0 10px 18px -8px rgba(0,0,0,.75),inset 0 1px 1px rgba(255,255,255,.24),0 0 0 1px rgba(0,0,0,.3);
+    transition:box-shadow .25s ease,transform .28s cubic-bezier(.24,1.3,.4,1);outline:none}
+  .socket::before{content:"";position:absolute;inset:5px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 50% 32%,#1a1c21,#07080a 74%);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.05);transition:box-shadow .25s}
+  .socket::after{content:"";position:absolute;inset:15px;border-radius:50%;pointer-events:none;
+    background:#020304;box-shadow:inset 0 1px 2px #000,0 0 0 1px rgba(255,255,255,.05);
+    transition:background .25s,box-shadow .25s}
+  .socket:focus-visible{box-shadow:0 0 0 2px #5BE49B,0 0 18px rgba(91,228,155,.5)}
+  .socket.near{transform:scale(1.07);
+    box-shadow:0 0 0 2px rgba(91,228,155,.8),0 0 24px rgba(91,228,155,.42),inset 0 1px 1px rgba(255,255,255,.28)}
+  .socket.near::after{background:radial-gradient(circle at 50% 40%,#1c5c3c,#0c2c1d 78%)}
+  .row.on .socket{box-shadow:0 0 0 1.5px rgba(91,228,155,.55),0 0 26px rgba(91,228,155,.3),inset 0 1px 1px rgba(255,255,255,.24)}
+  .row.on .socket::after{background:radial-gradient(circle at 50% 42%,#c9ffe3,#3fd68a 52%,#0f3d26 92%);
+    box-shadow:0 0 14px rgba(91,228,155,.85)}
+
+  .ping{position:absolute;inset:-3px;border-radius:50%;pointer-events:none;opacity:0;
+    border:2px solid #5BE49B;transform:scale(.85)}
+  .row.ping .ping{animation:sockPing .62s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes sockPing{0%{opacity:.9;transform:scale(.85)}100%{opacity:0;transform:scale(1.95)}}
+
+  /* 应用图标 + 文本 + LED */
+  .ico{width:36px;height:36px;border-radius:11px;flex:none;margin-left:12px;display:grid;place-items:center;
+    background:rgba(255,255,255,.05);color:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.07);
+    transition:background .25s,color .25s,box-shadow .25s,border-color .25s}
+  .row.on .ico{background:rgba(var(--cr),.18);color:var(--c);border-color:rgba(var(--cr),.48);
+    box-shadow:0 0 22px -6px rgba(var(--cr),.75)}
+  .row .tx{min-width:0;margin-left:11px;flex:1;text-align:left}
+  .row .tx b{display:block;font-size:14px;font-weight:600;letter-spacing:.03em;color:rgba(255,255,255,.86);
+    line-height:1.1;transition:color .2s}
+  .row .tx small{display:block;margin-top:6px;font:600 8px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+    letter-spacing:.12em;color:rgba(255,255,255,.32);transition:color .2s;white-space:nowrap}
+  .row.on .tx b{color:#fff}
+  .row.on .tx small{color:#5BE49B}
+  .led{width:7px;height:7px;border-radius:50%;flex:none;background:#2b2e36;
+    box-shadow:inset 0 1px 1px rgba(0,0,0,.7);transition:background .2s,box-shadow .2s}
+  .row.on .led{background:#5BE49B;box-shadow:0 0 10px rgba(91,228,155,.95)}
+  .row.handshake .led{background:#FFB443;box-shadow:0 0 10px rgba(255,180,67,.9);animation:blink-led .16s steps(2,end) 3}
+  .row.handshake .tx small{color:#FFB443}
+
+  /* ---- 线缆 SVG ---- */
+  .wire{position:absolute;left:0;top:0;z-index:3;pointer-events:none;overflow:visible}
+  .w-glow{opacity:0;transition:opacity .35s ease}
+  .wire.live .w-glow{opacity:.4}
+
+  /* ---- 插头 ---- */
+  .plug{position:absolute;left:0;top:0;width:52px;height:24px;border-radius:9px;z-index:6;cursor:grab;touch-action:none;
+    background:linear-gradient(180deg,#4a4f5b 0%,#2c2f38 46%,#1b1d23 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.55),0 14px 20px -10px rgba(0,0,0,.75);
+    will-change:transform}
+  .plug::before{content:"";position:absolute;left:8px;top:5px;bottom:5px;width:12px;border-radius:2px;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 1.5px,transparent 1.5px 4px);opacity:.65}
+  .plug::after{content:"";position:absolute;inset:-14px -18px -14px -18px}
+  .plug:active{cursor:grabbing}
+  .ptail{position:absolute;left:-7px;top:50%;width:11px;height:16px;margin-top:-8px;border-radius:4px;
+    background:linear-gradient(180deg,#34373f,#1c1e24);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+  .pled{position:absolute;left:31px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;
+    background:#3c404a;box-shadow:inset 0 1px 1px rgba(0,0,0,.5);transition:background .18s,box-shadow .18s}
+  .plug.on .pled{background:#5BE49B;box-shadow:0 0 9px rgba(91,228,155,1),inset 0 0 2px #fff}
+  .ptip{position:absolute;left:46px;top:50%;width:24px;height:14px;margin-top:-7px;border-radius:1px 5px 5px 1px;
+    background:linear-gradient(180deg,#f6f8fb 0%,#b9bfcb 28%,#eceef2 50%,#868d9c 76%,#c8cdd6 100%);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 5px 8px -3px rgba(0,0,0,.55)}
+  .ptip::after{content:"";position:absolute;left:10px;top:0;bottom:0;width:1px;background:rgba(0,0,0,.2)}
+
+  /* ---- 底部状态读数 ---- */
+  .status{position:absolute;left:28px;bottom:22px;z-index:5;pointer-events:none;display:flex;align-items:center;gap:8px;
+    font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;color:rgba(255,255,255,.32)}
+  .status i{width:6px;height:6px;border-radius:50%;background:#3a3f49;transition:background .2s,box-shadow .2s}
+  .status b{font-weight:600;color:rgba(255,255,255,.66);transition:color .2s}
+  .status.on i{background:#5BE49B;box-shadow:0 0 8px rgba(91,228,155,.95)}
+  .status.on b{color:#5BE49B}
+  .status.mid i{background:#FFB443;box-shadow:0 0 8px rgba(255,180,67,.9)}
+  .status.mid b{color:#FFB443}
+
+  /* ============ panel（详情页参数区） ============ */
+  .panel{display:flex;flex-wrap:wrap;gap:16px 24px;justify-content:center;background:#fff;
+    border:1px solid var(--line);border-radius:16px;padding:16px 22px;max-width:640px}
+  .ctl{display:flex;flex-direction:column;gap:7px;min-width:120px}
+  .ctl label{font-size:12px;font-weight:600;color:var(--mute)}
+  .ctl label span{color:var(--ink)}
+  .seg{display:flex;gap:4px;background:rgba(23,24,26,.06);border-radius:10px;padding:3px}
+  .seg button{border:0;background:transparent;font:inherit;font-size:12px;font-weight:600;color:var(--mute);
+    padding:5px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .seg button[data-on]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(23,24,26,.16)}
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>Plug &amp; Play</h1>
+    <p>把「连接应用」做成把线插进接口的轻交互：拖住插头靠近右侧任一接口，磁吸高亮 → 松手自动对位插入，LED 变绿、数据脉冲顺着线缆流向接口；再握住插头拖出来即可断开。也可以直接点接口。</p>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="mark">
+      <span class="eyebrow"><i></i>PLUG &amp; PLAY · 轻交互</span>
+      <h3>把线插进接口，连接应用</h3>
+      <p>拖住插头对准右侧接口松手 · 也可以直接点接口</p>
+    </div>
+
+    <div class="anchor" aria-hidden="true"></div>
+    <span class="anchor-lbl" aria-hidden="true">DATA · IN</span>
+
+    <div class="hub" id="hub">
+      <div class="hub-hd"><b>APP HUB</b><span><i class="hled"></i><em id="portTxt">0 / 4 LINKED</em></span></div>
+      <div class="rows" id="rows"></div>
+    </div>
+
+    <svg class="wire" id="wire" viewBox="0 0 680 430" width="680" height="430" aria-hidden="true">
+      <defs>
+        <filter id="wblur" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="5"/>
+        </filter>
+      </defs>
+      <path class="w-glow" id="wGlow" filter="url(#wblur)" fill="none" stroke="#3FE08F" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="wDark" fill="none" stroke="#050608" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="wCab" fill="none" stroke="#272a33" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="wHi" fill="none" stroke="#ffffff" stroke-opacity=".15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -1.8)"/>
+      <g id="pulses"></g>
+    </svg>
+
+    <div class="plug" id="plug" aria-label="插头，拖到接口上即可连接" title="拖住插头，插进右边的接口">
+      <i class="ptail"></i><i class="pled"></i><i class="ptip"></i>
+    </div>
+
+    <div class="status" id="status"><i></i><span>STATUS</span><b id="statTxt">IDLE</b></div>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="ctl">
+      <label>声音 <span id="sndTxt">开</span></label>
+      <div class="seg" id="sndSeg">
+        <button type="button" data-v="1">开</button>
+        <button type="button" data-v="0">关</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label>一键连接</label>
+      <div class="seg" id="appSeg">
+        <button type="button" data-app="music">音乐</button>
+        <button type="button" data-app="photos">相册</button>
+        <button type="button" data-app="map">地图</button>
+        <button type="button" data-app="chat">聊天</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label>操作</label>
+      <div class="seg"><button type="button" id="resetBtn">重置</button></div>
+    </div>
+  </div>
+
+  <p class="note">插入后 LED 由琥珀「握手」转绿并显示延迟读数，数据脉冲沿 C 线流入接口<br>参数：?app=music|photos|map|chat 预设直连 · ?sound=0 静音</p>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- params ----------
+  var qs = new URLSearchParams(location.search);
+  var soundOn = qs.get("sound") !== "0";
+
+  // ---------- geometry (stage 坐标 680×430) ----------
+  var STAGE_W = 680, STAGE_H = 430;
+  var ANCHOR = { x: 84, y: 215 };
+  var PLUG_TAIL = 28;   // 插头中心 → 线缆接入点
+  var PLUG_TIP  = 44;   // 插头中心 → 金属头尖端
+  var DOCK_DX   = 44;   // 插位：插头中心 = socket.x - DOCK_DX
+  var ROPE_LEN  = 340, N = 28, SEG = ROPE_LEN / (N - 1);
+  var HOME = { x: 300, y: 178 };
+  var MAGNET = 58;
+
+  var APPS = [
+    { id: "music",  name: "音乐", en: "MUSIC",  c: "#FF6B8B", cr: "255,107,139", ms: 12,
+      icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
+    { id: "photos", name: "相册", en: "PHOTOS", c: "#FFB443", cr: "255,180,67",  ms: 18,
+      icon: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.8"/><path d="m21 15-5-5L5 21"/>' },
+    { id: "map",    name: "地图", en: "MAPS",   c: "#4CC4FF", cr: "76,196,255",  ms: 23,
+      icon: '<path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/>' },
+    { id: "chat",   name: "聊天", en: "CHAT",   c: "#8E7BFF", cr: "142,123,255", ms: 9,
+      icon: '<path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.6L4 20l1-4.5A8.4 8.4 0 1 1 21 11.5Z"/>' }
+  ];
+
+  // ---------- dom ----------
+  var stage   = document.getElementById("stage");
+  var hubEl   = document.getElementById("hub");
+  var rowsEl  = document.getElementById("rows");
+  var portTxt = document.getElementById("portTxt");
+  var wire    = document.getElementById("wire");
+  var pGlow   = document.getElementById("wGlow");
+  var pDark   = document.getElementById("wDark");
+  var pCab    = document.getElementById("wCab");
+  var pHi     = document.getElementById("wHi");
+  var pulsesG = document.getElementById("pulses");
+  var plugEl  = document.getElementById("plug");
+  var statusEl = document.getElementById("status");
+  var statTxt = document.getElementById("statTxt");
+
+  // ---------- build rows ----------
+  APPS.forEach(function(a){
+    var row = document.createElement("div");
+    row.className = "row"; row.dataset.app = a.id;
+    row.style.setProperty("--c", a.c); row.style.setProperty("--cr", a.cr);
+    row.innerHTML =
+      '<button class="socket" type="button" aria-label="连接' + a.name + '"><i class="ping"></i></button>' +
+      '<span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + a.icon + '</svg></span>' +
+      '<span class="tx"><b>' + a.name + '</b><small>' + a.en + ' · IDLE</small></span>' +
+      '<span class="led"></span>';
+    rowsEl.appendChild(row);
+  });
+
+  var sockets = APPS.map(function(app, i){
+    var row = rowsEl.children[i];
+    return { app: app, row: row, el: row.querySelector(".socket"), x: 0, y: 0 };
+  });
+
+  function measure(){
+    var sr = stage.getBoundingClientRect();
+    var k = STAGE_W / (sr.width || STAGE_W);
+    sockets.forEach(function(s){
+      var r = s.el.getBoundingClientRect();
+      s.x = (r.left + r.width / 2 - sr.left) * k;
+      s.y = (r.top + r.height / 2 - sr.top) * k;
+    });
+  }
+
+  // ---------- state ----------
+  var mode = "free";            // free | drag | dock | docked
+  var connected = null;         // app id
+  var activeDock = null;        // socket 正被插/已插
+  var target = { x: HOME.x, y: HOME.y };
+  var plugPos = { x: HOME.x, y: HOME.y };
+  var plugVel = { x: 0, y: 0 };
+  var grab = { x: 0, y: 0 };
+  var dragId = null;
+  var dockT = 0;
+  var hsT = null;
+  var nearS = null;
+
+  // ---------- audio ----------
+  var ac = null;
+  function actx(){
+    if(!soundOn) return null;
+    try{
+      if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if(ac.state === "suspended") ac.resume();
+    }catch(e){ return null; }
+    return ac;
+  }
+  function tone(f1, f2, dur, vol, delay){
+    var c = actx(); if(!c) return;
+    var t = c.currentTime + (delay || 0);
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(f1, t);
+    if(f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  function noise(dur, vol, freq, q, delay){
+    var c = actx(); if(!c) return;
+    var t = c.currentTime + (delay || 0);
+    var n = Math.max(1, Math.floor(c.sampleRate * dur));
+    var buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for(var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.4);
+    var src = c.createBufferSource(); src.buffer = buf;
+    var f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q || 1;
+    var g = c.createGain(); g.gain.value = vol;
+    src.connect(f).connect(g).connect(c.destination);
+    src.start(t);
+  }
+  var sfx = {
+    thock: function(){ tone(175, 70, 0.15, 0.4); noise(0.045, 0.32, 2300, 0.9); },
+    pop:   function(){ tone(280, 520, 0.085, 0.2); noise(0.03, 0.15, 3300, 1.2); },
+    chime: function(){ tone(1318.5, null, 0.1, 0.055, 0.0); tone(1760, null, 0.14, 0.05, 0.075); },
+    tick:  function(){ noise(0.02, 0.1, 3000, 2); }
+  };
+
+  // ---------- status / ports ----------
+  function setStat(txt, on, mid){
+    statTxt.textContent = txt;
+    statusEl.classList.toggle("on", !!on);
+    statusEl.classList.toggle("mid", !!mid);
+  }
+  function updatePorts(){
+    portTxt.textContent = (connected ? 1 : 0) + " / " + sockets.length + " LINKED";
+    hubEl.classList.toggle("live", !!connected);
+  }
+
+  // ---------- rope (verlet) ----------
+  var pts = [];
+  function resetRope(tail){
+    pts = [];
+    for(var i = 0; i < N; i++){
+      var t = i / (N - 1);
+      var x = ANCHOR.x + (tail.x - ANCHOR.x) * t;
+      var y = ANCHOR.y + (tail.y - ANCHOR.y) * t + Math.sin(Math.PI * t) * 34;
+      pts.push({ x: x, y: y, px: x, py: y });
+    }
+  }
+  function stepRope(tail, dtms){
+    var k = Math.min(1.6, Math.max(0.4, dtms / 16.667));
+    for(var i = 1; i < N; i++){
+      var p = pts[i];
+      var vx = (p.x - p.px) * 0.985, vy = (p.y - p.py) * 0.985;
+      p.px = p.x; p.py = p.y;
+      p.x += vx; p.y += vy + 0.5 * k;
+    }
+    pts[N - 1].x = tail.x; pts[N - 1].y = tail.y;
+    pts[N - 1].px = tail.x; pts[N - 1].py = tail.y;
+    for(var it = 0; it < 16; it++){
+      pts[0].x = ANCHOR.x; pts[0].y = ANCHOR.y;
+      for(var j = 0; j < N - 1; j++){
+        var a = pts[j], b = pts[j + 1];
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var d = Math.sqrt(dx * dx + dy * dy) || 0.0001;
+        var diff = (d - SEG) / d;
+        if(j === 0){ b.x -= dx * diff; b.y -= dy * diff; }
+        else if(j === N - 2){ a.x += dx * diff; a.y += dy * diff; }
+        else { var h = diff * 0.5; a.x += dx * h; a.y += dy * h; b.x -= dx * h; b.y -= dy * h; }
+      }
+      pts[N - 1].x = tail.x; pts[N - 1].y = tail.y;
+    }
+  }
+  function pointAt(t){
+    var f = Math.max(0, Math.min(1, t)) * (N - 1);
+    var i = Math.min(N - 2, Math.floor(f));
+    var u = f - i;
+    return { x: pts[i].x + (pts[i + 1].x - pts[i].x) * u, y: pts[i].y + (pts[i + 1].y - pts[i].y) * u };
+  }
+  function fx(n){ return n.toFixed(1); }
+  function renderWire(){
+    var d = "M" + fx(pts[0].x) + " " + fx(pts[0].y);
+    for(var i = 1; i < N - 1; i++){
+      var mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+      d += " Q" + fx(pts[i].x) + " " + fx(pts[i].y) + " " + fx(mx) + " " + fx(my);
+    }
+    d += " L" + fx(pts[N - 1].x) + " " + fx(pts[N - 1].y);
+    pDark.setAttribute("d", d); pCab.setAttribute("d", d); pHi.setAttribute("d", d); pGlow.setAttribute("d", d);
+  }
+
+  // ---------- pulses ----------
+  var pulses = [], pulseAcc = 0;
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function spawnPulse(){
+    var c = document.createElementNS(SVGNS, "circle");
+    c.setAttribute("r", "2.6"); c.setAttribute("fill", "#C9FFE1");
+    c.style.filter = "drop-shadow(0 0 4px #5BE49B)";
+    pulsesG.appendChild(c);
+    pulses.push({ t: 0, el: c });
+  }
+  function updatePulses(dt){
+    var live = !!connected && wire.classList.contains("live");
+    if(live){
+      pulseAcc += dt;
+      while(pulseAcc > 0.26){
+        pulseAcc -= 0.26;
+        if(pulses.length < 10) spawnPulse();
+      }
+    } else pulseAcc = 0;
+    for(var i = pulses.length - 1; i >= 0; i--){
+      var p = pulses[i];
+      p.t += dt / 1.25;
+      if(p.t >= 1){ p.el.parentNode && p.el.parentNode.removeChild(p.el); pulses.splice(i, 1); continue; }
+      var pt = pointAt(p.t);
+      p.el.setAttribute("cx", pt.x.toFixed(1));
+      p.el.setAttribute("cy", pt.y.toFixed(1));
+      p.el.setAttribute("opacity", Math.min(1, p.t * 7, (1 - p.t) * 7).toFixed(2));
+    }
+  }
+
+  // ---------- near / ping ----------
+  function clearNear(){
+    if(nearS){ nearS.el.classList.remove("near"); nearS = null; }
+  }
+  function setNear(s){
+    if(nearS === s) return;
+    if(nearS) nearS.el.classList.remove("near");
+    nearS = s;
+    if(s){ s.el.classList.add("near"); if(mode === "drag") sfx.tick(); }
+  }
+  function ping(s){
+    s.row.classList.remove("ping");
+    void s.row.offsetWidth;
+    s.row.classList.add("ping");
+    setTimeout(function(){ s.row.classList.remove("ping"); }, 660);
+  }
+
+  // ---------- connect / disconnect ----------
+  function finalize(s){
+    s.row.classList.remove("handshake");
+    s.row.querySelector("small").textContent = s.app.en + " · LINKED";
+    s.row.classList.add("on");
+    ping(s);
+    plugEl.classList.add("on");
+    setStat("LINKED — " + s.app.en + " · " + s.app.ms + "ms", true, false);
+    wire.classList.add("live");
+    updatePorts();
+    sfx.chime();
+  }
+  function engage(s, instant){
+    // 插头已抵达接口位
+    plugPos.x = target.x; plugPos.y = target.y; plugVel.x = 0; plugVel.y = 0;
+    mode = "docked"; activeDock = null;
+    connected = s.app.id;
+    if(instant){ finalize(s); return; }
+    s.row.classList.add("handshake");
+    s.row.querySelector("small").textContent = s.app.en + " · LINK…";
+    setStat("LINKING…", false, true);
+    sfx.thock();
+    hsT = setTimeout(function(){
+      if(connected === s.app.id) finalize(s);
+    }, 240);
+  }
+  function disconnect(quiet){
+    if(!connected) return;
+    clearTimeout(hsT);
+    var s = sockets.filter(function(x){ return x.app.id === connected; })[0];
+    connected = null;
+    plugEl.classList.remove("on");
+    wire.classList.remove("live");
+    for(var i = pulses.length - 1; i >= 0; i--){ pulses[i].el.parentNode && pulses[i].el.parentNode.removeChild(pulses[i].el); }
+    pulses.length = 0;
+    if(s){
+      s.row.classList.remove("on", "handshake");
+      s.row.querySelector("small").textContent = s.app.en + " · IDLE";
+    }
+    updatePorts();
+    if(!quiet){ setStat("IDLE — 拖入插头或点击接口", false, false); sfx.pop(); }
+  }
+  function dockTarget(s){ return { x: s.x - DOCK_DX, y: s.y }; }
+
+  // ---------- actions ----------
+  function dockTo(s){
+    if(connected) disconnect(true);
+    clearNear();
+    activeDock = s; mode = "dock"; dockT = 0;
+    var t = dockTarget(s); target.x = t.x; target.y = t.y;
+    setStat("MAGNETIC — 吸附中", false, true);
+  }
+  function autoPlug(s){
+    if(mode === "drag") return;
+    if(connected === s.app.id && mode === "docked") return;
+    if(mode === "dock" && activeDock === s) return;
+    if(connected) disconnect(true);
+    clearNear();
+    activeDock = s; mode = "dock"; dockT = 0;
+    var t = dockTarget(s); target.x = t.x; target.y = t.y;
+    plugVel.x = 0; plugVel.y = 0;
+    setStat("ALIGNING…", false, true);
+  }
+  function reset(){
+    clearTimeout(hsT);
+    if(connected){
+      var s0 = sockets.filter(function(x){ return x.app.id === connected; })[0];
+      connected = null;
+      plugEl.classList.remove("on");
+      wire.classList.remove("live");
+      for(var i = pulses.length - 1; i >= 0; i--){ pulses[i].el.parentNode && pulses[i].el.parentNode.removeChild(pulses[i].el); }
+      pulses.length = 0;
+      if(s0){ s0.row.classList.remove("on", "handshake"); s0.row.querySelector("small").textContent = s0.app.en + " · IDLE"; }
+      updatePorts();
+    }
+    clearNear();
+    activeDock = null; mode = "free";
+    plugPos.x = HOME.x; plugPos.y = HOME.y; plugVel.x = 0; plugVel.y = 0;
+    resetRope({ x: HOME.x - PLUG_TAIL, y: HOME.y });
+    setStat("IDLE — 拖入插头或点击接口", false, false);
+  }
+
+  // ---------- pointer ----------
+  function toStage(cx, cy){
+    var r = stage.getBoundingClientRect();
+    var k = STAGE_W / (r.width || STAGE_W);
+    return { x: (cx - r.left) * k, y: (cy - r.top) * k };
+  }
+  function onMove(e){
+    if(mode !== "drag" || e.pointerId !== dragId) return;
+    var p = toStage(e.clientX, e.clientY);
+    var cx = p.x - grab.x, cy = p.y - grab.y;
+    // 线缆长度约束：尾端落在可达圆内
+    var tx = cx - PLUG_TAIL, ty = cy;
+    var dx = tx - ANCHOR.x, dy = ty - ANCHOR.y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if(d > ROPE_LEN){
+      var sc = ROPE_LEN / d;
+      tx = ANCHOR.x + dx * sc; ty = ANCHOR.y + dy * sc;
+      cx = tx + PLUG_TAIL; cy = ty;
+    }
+    plugPos.x = cx; plugPos.y = cy; plugVel.x = 0; plugVel.y = 0;
+    // 磁吸探测：接口到插头轴线段的最近距离
+    var best = null, bd = MAGNET;
+    for(var i = 0; i < sockets.length; i++){
+      var s = sockets[i];
+      var px = Math.max(cx - 26, Math.min(s.x, cx + PLUG_TIP));
+      var dd = Math.sqrt((s.x - px) * (s.x - px) + (s.y - cy) * (s.y - cy));
+      if(dd < bd){ bd = dd; best = s; }
+    }
+    setNear(best);
+    if(best) setStat("MAGNETIC — 松手吸附", false, true);
+    else setStat("DRAGGING — 对准接口松手", false, false);
+  }
+  function endDrag(e){
+    if(mode !== "drag" || (e && e.pointerId !== dragId)) return;
+    dragId = null;
+    plugEl.style.cursor = "";
+    var s = nearS;
+    clearNear();
+    if(s){ dockTo(s); }
+    else {
+      mode = "free"; plugVel.x = 0; plugVel.y = 0;
+      setStat("IDLE — 拖入插头或点击接口", false, false);
+    }
+  }
+  plugEl.addEventListener("pointerdown", function(e){
+    if(e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    e.preventDefault();
+    if(connected) disconnect(true);
+    clearNear();
+    activeDock = null; mode = "drag"; dockT = 0;
+    dragId = e.pointerId;
+    try{ plugEl.setPointerCapture(e.pointerId); }catch(err){}
+    var p = toStage(e.clientX, e.clientY);
+    grab.x = p.x - plugPos.x; grab.y = p.y - plugPos.y;
+    plugEl.style.cursor = "grabbing";
+    onMove(e);
+  });
+  plugEl.addEventListener("pointermove", onMove);
+  plugEl.addEventListener("pointerup", endDrag);
+  plugEl.addEventListener("pointercancel", endDrag);
+
+  sockets.forEach(function(s){
+    s.row.addEventListener("click", function(){ autoPlug(s); });
+  });
+
+  // ---------- panel ----------
+  var sndSeg = document.getElementById("sndSeg");
+  var sndTxt = document.getElementById("sndTxt");
+  var appSeg = document.getElementById("appSeg");
+  function paintPanel(){
+    sndSeg.querySelectorAll("button").forEach(function(b){
+      if((b.dataset.v === "1") === soundOn) b.setAttribute("data-on", ""); else b.removeAttribute("data-on");
+    });
+    sndTxt.textContent = soundOn ? "开" : "关";
+    appSeg.querySelectorAll("button").forEach(function(b){
+      if(connected === b.dataset.app) b.setAttribute("data-on", ""); else b.removeAttribute("data-on");
+    });
+  }
+  sndSeg.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    soundOn = b.dataset.v === "1"; paintPanel();
+  });
+  appSeg.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    var s = sockets.filter(function(x){ return x.app.id === b.dataset.app; })[0];
+    if(s) autoPlug(s);
+  });
+  document.getElementById("resetBtn").addEventListener("click", function(){ reset(); paintPanel(); });
+
+  // ---------- loop ----------
+  var last = performance.now();
+  function tick(now){
+    var dtms = Math.min(46, Math.max(1, now - last)); last = now; var dt = dtms / 1000;
+
+    if(mode === "dock" && activeDock){
+      dockT += dt;
+      var K = 480, C = 16;
+      plugVel.x += (target.x - plugPos.x) * K * dt;
+      plugVel.y += (target.y - plugPos.y) * K * dt;
+      var damp = Math.exp(-C * dt);
+      plugVel.x *= damp; plugVel.y *= damp;
+      plugPos.x += plugVel.x * dt; plugPos.y += plugVel.y * dt;
+      var dist = Math.hypot(target.x - plugPos.x, target.y - plugPos.y);
+      var spd = Math.hypot(plugVel.x, plugVel.y);
+      if((dist < 1.1 && spd < 60) || dockT > 0.72){
+        var s = activeDock;
+        engage(s, false);
+      }
+    }
+
+    stepRope({ x: plugPos.x - PLUG_TAIL, y: plugPos.y }, dtms);
+    renderWire();
+    plugEl.style.transform = "translate(" + (plugPos.x - 26).toFixed(2) + "px," + (plugPos.y - 12).toFixed(2) + "px)";
+    updatePulses(dt);
+    requestAnimationFrame(tick);
+  }
+
+  // ---------- boot ----------
+  measure();
+  window.addEventListener("resize", measure);
+  reset();
+  paintPanel();
+
+  // 预设直连：?app=music
+  var preset = sockets.filter(function(x){ return x.app.id === qs.get("app"); })[0];
+  if(preset){
+    var t = dockTarget(preset);
+    target.x = t.x; target.y = t.y;
+    plugPos.x = t.x; plugPos.y = t.y;
+    resetRope({ x: t.x - PLUG_TAIL, y: t.y });
+    mode = "docked"; activeDock = preset; connected = preset.app.id;
+    finalize(preset);
+    paintPanel();
+  }
+  requestAnimationFrame(tick);
+
+  // 供调试/嵌入方调用
+  window.PlugPlay = {
+    connect: function(id){ var s = sockets.filter(function(x){ return x.app.id === id; })[0]; if(s) autoPlug(s); },
+    reset: reset,
+    state: function(){ return { mode: mode, connected: connected, plug: { x: plugPos.x, y: plugPos.y }, sockets: sockets.map(function(s){ return { id: s.app.id, x: s.x, y: s.y }; }) }; }
+  };
+})();
+</script>
+
+<style>
+  /* embed mode: used by the gallery's inline preview iframes */
+  body.embed{padding:0!important;min-height:100vh!important;background:transparent!important;display:flex;align-items:center;
+    justify-content:center;gap:0!important;overflow:hidden}
+  body.embed:not(.panel-on) .panel,body.embed .head,body.embed .note,body.embed footer{display:none!important}
+  body.embed.panel-on{padding:20px 20px 24px!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:18px!important;align-items:center!important;justify-content:flex-start!important;overflow:visible}
+  body.embed.panel-on .stage{margin:0 auto!important}
+</style>
+<script>
+  if (typeof location !== 'undefined' && /[?&]embed=1/.test(location.search)) {
+    document.body.classList.add('embed');
+    if (/[?&]panel=1/.test(location.search)) document.body.classList.add('panel-on');
+    var embedZoom = (location.search.match(/[?&]z=([0-9.]+)/) || [])[1];
+    if (embedZoom) document.body.style.zoom = Math.max(0.2, Math.min(1.2, parseFloat(embedZoom)));
+    document.documentElement.style.background = 'transparent';
+  }
+</script>
+</body>
+</html>
