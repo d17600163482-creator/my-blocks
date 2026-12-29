@@ -17,17 +17,18 @@
         "线缆",
         "插头",
         "连接应用",
+        "Planner",
         "深色"
       ],
-      "desc": "把「连接应用」做成把线插进接口的轻交互（680×430 深色硬件舞台，纯 HTML/CSS/SVG 单文件，零依赖）：左侧 DATA 出口拉出一根弹性线缆，插头可拖拽（线缆是 28 点 Verlet 绳模拟，带下垂、摆动与长度约束）；拖近右侧 APP HUB 的 4 个磁吸接口（音乐 / 相册 / 地图 / 聊天）时接口绿光高亮并入吸，松手后插头按弹簧曲线自动对位插入，LED 先琥珀闪烁「握手」再转绿、接口泛光 + 涟漪脉冲、状态读数显示 LINKED 与延迟（如 12ms），数据光点沿线缆从出口流向插头；握住插头拖出即断开（有 pop 声与离线态），也可直接点接口 / 应用行让插头自动飞入；WebAudio 合成插拔与连上提示音；支持面板一键直连、重置、静音，?app=music|photos|map|chat 预设直连、?sound=0 静音、?embed=1&panel=1 嵌入画廊。",
+      "desc": "把「连接应用」做成把线插进接口的轻交互（720×640 深色面板，单文件零依赖）：上方 Slack / GitHub / Figma 三张应用卡各从底部接口垂下一根弹性线缆（Verlet 绳，带下垂、摆动与长度约束），下方 Planner 面板顶边有一排接收槽。把悬空的白色插头往下拉进自己的接口——靠近时槽口蓝光吸附，松手按弹簧曲线自动插上：卡片亮起蓝色描边、线缆由灰变蓝并流动数据光点、槽位标上应用名、底部胶囊变成「3 of 3 connected」；握住插头往上拔出立即断开、插头弹回卡片下方，点卡片或接口也能一键连接 / 拔出。WebAudio 合成插拔与连上提示音，面板可切换声音、逐个连接 / 拔出与重置。",
       "page": "blocks/plug-connect.html",
       "source": "https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/plug-connect.html",
       "params": {
-        "app": "预设直连的应用：music / photos / map / chat",
+        "connect": "预设连接的应用，逗号分隔：slack,github,figma（默认 slack,github；all 全连 / none 全断）",
         "sound": "传 0 静音（也可在面板切换，默认为开）"
       },
-      "integration": "单文件直接打开即用；对外暴露 window.PlugPlay = { connect(id), reset(), state() }，可供嵌入页或自动化调用。线缆用 SVG 路径 + Verlet 绳，插头 / 接口是 DOM，音效为 WebAudio 合成，无任何外部依赖。",
-      "size_hint": "680×430 舞台（深色硬件风），界面为中文"
+      "integration": "单文件直接打开即用；对外暴露 window.PlugPlay = { connect(id), disconnect(id), toggle(id), reset(), state() }，可供嵌入页或自动化调用。每根线缆是独立的 SVG 路径 + Verlet 绳（长度随距离弹性变化），插头 / 卡片 / 接口是 DOM，音效为 WebAudio 合成，无任何外部依赖。",
+      "size_hint": "720×640 舞台（深色面板风），界面为中英混排"
     },
     {
       "id": "xmas-tree",

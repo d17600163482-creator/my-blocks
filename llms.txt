@@ -9,8 +9,8 @@
 ## 组件
 
 ### plug-connect（Plug & Play · 插线连接应用）
-把「连接应用」做成把线插进接口的轻交互（680×430 深色硬件舞台，单文件零依赖）：左侧 DATA 出口拉出一根 Verlet 物理绳线缆，拖住插头靠近右侧 APP HUB 的 4 个磁吸接口（音乐 / 相册 / 地图 / 聊天）时接口绿光高亮并入吸，松手后插头按弹簧曲线自动对位插入，LED 先琥珀「握手」再转绿、接口泛光 + 涟漪、状态读数显示 LINKED 与延迟，数据光点沿线缆流向接口；握住插头拖出即断开，也可直接点接口 / 应用行自动飞入。WebAudio 合成插拔与连上提示音；面板可一键直连 / 重置 / 静音。
-参数：`?app=music|photos|map|chat` 预设直连、`?sound=0` 静音、`?embed=1&panel=1` 嵌入。
+把「连接应用」做成把线插进接口的轻交互（720×640 深色面板，单文件零依赖）：上方 Slack / GitHub / Figma 三张应用卡各从底部出线口垂下一根弹性线缆（独立 Verlet 物理绳，带下垂、摆动与长度约束），下方 Planner 面板顶边有一排接收槽。把悬空的白色插头往下拉进自己的接口——靠近时槽口蓝光吸附，松手后插头按弹簧曲线自动插上：卡片亮蓝框、线缆由灰变蓝并流动数据光点、槽位标上应用名、底部胶囊变成「3 of 3 connected」；握住插头往上拔出立即断开并弹回卡片下方，点卡片或接口也能一键连接 / 拔出。WebAudio 合成插拔与连上提示音；面板可切换声音、逐个连接 / 拔出与重置。
+参数：`?connect=slack,github,figma` 预设连接（默认 slack,github；all 全连 / none 全断）、`?sound=0` 静音、`?embed=1&panel=1` 嵌入。
 页面：https://d17600163482-creator.github.io/my-blocks/blocks/plug-connect.html
 源码：https://raw.githubusercontent.com/d17600163482-creator/my-blocks/main/blocks/plug-connect.html
 
