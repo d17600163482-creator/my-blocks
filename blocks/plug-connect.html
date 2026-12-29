@@ -72,9 +72,9 @@
     border:1px solid rgba(255,255,255,.08);
     box-shadow:0 30px 46px -26px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.07),inset 0 -20px 30px rgba(0,0,0,.28)}
 
-  .slots{position:absolute;left:0;right:0;top:-1px;display:grid;grid-template-columns:repeat(3,1fr)}
+  .slots{position:absolute;left:0;right:0;top:-1px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .slot{position:relative;display:flex;flex-direction:column;align-items:center}
-  .cup{position:relative;width:62px;height:33px;padding:0;border:0;border-radius:5px 5px 18px 18px;cursor:pointer;outline:none;
+  .cup{position:relative;width:54px;height:30px;padding:0;border:0;border-radius:5px 5px 16px 16px;cursor:pointer;outline:none;
     appearance:none;-webkit-appearance:none;
     background:linear-gradient(180deg,#050608 0%,#0b0c10 100%);
     box-shadow:inset 0 -4px 7px rgba(0,0,0,.95),inset 0 2px 2px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06),0 1px 0 rgba(255,255,255,.05);
@@ -82,12 +82,12 @@
   .cup::before{content:"";position:absolute;left:6px;right:6px;top:0;height:7px;border-radius:2px;
     background:linear-gradient(180deg,#15171c,#0a0b0e);box-shadow:inset 0 -1px 0 rgba(255,255,255,.05)}
   .cup:focus-visible{box-shadow:0 0 0 2px #5D8AFF,inset 0 -4px 7px rgba(0,0,0,.95)}
-  .cup.near{box-shadow:0 0 0 2px #5D8AFF,0 0 26px rgba(77,124,255,.65),inset 0 -4px 7px rgba(0,0,0,.95);transform:scale(1.04)}
-  .cup.on{box-shadow:inset 0 -4px 7px rgba(0,0,0,.95),0 0 0 1px rgba(93,138,255,.5),0 0 20px rgba(77,124,255,.25)}
+  .cup.near{box-shadow:0 0 0 2px #5D8AFF,0 0 24px rgba(77,124,255,.65),inset 0 -4px 7px rgba(0,0,0,.95);transform:scale(1.05)}
+  .cup.on{box-shadow:inset 0 -4px 7px rgba(0,0,0,.95),0 0 0 2px #4D7CFF,0 0 18px rgba(77,124,255,.5)}
   .slotlbl{margin-top:13px;font-size:15px;font-weight:600;letter-spacing:.01em;line-height:1;
     color:rgba(255,255,255,.9);transition:color .25s ease}
   .slotlbl.empt{color:rgba(255,255,255,.32)}
-  .cping{position:absolute;left:50%;top:-2px;width:62px;height:34px;margin-left:-31px;pointer-events:none;opacity:0;
+  .cping{position:absolute;left:50%;top:-2px;width:54px;height:31px;margin-left:-27px;pointer-events:none;opacity:0;
     border:2px solid #5D8AFF;border-radius:7px 7px 20px 20px}
   .slot.ping .cping{animation:cupPing .62s cubic-bezier(.2,.7,.3,1) both}
   @keyframes cupPing{0%{opacity:.9;transform:scale(.96)}100%{opacity:0;transform:scale(1.32)}}
@@ -118,22 +118,34 @@
 
   /* ---------- plugs ---------- */
   .plugs{position:absolute;inset:0;z-index:6;pointer-events:none}
-  .plug{position:absolute;left:0;top:0;width:30px;height:44px;pointer-events:auto;cursor:grab;touch-action:none;outline:none;
+  .plug{position:absolute;left:0;top:0;width:34px;height:36px;pointer-events:auto;cursor:grab;touch-action:none;outline:none;
     border-radius:11px 11px 10px 10px;
-    background:linear-gradient(180deg,#ffffff 0%,#f1f3f7 40%,#dde1e9 70%,#c4c9d3 100%);
-    box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.14),0 12px 18px -10px rgba(0,0,0,.85),0 2px 3px rgba(0,0,0,.4);
+    background:linear-gradient(180deg,#ffffff 0%,#f7f8fa 36%,#e8eaee 72%,#d3d7de 100%);
+    box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.13),0 12px 18px -10px rgba(0,0,0,.85),0 2px 3px rgba(0,0,0,.4);
     will-change:transform;transition:box-shadow .25s ease}
-  .plug::before{content:"";position:absolute;left:50%;top:-7px;width:12px;height:11px;margin-left:-6px;border-radius:4px 4px 2px 2px;
-    background:linear-gradient(180deg,#a7adb9,#cbd0da);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
-  .plug::after{content:"";position:absolute;left:50%;top:10px;width:12px;height:3px;margin-left:-6px;border-radius:2px;
-    background:#2a2e37;transition:background .2s ease,box-shadow .2s ease}
+  /* 灰色防折护套：上窄下宽的梯形 + 横向筋，线缆正好从顶部正中接入 */
+  .plug::before{content:"";position:absolute;left:50%;top:-12px;width:16px;height:13px;margin-left:-8px;
+    clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);
+    background:
+      linear-gradient(90deg,rgba(0,0,0,.16) 0%,rgba(255,255,255,.12) 38%,rgba(255,255,255,.12) 62%,rgba(0,0,0,.18) 100%),
+      repeating-linear-gradient(180deg,#a8adb7 0 2.4px,#c9cdd5 2.4px 4px,#939aa5 4px 4.4px)}
+  /* 机身顶部指示灯胶囊 */
+  .plug::after{content:"";position:absolute;left:50%;top:9px;width:11px;height:3.2px;margin-left:-5.5px;border-radius:2px;
+    background:#8f949f;transition:background .2s ease,box-shadow .2s ease}
   .plug.on::after{background:#2E63FF;box-shadow:0 0 9px rgba(77,124,255,.95)}
-  .plug.on{box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.14),0 0 0 2px rgba(93,138,255,.4),0 12px 18px -10px rgba(0,0,0,.85)}
+  .plug.on{box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.13),0 0 0 2px rgba(93,138,255,.4),0 12px 18px -10px rgba(0,0,0,.85)}
   .plug:focus-visible{box-shadow:0 0 0 2px #5D8AFF,inset 0 1px 0 #fff}
   .plug:active{cursor:grabbing}
-  .plug .hit{position:absolute;inset:-18px -18px -16px -18px}
-  .ptip{position:absolute;left:50%;bottom:-10px;width:14px;height:11px;margin-left:-7px;border-radius:0 0 4px 4px;
-    background:linear-gradient(180deg,#8e94a0 0%,#d5d9e0 72%,#abb0ba 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+  .plug .hit{position:absolute;inset:-22px -18px -20px -18px}
+  /* 底部金属头：灰色圆头 + 下方横槽 */
+  .ptip{position:absolute;left:50%;bottom:-16px;width:21px;height:16px;margin-left:-10.5px;border-radius:0 0 6px 6px;
+    background:linear-gradient(180deg,#8b909b 0%,#aeb3bd 30%,#cfd3da 68%,#b4b9c2 100%);
+    box-shadow:inset 0 1px 1px rgba(0,0,0,.35),inset 1px 0 0 rgba(255,255,255,.18),inset -1px 0 0 rgba(0,0,0,.12)}
+  .ptip::after{content:"";position:absolute;left:50%;bottom:4px;width:12px;height:3px;margin-left:-6px;border-radius:1.5px;
+    background:#3d424c;box-shadow:inset 0 1px 1px rgba(0,0,0,.6)}
+  .ptip{transition:opacity .16s ease,transform .16s ease}
+  /* 插上后金属头没入插座，不再露出 */
+  .plug.on .ptip{opacity:0;transform:translateY(-7px)}
 
   /* ================= panel ================= */
   .panel{display:flex;flex-wrap:wrap;gap:16px 24px;justify-content:center;background:#fff;
@@ -222,10 +234,10 @@
 
   // ---------- constants ----------
   var W = 720, H = 640, N = 24, MAXRANGE = 126;
-  var TAIL = 28;   // 插头中心 → 线缆接入点（插头顶部）
-  var TIPY = 33;   // 插头中心 → 金属头底部
-  var DOCK_DY = -23; // 插位：插头中心比接口中心高 23
-  var HOME_DX = 8, HOME_DY = 64;
+  var TAIL = 30;   // 插头中心 → 线缆接入点（护套顶部正中）
+  var TIPY = 34;   // 插头中心 → 金属头底部
+  var DOCK_DY = -3;  // 插位：插头机身底部与插座底齐平（插头中心比接口中心高 3）
+  var HOME_DX = 0, HOME_DY = 72;
   var MAGNET = 54;
 
   var APPS = [
@@ -675,7 +687,7 @@
       }
       stepRope(it, dtms);
       renderWire(it);
-      it.plug.style.transform = "translate(" + (it.pos.x - 15).toFixed(2) + "px," + (it.pos.y - 22).toFixed(2) + "px)";
+      it.plug.style.transform = "translate(" + (it.pos.x - 17).toFixed(2) + "px," + (it.pos.y - 18).toFixed(2) + "px)";
       updatePulse(it, dt);
     }
     requestAnimationFrame(tick);
