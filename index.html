@@ -159,7 +159,7 @@
 </footer>
 
 <script>
-  var BUILD = "20261229d";
+  var BUILD = "20261230a";
 
   // nw/nh = 组件自身像素尺寸。卡片高度沿用 bencho 规则：max(300, nh + 164)
   var BLOCKS = [
@@ -170,7 +170,7 @@
       desc:"Lucent Wings 光学蝴蝶主视觉（复刻 Talizen Motion「Optical study / Lepidoptera」，单文件零依赖）：黑底 16:9 舞台，中央是一只程序化绘制（Canvas 2D 贝塞尔翅形 + 多重径向渐变 + 翅脉 + 颗粒抖动）的发光蓝白蝴蝶；移动指针带出一只方形透镜——放大镜内把翼面光带化解成一片细小点阵（半调网点 + 斜向流动光带），点击位置触发像素排序条纹脉冲与扩散光环，快速移动时留下方向性拖尾光带；画面叠加十字标尺、四角参照框与轮播检视框（带 1.4375 / 2.375 等标号与引线），右上 Hide guides / Pause 可切换，底部标题「Lucent Wings」+「Under the lens」说明文案。",
       tags:["Canvas 2D", "透镜", "点阵", "蝴蝶", "主视觉", "复刻", "16:9"] },
     { id:"ascii-cube", name:"ASCII Cube", category:"交互", nw:1600, nh:1000, path:"blocks/ascii-cube.html",
-      desc:"ASCII Cube 交互式 ASCII 立体字（复刻 Talizen Motion 同名工具并扩展，单文件零依赖）：Canvas 2D 逐字符做光线投射，把三维立方体的六个面画成一格格字符——图标（笑脸 / 爱心 / 星形 / 花朵 / 闪电 / 土星环）或你上传的照片，按亮度映射为 # > < . 四级字形，随立方体自转呈现起伏的体积感。右侧参数面板可切图标或上传照片（点「上传照片」选图，或把图片直接拖进画布；自动裁成方形、转灰度并拉伸对比度后铺到六个面，可点击缩略图更换、点 × 移除），还可调立方体大小（0.5–1.5×）、字符间距（6–18）、字符颜色、画布颜色、旋转速度（0–3×）与「Drag to rotate」开关；画布支持拖拽旋转（带惯性回弹）、方向键旋转。底栏 Reset all / Copy link / 比例切换（16:9 → 1:1 → 4:5）/ Export PNG（按所选比例导出高清图），顶部 Copy for AI 复制当前参数与嵌入说明。参数可写在 URL：?pattern=smile&size=1&density=9&color=%23ffffff&backgroundColor=%230d1117&speed=1&follow=1。"
+      desc:"ASCII Cube 交互式 ASCII 立体字（复刻 Talizen Motion 同名工具并扩展，单文件零依赖）：Canvas 2D 逐字符做光线投射，把三维立方体的六个面画成一格格字符——图标（笑脸 / 爱心 / 星形 / 花朵 / 闪电 / 土星环）或你上传的照片，按亮度映射为 # > < . 四级字形，随立方体自转呈现起伏的体积感。右侧参数面板可切图标或上传照片（点「上传照片」选图，或把图片直接拖进画布；自动裁成方形、转灰度并拉伸对比度后铺到六个面，可点击缩略图更换、点 × 移除），还可调立方体大小（0.5–1.5×）、字符间距（6–18）、字符颜色、画布颜色、旋转速度（0–3×）与「Drag to rotate」开关；画布支持拖拽旋转（带惯性回弹）、方向键旋转。底栏 Reset all / Copy link / 比例切换（16:9 → 1:1 → 4:5）/ Export PNG（按所选比例导出高清图），顶部 Copy for AI 复制当前参数与嵌入说明。参数可写在 URL：?pattern=smile&size=1&density=9&color=%23ffffff&backgroundColor=%230d1117&speed=1&follow=1。",
       tags:["ASCII", "3D", "立方体", "工具", "Canvas 2D", "上传照片", "复刻", "交互"] },
     { id:"plug-connect", name:"Plug & Play", category:"交互", nw:720, nh:640, path:"blocks/plug-connect.html",
       desc:"把「连接应用」做成把线插进接口的轻交互（720×640 深色面板，单文件零依赖）：上方 Slack / GitHub / Figma 三张应用卡各从底部接口垂下一根弹性线缆（Verlet 绳，带下垂、摆动与长度约束），下方 Planner 面板顶边有一排接收槽。把悬空的白色插头往下拉进自己的接口——靠近时槽口蓝光吸附，松手按弹簧曲线自动插上：卡片亮起蓝色描边、线缆由灰变蓝并流动数据光点、槽位标上应用名、底部胶囊变成「3 of 3 connected」；握住插头往上拔出立即断开、插头弹回卡片下方，点卡片或接口也能一键连接 / 拔出。WebAudio 合成插拔与连上提示音，面板可切换声音、逐个连接 / 拔出与重置。",
